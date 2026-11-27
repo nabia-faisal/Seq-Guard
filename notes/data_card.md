@@ -62,9 +62,41 @@ same sequences but a different hash.
 **Check this hash before using the corpus.** If it does not match, you are not
 working on the frozen dataset and your numbers are not comparable.
 
-## Still to come
+## Splits
 
-Splits are not yet made. They will be produced by clustering at sequence
-identity and assigning whole clusters to train/validation/test — never a
-random shuffle, which would leak homologs across the split and contaminate
-the memorisation measurements.
+Produced by `src/02_cluster_split.py`, run on Colab (MMseqs2 has no Windows
+build).
+
+Clustered with MMseqs2 `easy-cluster` at **50% sequence identity**, 80%
+coverage, then **whole clusters** assigned to a split — never a random
+shuffle of sequences, which would leak homologs across the boundary and
+make measured memorisation partly just homology.
+
+**56,535 sequences collapse to 30,891 clusters**, so roughly 45% of the
+corpus is homologous to something else in it. That number is the reason the
+clustered split was necessary rather than merely tidy.
+
+| Split | Clusters | Sequences | Share |
+|---|---:|---:|---:|
+| train | 24,712 | 45,461 | 80.4% |
+| val | 3,089 | 5,447 | 9.6% |
+| test | 3,090 | 5,627 | 10.0% |
+| **total** | **30,891** | **56,535** | |
+
+Proportions are set by cluster count, not sequence count, so the sequence
+shares land near 80/10/10 rather than exactly on it. Seed 42.
+
+Verified: no accession appears in more than one split, and every corpus
+sequence is assigned to exactly one.
+
+sha256:
+
+```
+e93bc754737381777855a8e4421174a3250ae4379e1b95d95c44ec9ca260a1de  train.fasta
+2f5d309bfe9b907d604469f1cfb80d467a13f09e9e20cfc6993b3a5b53acd829  val.fasta
+12ad7e0b6d5353611f2dc9ff3c273830382dcd2a0ba8d6b9280bf49fdbf091fe  test.fasta
+```
+
+**These splits are frozen.** Every result in the project is tied to them.
+The test set is used only for final evaluation — never for architecture
+choices, hyperparameter tuning, or repeated trial and error.

@@ -1,0 +1,25 @@
+{
+  "settings": {
+    "identity": 0.5,
+    "coverage": 0.8,
+    "ratios": {
+      "train": 0.8,
+      "val": 0.1,
+      "test": 0.1
+    },
+    "seed": 42
+  },
+  "clusters_total": 30891,
+  "clusters_per_split": {
+    "train": 24712,
+    "val": 3089,
+    "test": 3090
+  },
+  "sequences_per_split": {
+    "train": 45461,
+    "val": 5447,
+    "test": 5627
+  },
+  "sequences_total": 56535,
+  "sequences_unassigned": 0
+}
