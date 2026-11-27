@@ -60,13 +60,21 @@ def read_fasta(path):
         yield header, "".join(chunks)
 
 
-def accession(header):
-    """'>sp|P12345|NAME_HUMAN ...' -> 'sp|P12345|NAME_HUMAN'
+def candidate_ids(header):
+    """Ids MMseqs2 might have used for this record, best guess first.
 
-    MMseqs2 uses the first whitespace-delimited token of the header as the
-    sequence id, so that is what the cluster file will refer to.
+    MMseqs2 recognises common database header formats. For a UniProt header
+    '>sp|Q60888|10D1B_MOUSE ...' it stores the bare accession 'Q60888', not
+    the whole pipe-delimited token. Unrecognised formats keep the first
+    whitespace-delimited token instead. Rather than hard-code either
+    convention, offer both and let the cluster file decide.
     """
-    return header[1:].split()[0]
+    first = header[1:].split()[0]
+    cands = [first]
+    parts = first.split("|")
+    if len(parts) >= 2 and parts[1]:
+        cands.append(parts[1])
+    return cands
 
 
 def run_mmseqs():
@@ -140,6 +148,24 @@ def main():
         for m in members:
             seq_split[m] = split
 
+    # Check the ids line up BEFORE writing anything. Getting this wrong
+    # silently produces three empty files, which is worse than crashing.
+    headers = [h for h, _ in read_fasta(IN_FASTA)]
+    matched = sum(1 for h in headers if any(c in seq_split for c in candidate_ids(h)))
+    if matched == 0:
+        sample_tsv = list(seq_split)[:3]
+        sample_fa = [candidate_ids(h) for h in headers[:3]]
+        sys.exit(
+            "No sequence id from the corpus matches the cluster file.\n"
+            f"  cluster file ids: {sample_tsv}\n"
+            f"  corpus candidates: {sample_fa}\n"
+            "MMseqs2 used an id convention this script does not recognise - "
+            "add it to candidate_ids()."
+        )
+    if matched < len(headers):
+        print(f"  note: {len(headers) - matched} of {len(headers)} sequences "
+              "are absent from the cluster file")
+
     # Write the three FASTA files.
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     handles = {s: open(OUT_DIR / f"{s}.fasta", "w", newline="\n") for s in RATIOS}
@@ -147,8 +173,7 @@ def main():
     missing = 0
 
     for header, seq in read_fasta(IN_FASTA):
-        acc = accession(header)
-        split = seq_split.get(acc)
+        split = next((seq_split[c] for c in candidate_ids(header) if c in seq_split), None)
         if split is None:
             missing += 1
             continue
