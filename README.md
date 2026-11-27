@@ -50,9 +50,18 @@ you need the archived 2026_04 release.
 | `src/02_cluster_split.py` | cluster at 50% identity → frozen train/val/test | Colab |
 | `src/tokenizer.py` | shared tokeniser (library, not a step) | local |
 | `src/04_ngram_baseline.py` | n-gram reference baseline + split check | local |
+| `src/05_train.py` | train generator A (Transformer or LSTM) | Colab |
+| `src/generate.py` | sample from a trained generator | Colab |
 
-`src/02_cluster_split_colab.ipynb` is a thin driver for step 2 — MMseqs2 has
-no native Windows build.
+Libraries the steps import, not steps themselves: `src/tokenizer.py` (shared
+tokeniser), `src/data.py` (datasets, padded batches, checkpoints),
+`src/output_space.py` (the 21-way output space), `src/model_transformer.py`
+and `src/model_lstm.py` (the two generator A variants), `src/generators.py`
+(build or load either one by name).
+
+`src/02_cluster_split_colab.ipynb` and `src/05_train_colab.ipynb` are thin
+drivers — step 2 because MMseqs2 has no native Windows build, step 5 because
+training wants a GPU.
 
 ### Baseline result
 
@@ -73,6 +82,41 @@ perplexity around 18.2, so a residue-level n-gram recovering ~18 is the
 expected result rather than a weak one. Local statistics carry little
 information about protein sequence; the structure is long-range. Generator A
 should be judged against 18.00, not against 21.
+
+### Generator A
+
+Two variants, same 21-way output head, same training loop, same batches, same
+seed — only `--arch` differs, so a difference in what they memorise is a
+difference in architecture and not in anything else.
+
+| | parameters | causal mechanism |
+|---|---:|---|
+| `--arch transformer` | 4.88 M | causal attention mask (tested) |
+| `--arch lstm` | 4.96 M | left-to-right recurrence |
+
+The output layer is 21 wide, not 24: the 20 residues plus EOS. PAD, BOS and
+UNK are inputs only, so an invalid token has no logit to be sampled from
+rather than relying on masking at sampling time.
+
+```bash
+python src/model_transformer.py     # shape, causality and padding tests
+python src/model_lstm.py
+
+python src/05_train.py --arch transformer --epochs 10 --out models/transformer_seed0
+python src/generate.py --checkpoint models/transformer_seed0/best.pt \
+    --n 1000 --temperature 1.0 --seed 0
+```
+
+Run the model files directly before any training run. `test_causality` is the
+test that matters: a broken causal mask does not crash, it makes the training
+loss fall faster than it should — because the model is reading the token it is
+being asked to predict — and generation comes out as noise.
+
+Samples are written to `data/processed/samples/` as FASTA plus a sidecar JSON
+carrying the temperature, the seed, the checkpoint and the termination rate.
+Headline samples are temperature 1.0 with no top-k; 0.7 and 1.3 are generated
+as separate, separately-labelled sets for the sweep and never mixed into the
+headline set.
 
 ## Ground rules
 

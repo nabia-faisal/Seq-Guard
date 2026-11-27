@@ -5,6 +5,8 @@ numpy>=1.24
 scikit-learn>=1.3        # composition baseline (O3)
 biopython>=1.81          # FASTA handling beyond step 1
 matplotlib>=3.7          # figures
+torch>=2.0               # generator A (step 5)
 
-# Added when training starts (install the CUDA build in Colab):
-# torch>=2.0
+# On Colab torch is preinstalled with CUDA - do not reinstall it there.
+# Locally, `pip install torch` gets the CPU build, which is enough to run the
+# model self-tests and a --limit smoke run, but not to train.
