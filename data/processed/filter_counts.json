@@ -1,0 +1,40 @@
+{
+  "settings": {
+    "min_len": 50,
+    "max_len": 500,
+    "drop_duplicates": true,
+    "allowed_taxids": {
+      "9606": "Homo sapiens",
+      "10090": "Mus musculus",
+      "10116": "Rattus norvegicus",
+      "559292": "Saccharomyces cerevisiae S288C",
+      "83333": "Escherichia coli K-12",
+      "3702": "Arabidopsis thaliana",
+      "7227": "Drosophila melanogaster",
+      "6239": "Caenorhabditis elegans",
+      "7955": "Danio rerio",
+      "224308": "Bacillus subtilis 168"
+    }
+  },
+  "counts": {
+    "total_read": 576073,
+    "dropped_no_taxid": 0,
+    "dropped_not_allowed": 486454,
+    "dropped_length": 31946,
+    "dropped_nonstandard": 100,
+    "dropped_duplicate": 1038,
+    "kept": 56535
+  },
+  "per_organism": {
+    "Homo sapiens": 12182,
+    "Mus musculus": 9862,
+    "Rattus norvegicus": 4758,
+    "Saccharomyces cerevisiae S288C": 4293,
+    "Escherichia coli K-12": 3711,
+    "Arabidopsis thaliana": 10912,
+    "Drosophila melanogaster": 2064,
+    "Caenorhabditis elegans": 2854,
+    "Danio rerio": 2220,
+    "Bacillus subtilis 168": 3679
+  }
+}

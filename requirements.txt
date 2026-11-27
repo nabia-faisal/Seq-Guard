@@ -1,0 +1,10 @@
+# Step 1 (corpus) needs nothing beyond the standard library.
+# Pinned loosely; add exact pins once the pipeline is complete.
+
+numpy>=1.24
+scikit-learn>=1.3        # composition baseline (O3)
+biopython>=1.81          # FASTA handling beyond step 1
+matplotlib>=3.7          # figures
+
+# Added when training starts (install the CUDA build in Colab):
+# torch>=2.0

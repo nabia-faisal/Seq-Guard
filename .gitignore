@@ -1,0 +1,23 @@
+# Raw Swiss-Prot download — 280 MB uncompressed, too large for git.
+# Re-download it with the command in README.md.
+data/raw/
+
+# The filtered corpus IS committed (21 MB) so all three of us work from a
+# byte-identical frozen dataset. Do not add it here.
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Model checkpoints and generated samples (regenerate from scripts)
+*.pt
+*.ckpt
+*.pth
+models/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
