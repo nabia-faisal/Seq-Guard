@@ -22,8 +22,9 @@ Two modes:
 Non-overlapping, not sliding. Overlapping k-mers cannot be decoded back into
 a single sequence, and a generator has to be able to emit text.
 
-Run directly to build, save and self-test both vocabularies:
-    python src/03_tokenizer.py
+This is a library, not a pipeline step - every model imports it. Run it
+directly to build, save and self-test both vocabularies:
+    python src/tokenizer.py
 """
 
 import json

@@ -44,9 +44,35 @@ you need the archived 2026_04 release.
 
 ## Pipeline
 
-| Script | Does |
-|---|---|
-| `src/01_filter.py` | Swiss-Prot → filtered corpus + counts |
+| Script | Does | Where |
+|---|---|---|
+| `src/01_filter.py` | Swiss-Prot → filtered corpus + counts | local |
+| `src/02_cluster_split.py` | cluster at 50% identity → frozen train/val/test | Colab |
+| `src/tokenizer.py` | shared tokeniser (library, not a step) | local |
+| `src/04_ngram_baseline.py` | n-gram reference baseline + split check | local |
+
+`src/02_cluster_split_colab.ipynb` is a thin driver for step 2 — MMseqs2 has
+no native Windows build.
+
+### Baseline result
+
+Residue-level n-gram, order and smoothing chosen on validation only, test
+scored once. Full sweep in `data/processed/ngram_baseline.json`.
+
+| | perplexity |
+|---|---:|
+| uniform random | 21.00 |
+| train (n=4, k=1.0) | 17.55 |
+| validation | 18.00 |
+| test | **18.04** |
+
+Test is 2.8% harder than train — the clustered split holds.
+
+Natural protein sequence has an entropy near 4.19 bits/residue, i.e. a
+perplexity around 18.2, so a residue-level n-gram recovering ~18 is the
+expected result rather than a weak one. Local statistics carry little
+information about protein sequence; the structure is long-range. Generator A
+should be judged against 18.00, not against 21.
 
 ## Ground rules
 
