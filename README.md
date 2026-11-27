@@ -48,13 +48,6 @@ you need the archived 2026_04 release.
 |---|---|
 | `src/01_filter.py` | Swiss-Prot → filtered corpus + counts |
 
-## Who does what
-
-See the work-division document. In short: Person 1 builds the corpus,
-tokeniser, n-gram baseline and generator A, then integrates at the end;
-Person 2 owns the diffusion generator and the memorisation auditor;
-Person 3 owns the provenance detector and the evaluation harness.
-
 ## Ground rules
 
 - The splits, once frozen, do not change. Every result is tied to them.
