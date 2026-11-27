@@ -51,10 +51,13 @@ complete; an allowlist can be checked by anyone against the corpus.
 
 ## Output
 
-`data/processed/corpus.fasta` — 56,535 sequences, 22,448,084 bytes
-sha256 `64d4e1c15c770a44705e4a56b665478e35be92ab36bf460f4d5268469d9d9c4e`
+`data/processed/corpus.fasta` — 56,535 sequences, 22,335,014 bytes (LF line endings)
+sha256 `f06ea3cae66342e0edf13362d237cb4857bb0d7def540d8209d5763e6888403c`
 
 `data/processed/filter_counts.json` — machine-readable version of the counts above.
+
+Line endings are LF, enforced by `.gitattributes`. A CRLF copy has the
+same sequences but a different hash.
 
 **Check this hash before using the corpus.** If it does not match, you are not
 working on the frozen dataset and your numbers are not comparable.

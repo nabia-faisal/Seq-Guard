@@ -106,7 +106,7 @@ class Tokenizer:
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / f"vocab_{self.name}.json"
-        with open(path, "w") as fh:
+        with open(path, "w", newline="\n") as fh:
             json.dump({"mode": self.mode, "k": self.k, "tokens": self.tokens}, fh)
         return path
 

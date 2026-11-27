@@ -1,0 +1,16 @@
+# Data files are hashed, so their bytes must be identical on every machine.
+# Never let git rewrite line endings in them.
+*.fasta -text
+*.tsv   -text
+data/processed/vocab/*.json -text
+
+# Source and docs: store and check out as LF everywhere, so Windows and
+# Linux produce byte-identical files.
+*.py   text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+*.json text eol=lf
+
+# Binary
+*.docx binary
+*.gz   binary

@@ -142,7 +142,7 @@ def main():
 
     # Write the three FASTA files.
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    handles = {s: open(OUT_DIR / f"{s}.fasta", "w") for s in RATIOS}
+    handles = {s: open(OUT_DIR / f"{s}.fasta", "w", newline="\n") for s in RATIOS}
     counts = {s: 0 for s in RATIOS}
     missing = 0
 
@@ -175,7 +175,7 @@ def main():
         "sequences_total": total,
         "sequences_unassigned": missing,
     }
-    with open(OUT_DIR / "split_report.json", "w") as fh:
+    with open(OUT_DIR / "split_report.json", "w", newline="\n") as fh:
         json.dump(report, fh, indent=2)
 
     print()

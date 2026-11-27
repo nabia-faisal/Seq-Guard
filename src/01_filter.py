@@ -104,7 +104,7 @@ def main():
     per_organism = {name: 0 for name in ALLOWED.values()}
     seen = set()
 
-    with open(OUT_FASTA, "w") as out:
+    with open(OUT_FASTA, "w", newline="\n") as out:
         for header, seq in read_fasta(IN_FASTA):
             counts["total_read"] += 1
 
@@ -146,7 +146,7 @@ def main():
         "per_organism": per_organism,
     }
 
-    with open(OUT_COUNTS, "w") as fh:
+    with open(OUT_COUNTS, "w", newline="\n") as fh:
         json.dump(report, fh, indent=2)
 
     print(f"read    {counts['total_read']:>8}")
