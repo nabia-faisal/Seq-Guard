@@ -22,6 +22,11 @@ What this file guarantees
   temperature and seed  Written into the FASTA headers AND the sidecar JSON,
                         because the numbers downstream depend on both and a
                         bare samples file is unusable six weeks later.
+  independent runs      Two runs that differ in architecture, temperature or
+                        top_k draw from different random streams, so their
+                        sample sets can be compared. See stream_seed below -
+                        this is a fix for a real artifact in run 1, not a
+                        precaution.
 
 Temperatures
 ------------
@@ -44,6 +49,7 @@ Run from the project root:
 import argparse
 import json
 import sys
+import zlib
 from pathlib import Path
 
 import torch
@@ -55,6 +61,29 @@ from output_space import build_index_maps, predictable_tokens
 from generators import load_generator
 
 SAMPLE_DIR = Path("data/processed/samples")
+
+
+def stream_seed(seed, arch, temperature, top_k):
+    """A reproducible RNG seed that is unique to this (model, setting) pair.
+
+    Seeding the global RNG with `seed` alone looks reproducible and is, but it
+    also makes two different runs draw the *same* stream of random numbers.
+    That bit us in run 1: the Transformer and the LSTM were both sampled with
+    --seed 0, so their first batch consumed identical draws, and because two
+    competent models of the same corpus assign similar probabilities, the same
+    uniform draw picked the same residue most of the time. Sequences 1-16 of
+    the two files came out ~80% identical to each other against a 7.7%
+    background - an artifact that reads exactly like a memorisation finding.
+    See notes/generator_a_run1.md.
+
+    Folding the architecture, the temperature and top_k into the seed keeps
+    every run exactly reproducible from its recorded settings while making
+    separate runs statistically independent. crc32 rather than hash(), because
+    Python salts string hashes per process and the seed has to be stable
+    across machines and runs.
+    """
+    key = f"{seed}|{arch}|{temperature!r}|{top_k!r}".encode()
+    return (zlib.crc32(key) ^ (int(seed) * 2654435761)) % (2 ** 31 - 1)
 
 
 @torch.no_grad()
@@ -73,13 +102,20 @@ def sample(model, tokenizer, n=10, temperature=1.0, top_k=None, max_new=500,
     """
     if temperature <= 0:
         raise ValueError("temperature must be > 0; for greedy decoding use top_k=1")
-    if seed is not None:
-        torch.manual_seed(seed)
 
     # eval() matters: with dropout left on, the samples come from a
     # perturbed model and two identical runs disagree.
     model.eval()
     model.to(device)
+
+    # A private generator rather than the global RNG: this run's stream is
+    # then independent of every other run, and of anything else that draws
+    # random numbers in the same process.
+    arch = getattr(model, "arch", "unknown")
+    gen = None
+    if seed is not None:
+        gen = torch.Generator(device=device)
+        gen.manual_seed(stream_seed(seed, arch, temperature, top_k))
     _, out_to_vocab = build_index_maps(tokenizer)
     out_to_vocab = out_to_vocab.to(device)
     bos_id, eos_id, pad_id = (tokenizer.stoi[BOS], tokenizer.stoi[EOS],
@@ -98,7 +134,8 @@ def sample(model, tokenizer, n=10, temperature=1.0, top_k=None, max_new=500,
                 kth = logits.topk(min(top_k, logits.size(-1)), dim=-1).values[:, -1:]
                 logits = logits.masked_fill(logits < kth, float("-inf"))
             probs = F.softmax(logits, dim=-1)
-            out_ids = torch.multinomial(probs, num_samples=1).squeeze(-1)  # (b,)
+            out_ids = torch.multinomial(probs, num_samples=1,
+                                        generator=gen).squeeze(-1)  # (b,)
 
             # Output space (0..20) back to vocab space (0..23) before it is
             # fed in again. Skipping this is the bug that produces sequences
@@ -232,6 +269,10 @@ def main():
         "temperature": args.temperature,
         "top_k": args.top_k,
         "seed": args.seed,
+        # The seed actually fed to the sampler's generator, derived from the
+        # seed above plus this run's settings so that separate runs draw
+        # independently. Recorded so a run can be reproduced exactly.
+        "stream_seed": stream_seed(args.seed, arch, args.temperature, args.top_k),
         "max_new": args.max_new,
         "n_requested": args.n,
         "model_config": ckpt["config"],

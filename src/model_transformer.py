@@ -85,15 +85,28 @@ class CausalSelfAttention(nn.Module):
     Masking with -inf before the softmax (not zeroing after) is what makes
     the masked positions contribute exactly zero probability. Zeroing
     afterwards would leave the weights un-normalised.
+
+    Two implementations, one meaning
+    --------------------------------
+    `fast=True` calls F.scaled_dot_product_attention, which dispatches to a
+    fused kernel and never materialises the (batch, heads, T, T) score matrix.
+    At T=500 that matrix is what made run 1 take 48 minutes an epoch.
+
+    `fast=False` is the explicit version below: every step written out, every
+    mask visible. It is the reference. `test_fast_matches_reference` asserts
+    the two agree, and `test_causality` is run against both, so the speed does
+    not come at the cost of a path nobody can check.
     """
 
-    def __init__(self, d_model, n_heads, dropout=0.1):
+    def __init__(self, d_model, n_heads, dropout=0.1, fast=True):
         super().__init__()
         if d_model % n_heads:
             raise ValueError("d_model must be divisible by n_heads")
         self.d_model = d_model
         self.n_heads = n_heads
         self.head_dim = d_model // n_heads
+        self.dropout_p = dropout
+        self.fast = fast
 
         # One fused projection for Q, K and V: a single matmul instead of
         # three, split afterwards. Same maths, fewer kernel launches.
@@ -115,20 +128,34 @@ class CausalSelfAttention(nn.Module):
         k = k.view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
         v = v.view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
 
-        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)
+        if self.fast:
+            # is_causal=True and no explicit padding mask. That is not a
+            # shortcut: `data.collate` pads only at the END of a row, so every
+            # padded key sits at a position later than every real query, and
+            # the causal mask already excludes it. Queries that sit ON padding
+            # do attend to real keys, but their outputs are discarded because
+            # the matching target is IGNORE_INDEX. The model's forward asserts
+            # the trailing-padding property once per batch rather than trusting
+            # this comment.
+            out = F.scaled_dot_product_attention(
+                q, k, v, is_causal=True,
+                dropout_p=self.dropout_p if self.training else 0.0)
+        else:
+            scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)
 
-        # Causal: position i may attend to positions <= i only. Built here
-        # rather than cached as a buffer so a change of sequence length can
-        # never silently reuse a stale mask of the wrong size.
-        causal = torch.ones(T, T, dtype=torch.bool, device=x.device).triu(1)
-        scores = scores.masked_fill(causal, float("-inf"))
+            # Causal: position i may attend to positions <= i only. Built here
+            # rather than cached as a buffer so a change of sequence length can
+            # never silently reuse a stale mask of the wrong size.
+            causal = torch.ones(T, T, dtype=torch.bool, device=x.device).triu(1)
+            scores = scores.masked_fill(causal, float("-inf"))
 
-        if pad_mask is not None:
-            # (B, T) -> (B, 1, 1, T): hides padded KEYS from every query.
-            scores = scores.masked_fill(pad_mask[:, None, None, :], float("-inf"))
+            if pad_mask is not None:
+                # (B, T) -> (B, 1, 1, T): hides padded KEYS from every query.
+                scores = scores.masked_fill(pad_mask[:, None, None, :], float("-inf"))
 
-        weights = self.attn_dropout(F.softmax(scores, dim=-1))
-        out = weights @ v                                   # (B, heads, T, head_dim)
+            weights = self.attn_dropout(F.softmax(scores, dim=-1))
+            out = weights @ v                               # (B, heads, T, head_dim)
+
         out = out.transpose(1, 2).contiguous().view(B, T, C)
         return self.resid_dropout(self.proj(out))
 
@@ -161,10 +188,10 @@ class DecoderBlock(nn.Module):
     also what nanoGPT and every current implementation do.
     """
 
-    def __init__(self, d_model, n_heads, d_ff, dropout=0.1):
+    def __init__(self, d_model, n_heads, d_ff, dropout=0.1, fast=True):
         super().__init__()
         self.ln1 = nn.LayerNorm(d_model)
-        self.attn = CausalSelfAttention(d_model, n_heads, dropout)
+        self.attn = CausalSelfAttention(d_model, n_heads, dropout, fast=fast)
         self.ln2 = nn.LayerNorm(d_model)
         self.ff = FeedForward(d_model, d_ff, dropout)
 
@@ -180,12 +207,13 @@ class SeqGuardTransformer(nn.Module):
     arch = "transformer"
 
     def __init__(self, vocab_size, n_out, d_model=256, n_layers=6, n_heads=8,
-                 d_ff=1024, max_len=502, dropout=0.1, pad_id=0):
+                 d_ff=1024, max_len=502, dropout=0.1, pad_id=0, fast=True):
         super().__init__()
         self.vocab_size = vocab_size
         self.n_out = n_out
         self.pad_id = pad_id
         self.max_len = max_len
+        self.fast = fast
 
         self.tok_emb = nn.Embedding(vocab_size, d_model)
         # Learned positions, not sinusoidal: simpler, and at a 502 cap there
@@ -194,7 +222,8 @@ class SeqGuardTransformer(nn.Module):
         self.pos_emb = nn.Embedding(max_len, d_model)
         self.drop = nn.Dropout(dropout)
         self.blocks = nn.ModuleList(
-            DecoderBlock(d_model, n_heads, d_ff, dropout) for _ in range(n_layers)
+            DecoderBlock(d_model, n_heads, d_ff, dropout, fast=fast)
+            for _ in range(n_layers)
         )
         self.ln_f = nn.LayerNorm(d_model)
         # 21 outputs, not vocab_size. No weight tying with tok_emb: the two
@@ -226,6 +255,18 @@ class SeqGuardTransformer(nn.Module):
 
         # Derived here rather than passed in, so no caller can forget it.
         pad_mask = x.eq(self.pad_id)
+        if self.fast and bool(pad_mask.any()):
+            # The fast path relies on padding being trailing only (see
+            # CausalSelfAttention.forward). Checked once per batch, not once
+            # per layer: O(B*T) against attention's O(B*T^2), so it is free.
+            # If someone ever left-pads, this fails loudly here instead of
+            # training a model that quietly attends to padding.
+            interior = pad_mask[:, :-1].int() > pad_mask[:, 1:].int()
+            if bool(interior.any()):
+                raise ValueError(
+                    "padding is not trailing: the fast attention path assumes "
+                    "every PAD sits after every real token. Build the model "
+                    "with fast=False, or fix the batching.")
         for block in self.blocks:
             h = block(h, pad_mask)
         return self.head(self.ln_f(h))
@@ -251,7 +292,10 @@ class SeqGuardTransformer(nn.Module):
 # --- tests you should be able to pass --------------------------------------
 
 def test_shapes(model, vocab_size, device="cpu"):
-    x = torch.randint(0, vocab_size, (4, 37), device=device)
+    # Ids 4 and up: the residues. Drawing from 0 would scatter PAD through the
+    # middle of the rows, which real batches never do - `data.collate` pads
+    # only at the end - and the fast path refuses on purpose.
+    x = torch.randint(4, vocab_size, (4, 37), device=device)
     out = model(x)
     assert out.shape[:2] == (4, 37), f"expected (4, 37, n_out), got {tuple(out.shape)}"
     assert out.shape[2] == model.n_out, f"output width should be {model.n_out}"
@@ -325,19 +369,94 @@ def test_no_nan_on_full_pad_row(model, tokenizer, device="cpu"):
     print("  no NaN on a mostly-padded row")
 
 
+def test_fast_matches_reference(tokenizer, device="cpu"):
+    """The fast path must compute the same function as the written-out one.
+
+    Same weights, same input, both implementations: the logits have to agree
+    to floating-point noise. This is what makes it safe to train with the
+    fused kernel and still point at the explicit code in the report - if
+    F.scaled_dot_product_attention ever disagreed with the masks written
+    above, this fails rather than silently training a different model.
+    """
+    torch.manual_seed(0)
+    ref = SeqGuardTransformer(len(tokenizer), 21, d_model=64, n_heads=4,
+                              n_layers=2, d_ff=128, dropout=0.0,
+                              pad_id=tokenizer.stoi[PAD], fast=False).to(device)
+    fast = SeqGuardTransformer(len(tokenizer), 21, d_model=64, n_heads=4,
+                               n_layers=2, d_ff=128, dropout=0.0,
+                               pad_id=tokenizer.stoi[PAD], fast=True).to(device)
+    fast.load_state_dict(ref.state_dict())
+    ref.eval(); fast.eval()
+
+    pad_id = tokenizer.stoi[PAD]
+    ids = tokenizer.encode("MKVLATTGWKACDEFHIKLMNPQRS")
+    real = 12
+    batch = torch.tensor([ids, ids[:real] + [pad_id] * (len(ids) - real)], device=device)
+    with torch.no_grad():
+        a, b = ref(batch), fast(batch)
+
+    # Row 0 has no padding at all: the two paths must agree everywhere.
+    whole = (a[0] - b[0]).abs().max().item()
+    assert whole < 1e-5, (
+        f"fast attention disagrees with the reference by {whole:.2e} on an "
+        f"unpadded row - the fused kernel is not computing the masked "
+        f"attention written above")
+
+    # Row 1 is padded. The two paths agree at every REAL position, which is
+    # the whole claim: a real query cannot reach a padded key under a causal
+    # mask when padding is trailing. They deliberately differ at padded
+    # positions - the reference hides pad keys from pad queries, the fast path
+    # does not - and those outputs are dropped by IGNORE_INDEX before they can
+    # reach the loss. Comparing them there would be comparing two different
+    # answers to a question nobody asks.
+    used = (a[1, :real] - b[1, :real]).abs().max().item()
+    unused = (a[1, real:] - b[1, real:]).abs().max().item()
+    assert used < 1e-5, (
+        f"fast attention disagrees with the reference by {used:.2e} at REAL "
+        f"positions of a padded row - padding is leaking into the answer")
+    print(f"  fast path matches the reference: {whole:.2e} unpadded, "
+          f"{used:.2e} at real positions")
+    print(f"    (differs by {unused:.2e} at padded positions, which are "
+          f"dropped by IGNORE_INDEX)")
+
+
+def test_rejects_leading_padding(tokenizer, device="cpu"):
+    """Padding anywhere but the end must be refused, not silently attended to."""
+    pad_id = tokenizer.stoi[PAD]
+    model = SeqGuardTransformer(len(tokenizer), 21, d_model=64, n_heads=4,
+                                n_layers=2, d_ff=128, pad_id=pad_id,
+                                fast=True).to(device)
+    bad = torch.tensor([[pad_id] * 4 + tokenizer.encode("MKVLA")], device=device)
+    try:
+        model(bad)
+    except ValueError as exc:
+        print(f"  leading padding rejected: {str(exc).split(':')[0]}")
+        return
+    raise AssertionError("leading padding was accepted by the fast path")
+
+
 def main():
     tok = Tokenizer("residue")
     vocab_to_out, out_to_vocab = build_index_maps(tok)
     n_out = len(out_to_vocab)
     print(f"vocab {len(tok)}, predictable {n_out}: {predictable_tokens(tok)}\n")
 
-    torch.manual_seed(0)
-    model = SeqGuardTransformer(len(tok), n_out, pad_id=tok.stoi[PAD])
-    print(f"parameters: {model.n_params():,}\n")
-    test_shapes(model, len(tok))
-    test_causality(model, len(tok))
-    test_padding_invariance(model, tok)
-    test_no_nan_on_full_pad_row(model, tok)
+    for fast in (False, True):
+        label = "fast (fused kernel)" if fast else "reference (written out)"
+        print(f"{label}:")
+        torch.manual_seed(0)
+        model = SeqGuardTransformer(len(tok), n_out, pad_id=tok.stoi[PAD], fast=fast)
+        if not fast:
+            print(f"  parameters: {model.n_params():,}")
+        test_shapes(model, len(tok))
+        test_causality(model, len(tok))
+        test_padding_invariance(model, tok)
+        test_no_nan_on_full_pad_row(model, tok)
+        print()
+
+    print("both paths:")
+    test_fast_matches_reference(tok)
+    test_rejects_leading_padding(tok)
     print("\nall tests passed")
 
 

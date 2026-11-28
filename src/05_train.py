@@ -94,6 +94,24 @@ def baseline_val_ppl():
         return json.load(fh)["selection"]["chosen"]["val_ppl"]
 
 
+def amp_settings(device, requested="auto"):
+    """Decide the autocast dtype for this device.
+
+    bf16 where the GPU supports it (Ampere and later, which includes the
+    RTX 4050 run 1 was trained on): it has the same exponent range as fp32,
+    so there is no loss scaling to get wrong and no risk of a silent inf.
+    fp16 otherwise, which does need a GradScaler. Disabled on CPU, where
+    autocast buys nothing here.
+
+    Returns (enabled, dtype, needs_scaler).
+    """
+    if requested == "off" or device.type != "cuda":
+        return False, None, False
+    if requested in ("auto", "bf16") and torch.cuda.is_bf16_supported():
+        return True, torch.bfloat16, False
+    return True, torch.float16, True
+
+
 def batch_loss(model, inputs, targets, vocab_to_out):
     """Mean cross-entropy on a batch, and the number of real target tokens.
 
@@ -113,19 +131,21 @@ def batch_loss(model, inputs, targets, vocab_to_out):
 
 
 @torch.no_grad()
-def evaluate(model, loader, vocab_to_out, device, max_batches=None):
+def evaluate(model, loader, vocab_to_out, device, max_batches=None, amp=None):
     """Token-weighted loss and perplexity over a split.
 
     Person 2: this is the function to call to score a split under a trained
     generator. `load_generator` from `generators.py` gets you the model.
     """
+    enabled, dtype, _ = amp or (False, None, False)
     model.eval()
     total_loss, total_tokens = 0.0, 0
     for i, (inputs, targets, _) in enumerate(loader):
         if max_batches is not None and i >= max_batches:
             break
         inputs, targets = inputs.to(device), targets.to(device)
-        loss, n = batch_loss(model, inputs, targets, vocab_to_out)
+        with torch.autocast(device_type=device.type, dtype=dtype, enabled=enabled):
+            loss, n = batch_loss(model, inputs, targets, vocab_to_out)
         total_loss += loss.item() * n
         total_tokens += n
     mean = total_loss / max(total_tokens, 1)
@@ -133,8 +153,10 @@ def evaluate(model, loader, vocab_to_out, device, max_batches=None):
 
 
 def train_one_epoch(model, loader, optimizer, vocab_to_out, device,
-                    clip=1.0, max_batches=None, log_every=50):
+                    clip=1.0, max_batches=None, log_every=50, amp=None,
+                    scaler=None):
     """One pass over the training split. Returns (mean loss, perplexity)."""
+    enabled, dtype, _ = amp or (False, None, False)
     model.train()
     total_loss, total_tokens = 0.0, 0
     t0 = time.time()
@@ -143,14 +165,30 @@ def train_one_epoch(model, loader, optimizer, vocab_to_out, device,
             break
         inputs, targets = inputs.to(device), targets.to(device)
 
-        loss, n = batch_loss(model, inputs, targets, vocab_to_out)
+        # Forward and loss in reduced precision, the update itself in fp32:
+        # the master weights the optimiser steps are never stored in 16 bits.
+        with torch.autocast(device_type=device.type, dtype=dtype, enabled=enabled):
+            loss, n = batch_loss(model, inputs, targets, vocab_to_out)
         optimizer.zero_grad(set_to_none=True)
-        loss.backward()
-        # Clipping, because a long sequence after a run of short ones can
-        # produce one outsized gradient that undoes an epoch of progress.
-        if clip:
-            torch.nn.utils.clip_grad_norm_(model.parameters(), clip)
-        optimizer.step()
+
+        if scaler is not None:
+            # fp16 only: gradients can underflow to zero, so the loss is
+            # scaled up before backward and the gradients scaled back down
+            # before clipping. unscale_ first, or the clip threshold would be
+            # applied to scaled gradients and effectively do nothing.
+            scaler.scale(loss).backward()
+            scaler.unscale_(optimizer)
+            if clip:
+                torch.nn.utils.clip_grad_norm_(model.parameters(), clip)
+            scaler.step(optimizer)
+            scaler.update()
+        else:
+            loss.backward()
+            # Clipping, because a long sequence after a run of short ones can
+            # produce one outsized gradient that undoes an epoch of progress.
+            if clip:
+                torch.nn.utils.clip_grad_norm_(model.parameters(), clip)
+            optimizer.step()
 
         total_loss += loss.item() * n
         total_tokens += n
@@ -173,6 +211,11 @@ def main():
     p.add_argument("--dropout", type=float, default=0.1)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="auto")
+    p.add_argument("--amp", choices=("auto", "bf16", "fp16", "off"), default="auto",
+                   help="mixed precision; auto picks bf16 on a GPU that has it")
+    p.add_argument("--slow-attention", action="store_true",
+                   help="use the written-out attention instead of the fused "
+                        "kernel. Same maths, much slower - for checking only")
     p.add_argument("--tokenizer", choices=("residue", "kmer"), default="residue")
     p.add_argument("--k", type=int, default=3, help="k for the kmer tokeniser")
     p.add_argument("--out", default=None,
@@ -205,9 +248,18 @@ def main():
     train_loader = make_loader(train_ds, args.batch_size, shuffle=True, seed=args.seed)
     val_loader = make_loader(val_ds, args.batch_size, shuffle=False)
 
-    model, tok = build_generator(args.arch, tok, dropout=args.dropout)
+    extra_kw = {} if args.arch != "transformer" else {"fast": not args.slow_attention}
+    model, tok = build_generator(args.arch, tok, dropout=args.dropout, **extra_kw)
     model.to(device)
-    print(f"  {args.arch}: {model.n_params():,} parameters\n")
+
+    amp = amp_settings(device, args.amp)
+    scaler = torch.amp.GradScaler(device.type) if amp[2] else None
+    amp_label = "off" if not amp[0] else str(amp[1]).replace("torch.", "")
+    attn_label = "written-out" if args.slow_attention else "fused"
+    print(f"  {args.arch}: {model.n_params():,} parameters  |  "
+          f"mixed precision {amp_label}"
+          + (f"  |  attention {attn_label}" if args.arch == "transformer" else "")
+          + "\n")
 
     # AdamW rather than plain Adam: decoupled weight decay is the version
     # that actually regularises, and with a 45k-sequence corpus and a ~5M
@@ -240,9 +292,11 @@ def main():
         t0 = time.time()
         tr_loss, tr_ppl = train_one_epoch(
             model, train_loader, optimizer, vocab_to_out, device,
-            clip=args.clip, max_batches=args.max_batches, log_every=args.log_every)
+            clip=args.clip, max_batches=args.max_batches, log_every=args.log_every,
+            amp=amp, scaler=scaler)
         va_loss, va_ppl, va_tokens = evaluate(
-            model, val_loader, vocab_to_out, device, max_batches=args.max_batches)
+            model, val_loader, vocab_to_out, device, max_batches=args.max_batches,
+            amp=amp)
         secs = time.time() - t0
 
         verdict = ""

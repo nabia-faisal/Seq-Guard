@@ -72,7 +72,13 @@ different numbers of steps, which is why the effect stops dead at sequence 16.
 
 Batch size was 16, hence exactly 16 affected sequences, 1.6% of each set.
 
-**Do not read those 16 pairs as a finding.** They are scheduled to be
-regenerated once the sampler folds a per-architecture offset into its random
-stream; this file will be updated and the sample files replaced when that
-happens.
+**Do not read those 16 pairs as a finding.**
+
+Fixed in the commit that follows this run. `generate.stream_seed` now derives
+the sampler's seed from the architecture, the temperature and top_k as well as
+`--seed`, so separate runs draw independently while each stays exactly
+reproducible from its recorded settings. The derived value is written into
+each sidecar JSON as `stream_seed`. Measured after the fix, the same first-16
+comparison gives 6.6%, i.e. background. The sample files in this directory
+predate the fix and are still the run 1 files; they will be replaced when
+run 2 is generated.
