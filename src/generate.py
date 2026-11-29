@@ -49,6 +49,7 @@ Run from the project root:
 import argparse
 import json
 import sys
+import time
 import zlib
 from pathlib import Path
 
@@ -86,9 +87,61 @@ def stream_seed(seed, arch, temperature, top_k):
     return (zlib.crc32(key) ^ (int(seed) * 2654435761)) % (2 ** 31 - 1)
 
 
+class Progress:
+    """A one-line live status for a run that otherwise prints nothing for
+    minutes.
+
+    Sampling 1000 sequences is ~16 batches of up to 500 forward passes each.
+    Without this the terminal sits silent long enough that you cannot tell a
+    slow run from a hung one, which is the only question you actually want
+    answered while it is going.
+
+    Writes with a carriage return so the line rewrites in place, and only
+    when stdout is a terminal: redirected to a file or a pipe, the carriage
+    returns would be noise, so it goes silent and prints one line per batch
+    instead. That matters because the Colab notebook captures this output.
+    """
+
+    def __init__(self, total, batch_size, cap, enabled=True):
+        self.total, self.cap = total, cap
+        self.n_batches = (total + batch_size - 1) // batch_size
+        self.enabled = enabled
+        self.tty = enabled and sys.stdout.isatty()
+        self.t0 = time.perf_counter()
+        self.batch = 0
+
+    def start_batch(self, size):
+        self.batch += 1
+        self.size = size
+        self.tb = time.perf_counter()
+
+    def step(self, i, finished):
+        if not self.tty:
+            return
+        el = time.perf_counter() - self.t0
+        # Rate over sequences completed so far, not over steps: steps are not
+        # uniform in cost (the prefix grows) and a per-step ETA lies early on.
+        print(f"\r  batch {self.batch}/{self.n_batches}  "
+              f"step {i + 1}/{self.cap}  "
+              f"finished {finished}/{self.size}  "
+              f"{el:5.0f}s elapsed   ", end="", flush=True)
+
+    def end_batch(self, done_total):
+        if not self.enabled:
+            return
+        el = time.perf_counter() - self.t0
+        eta = (el / done_total) * (self.total - done_total) if done_total else 0
+        line = (f"  batch {self.batch}/{self.n_batches} done  "
+                f"{done_total}/{self.total} sequences  "
+                f"{time.perf_counter() - self.tb:.0f}s this batch, "
+                f"{el:.0f}s total"
+                + (f", ~{eta:.0f}s left" if done_total < self.total else ""))
+        print(("\r" if self.tty else "") + line.ljust(78), flush=True)
+
+
 @torch.no_grad()
 def sample(model, tokenizer, n=10, temperature=1.0, top_k=None, max_new=500,
-           batch_size=64, device="cpu", seed=None, progress=False):
+           batch_size=64, device="cpu", seed=None, progress=True):
     """Draw `n` sequences. Returns a list of dicts, one per sequence.
 
     Each dict has: seq, length, terminated (did it emit EOS rather than hit
@@ -123,12 +176,14 @@ def sample(model, tokenizer, n=10, temperature=1.0, top_k=None, max_new=500,
     cap = min(max_new, getattr(model, "max_len", max_new + 1) - 1)
 
     results = []
+    prog = Progress(n, batch_size, cap, enabled=progress)
     while len(results) < n:
         b = min(batch_size, n - len(results))
         x = torch.full((b, 1), bos_id, dtype=torch.long, device=device)
         done = torch.zeros(b, dtype=torch.bool, device=device)
+        prog.start_batch(b)
 
-        for _ in range(cap):
+        for step_i in range(cap):
             logits = model(x)[:, -1, :] / temperature       # (b, n_out)
             if top_k is not None:
                 kth = logits.topk(min(top_k, logits.size(-1)), dim=-1).values[:, -1:]
@@ -147,8 +202,16 @@ def sample(model, tokenizer, n=10, temperature=1.0, top_k=None, max_new=500,
             x = torch.cat([x, next_ids[:, None]], dim=1)
 
             done = done | next_ids.eq(eos_id)
-            if bool(done.all()):
-                break
+            # Reading done.sum() back to the CPU forces a GPU sync, so it is
+            # done every tenth step rather than every step - the sync costs
+            # more than the forward pass it would be reporting on. The price
+            # is up to nine wasted steps after the last row finishes, which
+            # only append PAD to rows that decode already truncates.
+            if step_i % 10 == 0 or step_i == cap - 1:
+                n_done = int(done.sum())
+                prog.step(step_i, n_done)
+                if n_done == b:
+                    break
 
         for row in x.tolist():
             ids = row[1:]                                   # drop BOS
@@ -165,8 +228,7 @@ def sample(model, tokenizer, n=10, temperature=1.0, top_k=None, max_new=500,
                 "top_k": top_k,
                 "seed": seed,
             })
-        if progress:
-            print(f"  {len(results)}/{n}", flush=True)
+        prog.end_batch(len(results))
 
     return results[:n]
 
@@ -239,6 +301,8 @@ def main():
                    help="output FASTA (default data/processed/samples/<tag>.fasta)")
     p.add_argument("--print", dest="show", type=int, default=2,
                    help="print the first N sequences")
+    p.add_argument("--quiet", action="store_true",
+                   help="suppress the live per-batch progress line")
     args = p.parse_args()
 
     device = (torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -253,7 +317,8 @@ def main():
 
     samples = sample(model, tok, n=args.n, temperature=args.temperature,
                      top_k=args.top_k, max_new=args.max_new,
-                     batch_size=args.batch_size, device=device, seed=args.seed)
+                     batch_size=args.batch_size, device=device, seed=args.seed,
+                     progress=not args.quiet)
     stats = check(samples, tok)
 
     tag = f"{arch}_t{args.temperature}_seed{args.seed}"
