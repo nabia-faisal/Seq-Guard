@@ -53,6 +53,7 @@ you need the archived 2026_04 release.
 | `src/05_train.py` | train generator A (Transformer or LSTM) | Colab |
 | `src/generate.py` | sample from a trained generator | Colab |
 | `src/06_curves.py` | redraw the generator A training-curve figure | local |
+| `src/07_lowcomplexity.py` | training-set overlap per sample set, raw and with low-complexity regions masked | local |
 
 Libraries the steps import, not steps themselves: `src/tokenizer.py` (shared
 tokeniser), `src/data.py` (datasets, padded batches, checkpoints),
@@ -131,6 +132,12 @@ Eight sets ship at seed 0: temperature 1.0 from `best.pt` and from `last.pt`,
 and 0.7 and 1.3 from `best.pt`, for each arm. **Temperature 0.7 is degenerate
 and its exact-match hits are poly-Q runs rather than memorisation** — read
 `notes/generator_a_run2.md` before counting near-duplicates in any of them.
+
+`src/07_lowcomplexity.py` is the check that separates the two. It measures
+each set's training-set overlap raw and with low-complexity regions masked out
+of both sides: at temperature 0.7, 98–99% of the overlap does not survive
+masking, while `last.pt`'s overlap largely does and sits 3–4× above
+`best.pt`'s. Run it before reporting any overlap number.
 
 ## Ground rules
 

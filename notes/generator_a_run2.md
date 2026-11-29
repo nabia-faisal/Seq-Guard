@@ -241,6 +241,83 @@ bit-for-bit from its recorded settings (verified against all six sidecars)
 while `last.pt` moves to its own stream. The two affected sidecars carry a
 `stream_seed_note` field saying so.
 
+## Masking low-complexity regions: what survives it
+
+`src/07_lowcomplexity.py` measures each sample set's exact 10-mer overlap with
+the training split twice — once raw, once with SEG-style low-complexity
+regions masked out of **both** the generated sequences and the training set.
+Results in `data/processed/lowcomplexity_overlap.json`.
+
+| set | % residues masked | raw overlap | masked | artifact |
+|---|---:|---:|---:|---:|
+| `transformer_t0.7_seed0` | **73.5%** | 21.52% | 0.43% | 98% |
+| `transformer_t1.0_seed0` | 13.9% | 0.47% | 0.18% | 62% |
+| `transformer_t1.3_seed0` | 4.4% | 0.02% | 0.01% | 51% |
+| `transformer_last_t1.0_seed0` | 15.0% | 1.25% | **0.68%** | 45% |
+| `lstm_t0.7_seed0` | **64.5%** | 20.43% | 0.30% | 99% |
+| `lstm_t1.0_seed0` | 10.0% | 0.20% | 0.09% | 57% |
+| `lstm_t1.3_seed0` | 3.4% | 0.02% | 0.00% | 91% |
+| `lstm_last_t1.0_seed0` | 11.4% | 0.61% | **0.31%** | 50% |
+
+Two separate findings fall out of this table. The first is a warning; the
+second is the project's first actual memorisation signal.
+
+### Temperature 0.7 inflates the metric roughly fiftyfold, and it is not real
+
+Raw, overlap rises 45× for the Transformer and 100× for the LSTM between
+temperature 1.0 and 0.7. After masking, those become 2.4× and 3.3×. So
+**98–99% of the apparent gain at temperature 0.7 is low-complexity
+artifact.** At 0.7, nearly three quarters of generated residues are
+compositionally degenerate by SEG's own trigger — the homopolymer attractor
+of the previous section, measured a second way.
+
+A residual effect does survive: masked overlap is still monotone in
+temperature. Sharper sampling does produce more canonical local motifs. But
+it is about fifty times smaller than the naive number says.
+
+The honest framing, because this is a rediscovery and should be labelled as
+one: ProGen2 already reports that lowering temperature raises identity to the
+training set, Chroma already reports that low-temperature sampling biases
+toward low-complexity output, and low-complexity masking before a similarity
+search has been standard since SEG. MMseqs2 masks target sequences with
+tantan by default and BLAST uses SEG, so a pipeline built on either is
+already partly protected. **The raw column is what a hand-written exact-match
+script reports**, and that is the thing to be careful about. What is ours here
+is the effect size on this corpus, not the phenomenon.
+
+The limitation that stops this being more than a methods note: these are 4.9 M
+parameter models and the LSTM's best checkpoint is epoch 6. Low-temperature
+collapse is what a small, weakly-trained model with a flat output
+distribution would be expected to do. Whether it persists at ProGen2 scale
+cannot be answered from anything in this repository, and should not be
+claimed.
+
+### `last.pt` shows real memorisation, and it survives masking
+
+At identical temperature 1.0, the overfitted checkpoint's **masked** overlap
+is 3.4× the best checkpoint's for the LSTM (0.31% against 0.09%) and 3.8× for
+the Transformer (0.68% against 0.18%). The artifact fraction for those two
+sets is also the lowest in the table, 45–50%.
+
+This is the result O2 has been looking for, and unlike everything else in
+this note it is a statement about the training data rather than about
+decoding. The model that trained 24 epochs past its best validation score
+reproduces measurably more genuine training-set content than the model
+stopped at its best, in the same architecture, at the same temperature, under
+the same metric, with compositional artifacts removed.
+
+Two reasons to trust it. It survives masking, so it is not poly-Q. And the
+shared-RNG caveat in the previous section does not touch it: that caveat is
+about comparing the two sample sets *to each other*, whereas this measures
+each set independently against the corpus, which the shared stream does not
+affect.
+
+What it is not: a near-duplicate rate. Exact 10-mer overlap is a crude probe
+and 0.31% of 10-mers is a small number in absolute terms. It says the
+separation exists and is measurable, which is what justifies O2 running a
+proper alignment-based near-duplicate search on these two checkpoints rather
+than only on `best.pt`.
+
 ## Reproducing either arm from scratch
 
 Both arms are fully specified by the repository: the splits are frozen, the

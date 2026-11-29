@@ -1,0 +1,128 @@
+{
+  "k": 10,
+  "seg_window": 12,
+  "seg_trigger_bits": 2.2,
+  "train": "data\\processed\\splits\\train.fasta",
+  "sets": {
+    "lstm_last_t1.0_seed0": {
+      "raw": {
+        "mean_kmer_overlap": 0.006123489414343588,
+        "sequences_with_a_hit": 108,
+        "n": 1000,
+        "residues_masked_frac": 0.0
+      },
+      "masked": {
+        "mean_kmer_overlap": 0.0030546479804507854,
+        "sequences_with_a_hit": 28,
+        "n": 1000,
+        "residues_masked_frac": 0.11364732126794516
+      },
+      "artifact_frac": 0.501158935084363
+    },
+    "lstm_t0.7_seed0": {
+      "raw": {
+        "mean_kmer_overlap": 0.204257667019246,
+        "sequences_with_a_hit": 717,
+        "n": 1000,
+        "residues_masked_frac": 0.0
+      },
+      "masked": {
+        "mean_kmer_overlap": 0.0029753677743110138,
+        "sequences_with_a_hit": 29,
+        "n": 1000,
+        "residues_masked_frac": 0.6453065229724827
+      },
+      "artifact_frac": 0.9854332627130679
+    },
+    "lstm_t1.0_seed0": {
+      "raw": {
+        "mean_kmer_overlap": 0.0020494269138072426,
+        "sequences_with_a_hit": 80,
+        "n": 1000,
+        "residues_masked_frac": 0.0
+      },
+      "masked": {
+        "mean_kmer_overlap": 0.0008829147916778142,
+        "sequences_with_a_hit": 14,
+        "n": 1000,
+        "residues_masked_frac": 0.09950027180498157
+      },
+      "artifact_frac": 0.5691894227944856
+    },
+    "lstm_t1.3_seed0": {
+      "raw": {
+        "mean_kmer_overlap": 0.00023684900312646656,
+        "sequences_with_a_hit": 14,
+        "n": 1000,
+        "residues_masked_frac": 0.0
+      },
+      "masked": {
+        "mean_kmer_overlap": 2.0798998259844768e-05,
+        "sequences_with_a_hit": 2,
+        "n": 1000,
+        "residues_masked_frac": 0.033549324002989336
+      },
+      "artifact_frac": 0.9121845649114299
+    },
+    "transformer_last_t1.0_seed0": {
+      "raw": {
+        "mean_kmer_overlap": 0.012533337992937293,
+        "sequences_with_a_hit": 162,
+        "n": 1000,
+        "residues_masked_frac": 0.0
+      },
+      "masked": {
+        "mean_kmer_overlap": 0.006838105523926889,
+        "sequences_with_a_hit": 55,
+        "n": 1000,
+        "residues_masked_frac": 0.1496647804157953
+      },
+      "artifact_frac": 0.4544066769937702
+    },
+    "transformer_t0.7_seed0": {
+      "raw": {
+        "mean_kmer_overlap": 0.21519305586538404,
+        "sequences_with_a_hit": 755,
+        "n": 1000,
+        "residues_masked_frac": 0.0
+      },
+      "masked": {
+        "mean_kmer_overlap": 0.004263017165006221,
+        "sequences_with_a_hit": 45,
+        "n": 1000,
+        "residues_masked_frac": 0.7348193433163897
+      },
+      "artifact_frac": 0.9801898014419527
+    },
+    "transformer_t1.0_seed0": {
+      "raw": {
+        "mean_kmer_overlap": 0.0046611228457722935,
+        "sequences_with_a_hit": 123,
+        "n": 1000,
+        "residues_masked_frac": 0.0
+      },
+      "masked": {
+        "mean_kmer_overlap": 0.0017533887570671575,
+        "sequences_with_a_hit": 32,
+        "n": 1000,
+        "residues_masked_frac": 0.1392802704982088
+      },
+      "artifact_frac": 0.62382695863562
+    },
+    "transformer_t1.3_seed0": {
+      "raw": {
+        "mean_kmer_overlap": 0.0002495245817637983,
+        "sequences_with_a_hit": 21,
+        "n": 1000,
+        "residues_masked_frac": 0.0
+      },
+      "masked": {
+        "mean_kmer_overlap": 0.00012188968288602999,
+        "sequences_with_a_hit": 10,
+        "n": 1000,
+        "residues_masked_frac": 0.04364917651502351
+      },
+      "artifact_frac": 0.5115123246598141
+    }
+  }
+}
