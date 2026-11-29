@@ -1,12 +1,13 @@
 # Generator A — run 1 (seed 0)
 
-> **Superseded for the perplexity numbers by `generator_a_run2.md`.** The
-> Transformer here was stopped at epoch 10 while still improving, so the
+> **Fully superseded by `generator_a_run2.md`. Nothing here is current.**
+> The Transformer was stopped at epoch 10 while still improving, so the
 > comparison below is between a converged model and a stopped one and must
-> not be quoted. Run 2 carried both arms to 30 epochs. This note is kept for
-> the history and for the artifact write-up at the bottom, which still
-> applies — the sample files in `data/processed/samples/` are still the run 1
-> files and still carry it.
+> not be quoted; run 2 carried both arms to 30 epochs. The sample files in
+> `data/processed/samples/` have been replaced with run 2's, drawn from the
+> fixed sampler, and no longer carry the artifact described at the bottom of
+> this note. That section is kept because the artifact is instructive and
+> because it explains what `stream_seed` in each sidecar JSON is for.
 
 First real training run of both generator A variants. Read this before using
 anything in `data/processed/samples/` — one known artifact is described at the
@@ -86,7 +87,10 @@ Fixed in the commit that follows this run. `generate.stream_seed` now derives
 the sampler's seed from the architecture, the temperature and top_k as well as
 `--seed`, so separate runs draw independently while each stays exactly
 reproducible from its recorded settings. The derived value is written into
-each sidecar JSON as `stream_seed`. Measured after the fix, the same first-16
-comparison gives 6.6%, i.e. background. The sample files in this directory
-predate the fix and are still the run 1 files; they will be replaced when
-run 2 is generated.
+each sidecar JSON as `stream_seed`. The sample files in
+`data/processed/samples/` are now run 2's, drawn from the fixed sampler, and
+measure 6.5% over the first 64 pairs against a 6.6% background — flat, with
+no step at the batch boundary. See `generator_a_run2.md`.
+
+A sample set whose sidecar JSON has no `stream_seed` field was drawn from the
+coupled sampler. Check for it before comparing two sets with each other.

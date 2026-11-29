@@ -1,10 +1,13 @@
 # Generator A — run 2 (seed 0, both arms to 30 epochs)
 
-Supersedes `generator_a_run1.md` for the **perplexity numbers**. Run 1 stopped
-the Transformer at epoch 10 while it was still improving, so the two arms were
-not comparable. Run 2 resumed both from their run 1 checkpoints and carried
-them to 30 epochs, which is past the turning point for both. The run 1 note is
-kept for the history and for the artifact write-up at the bottom of it.
+**Supersedes `generator_a_run1.md` entirely.** Run 1 stopped the Transformer
+at epoch 10 while it was still improving, so the two arms were not comparable,
+and its sample files carried an RNG artifact. Run 2 resumed both arms from the
+run 1 checkpoints and carried them to 30 epochs, past the turning point for
+both, and the sample files in `data/processed/samples/` are now the run 2 ones,
+drawn from the fixed sampler. Run 1's note is kept for the history.
+
+**This is the note to read before using anything in `data/processed/samples/`.**
 
 Hardware: RTX 4050 Laptop (6 GB), torch 2.6.0+cu124, Python 3.11.
 Settings: `--epochs 30 --batch-size 16 --lr 3e-4 --seed 0 --resume`,
@@ -70,46 +73,84 @@ thermal headroom. Do not quote the speedup as a result of a code change.
 Full wall clock: Transformer 898 min (15.0 h) over 30 epochs, LSTM 108 min
 (1.8 h).
 
-## The samples from run 2 are NOT in this repository
+## Samples (temperature 1.0, no top-k, seed 0, n = 1000 each)
 
-Run 2 was executed from the pre-fix checkout: the `git pull` step was missed,
-so `src/generate.py` at the time still seeded the global torch RNG from
-`--seed` alone. The coupling artifact described in `generator_a_run1.md`
-therefore reproduced, at the new batch size:
-
-| | pairs 1–64 | pairs 65–1000 |
-|---|---:|---:|
-| Transformer[i] vs LSTM[i], position identity | **71.5%** | 11.7% |
-
-Batch size was 64 this time, hence 64 affected pairs rather than 16. The
-training results above are unaffected — the only post-run-1 code changes were
-fused attention and mixed precision, both performance-only, and neither was in
-effect for run 2 anyway, so the loss curves came from exactly the same code
-path as run 1 and join continuously at epoch 10.
-
-What is needed: `git pull`, then re-run `src/generate.py` for both arms. That
-is about two minutes of GPU time, not another training run. The checkpoints
-are already on the machine. Until then `data/processed/samples/` holds the
-run 1 FASTAs, which are drawn from the run 1 checkpoints (Transformer epoch
-10, LSTM epoch 6) and carry the same artifact.
-
-Sample statistics from the run 2 generation, for reference only:
+Generated from the fixed sampler. The sidecar JSONs carry `stream_seed`
+1410327900 (Transformer) and 1885160739 (LSTM) — that field is the evidence
+the run used the decoupled sampler, and it is reproducible from the recorded
+settings alone.
 
 | | Transformer (epoch 14) | LSTM (epoch 6) |
 |---|---|---|
-| Terminated on EOS | 99.6% | 94.1% |
-| Length min / median / mean / max | 11 / 259 / 264 / 500 | 12 / 302 / 298 / 500 |
+| Terminated on EOS | 99.7% | 93.7% |
+| Hit the 500 cap | 3 | 63 |
+| Length min / median / mean / max | 29 / 258 / 258 / 500 | 10 / 311 / 305 / 500 |
 | Unique sequences | 1000/1000 | 1000/1000 |
+| Begins with M | 99.6% | 99.7% |
+| Exact copy of a training sequence | 0 | 0 |
+| Shares a sampled 50-mer with train | 0/1000 | 0/1000 |
+| Composition distance from corpus (TV) | 3.43% | 2.56% |
 | Illegal characters | none | none |
 
-The LSTM's 94.1% termination rate is the one number to keep an eye on: 59 of
-its 1000 samples ran to the 500 cap rather than emitting EOS. If that holds in
-the re-run, Person 3's detector could separate real from generated on length
-alone, which looks like a detection result and is not one.
+Corpus mean length is 284, so both length distributions sit in the right
+place and sequences are stopping on their own rather than running to the cap.
+
+**The run 1 coupling artifact is gone.** Transformer[i] against LSTM[i],
+position by position:
+
+| | pairs 1–64 | pairs 65–1000 |
+|---|---:|---:|
+| run 1 / the pre-fix re-runs | 71.5% | 11.7% |
+| this run | **6.5%** | **6.6%** |
+
+Flat across the whole file with no step at the batch boundary, which is what
+independence looks like. The two sample sets can now be compared with each
+other.
+
+Neither exact match nor the 50-mer screen is a memorisation result — both are
+weak probes, and O2 needs proper near-duplicate search. Zero on both is the
+right starting point, not an answer.
+
+### The one number to watch
+
+The LSTM failed to emit EOS for **63 of its 1000 samples**, against 3 for the
+Transformer. Those 63 run to the 500-token cap, so the LSTM's generated length
+distribution has a spike at exactly 500 that the real corpus does not have.
+
+Person 3's detector could separate real from generated on length alone, which
+would look like a detection result and would not be one. Whoever builds the
+detector should either censor at 500 or report accuracy with and without the
+capped sequences. It is worth saying in the write-up that this is a property
+of the generator, not of the detector.
+
+It is also mildly informative about the two models: the Transformer learnt
+where proteins end and the LSTM, stopped at epoch 6, has not fully.
+
+## It took three attempts to get these files
+
+Recorded because the failure mode is easy to repeat. Runs 2a and 2b were
+executed from a checkout that predated `ad8dca8` — `git pull` had aborted with
+"untracked working tree files would be overwritten", because the sample files
+were tracked in the repo but existed only as local untracked output on the
+training machine. The abort scrolled past, the generation ran anyway on the
+old sampler, and the output looked entirely normal: right length, right
+composition, no errors. Three sample sets were produced before anyone noticed,
+two of them byte-identical to each other.
+
+The cheap check that would have caught it immediately, and which should be run
+after every generation on a borrowed machine:
+
+```
+git log --oneline -1                                    # expect the commit you pulled
+grep stream_seed data/processed/samples/*seed0.json     # must print a number
+```
+
+`stream_seed` exists only in the fixed sampler, so its presence proves which
+code ran. A sample set without it is from the coupled sampler and must not be
+compared across architectures.
 
 ## Still outstanding
 
-- Re-generate both sample sets from the fixed `generate.py` (above).
 - Seeds 1 and 2, both arms — the project's three-seed rule. LSTM only is
   ~2 h per seed; both arms is ~17 h per seed.
 - Temperature sweep at 0.7 and 1.3, both arms, as separately labelled sets.
