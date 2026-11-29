@@ -1,0 +1,158 @@
+PS C:\Users\abdul\Seq-Guard> cd C:\Users\abdul\Seq-Guard; New-Item -ItemType Directory -Force _old_samples | Out-Null; Move-Item "data\processed\samples\seed0" _old_samples -Force; git pull
+Move-Item : Cannot find path 'C:\Users\abdul\Seq-Guard\data\processed\samples\seed0' because it does not exist.
+At line:1 char:91
++ ... | Out-Null; Move-Item "data\processed\samples\seed0" _old_samples -Fo ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\abdul\...d\samples\seed0:String) [Move-Item], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.MoveItemCommand
+
+Updating f74cc1c..1e7f926
+error: The following untracked working tree files would be overwritten by merge:
+        data/processed/samples/lstm_t1.0_seed0.fasta
+        data/processed/samples/lstm_t1.0_seed0.json
+        data/processed/samples/transformer_t1.0_seed0.fasta
+        data/processed/samples/transformer_t1.0_seed0.json
+Please move or remove them before you merge.
+Aborting
+PS C:\Users\abdul\Seq-Guard> cd C:\Users\abdul\Seq-Guard; New-Item -ItemType Directory -Force _old_samples | Out-Null; Move-Item "data\processed\samples\*seed0*"_old_samples -Force; git pull
+Updating f74cc1c..1e7f926
+Fast-forward
+ README.md                                          |   14 +-
+ data/processed/samples/history_lstm_seed0.json     |  303 +
+ .../samples/history_transformer_seed0.json         |  305 +
+ data/processed/samples/lstm_t1.0_seed0.fasta       | 6454 ++++++++++++++++++++
+ data/processed/samples/lstm_t1.0_seed0.json        |   35 +
+ .../processed/samples/transformer_t1.0_seed0.fasta | 6371 +++++++++++++++++++
+ data/processed/samples/transformer_t1.0_seed0.json |   37 +
+ notes/generator_a_curves.png                       |  Bin 0 -> 86641 bytes
+ notes/generator_a_run1.md                          |   92 +
+ notes/generator_a_run2.md                          |  115 +
+ src/05_train.py                                    |   82 +-
+ src/06_curves.py                                   |  104 +
+ src/generate.py                                    |  126 +-
+ src/model_transformer.py                           |  171 +-
+ 14 files changed, 14155 insertions(+), 54 deletions(-)
+ create mode 100644 data/processed/samples/history_lstm_seed0.json
+ create mode 100644 data/processed/samples/history_transformer_seed0.json
+ create mode 100644 data/processed/samples/lstm_t1.0_seed0.fasta
+ create mode 100644 data/processed/samples/lstm_t1.0_seed0.json
+ create mode 100644 data/processed/samples/transformer_t1.0_seed0.fasta
+ create mode 100644 data/processed/samples/transformer_t1.0_seed0.json
+ create mode 100644 notes/generator_a_curves.png
+ create mode 100644 notes/generator_a_run1.md
+ create mode 100644 notes/generator_a_run2.md
+ create mode 100644 src/06_curves.py
+PS C:\Users\abdul\Seq-Guard> git log --oneline -1; .venv\Scripts\python.exe src\model_transformer.py
+1e7f926 (HEAD -> main, origin/main, origin/HEAD) Live progress line while sampling
+vocab 24, predictable 21: ['A', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'V', 'W', 'Y', '<eos>']
+
+reference (written out):
+  parameters: 4,879,125
+  shapes ok: (4, 37, 21)
+  causality ok: earlier positions moved 0.00e+00, later 3.17e-01
+  padding invariance ok: logits moved 3.58e-07
+  no NaN on a mostly-padded row
+
+fast (fused kernel):
+  shapes ok: (4, 37, 21)
+  causality ok: earlier positions moved 0.00e+00, later 3.17e-01
+  padding invariance ok: logits moved 5.81e-07
+  no NaN on a mostly-padded row
+
+both paths:
+  fast path matches the reference: 2.09e-07 unpadded, 1.12e-07 at real positions
+    (differs by 1.57e-01 at padded positions, which are dropped by IGNORE_INDEX)
+  leading padding rejected: padding is not trailing
+
+all tests passed
+PS C:\Users\abdul\Seq-Guard> .venv\Scripts\python.exe src\generate.py --checkpoint models\transformer_seed0\best.pt --n 1000 --temperature 1.0 --seed 0 --batch-size 64
+transformer from models\transformer_seed0\best.pt (epoch 14), 4,879,125 parameters on cuda
+sampling 1000 sequences at temperature 1.0, top_k None, seed 0
+
+  batch 1/16 done  64/1000 sequences  86s this batch, 86s total, ~1258s left
+  batch 2/16 done  128/1000 sequences  85s this batch, 171s total, ~1168s left
+  batch 3/16 done  192/1000 sequences  77s this batch, 248s total, ~1046s left
+  batch 4/16 done  256/1000 sequences  86s this batch, 334s total, ~971s left
+  batch 5/16 done  320/1000 sequences  78s this batch, 412s total, ~875s left
+  batch 6/16 done  384/1000 sequences  86s this batch, 497s total, ~798s left
+  batch 7/16 done  448/1000 sequences  77s this batch, 575s total, ~708s left
+  batch 8/16 done  512/1000 sequences  86s this batch, 660s total, ~629s left
+  batch 9/16 done  576/1000 sequences  60s this batch, 721s total, ~531s left
+  batch 10/16 done  640/1000 sequences  86s this batch, 807s total, ~454s left
+  batch 11/16 done  704/1000 sequences  86s this batch, 892s total, ~375s left
+  batch 12/16 done  768/1000 sequences  77s this batch, 970s total, ~293s left
+  batch 13/16 done  832/1000 sequences  44s this batch, 1013s total, ~205s left
+  batch 14/16 done  896/1000 sequences  86s this batch, 1099s total, ~128s left
+  batch 15/16 done  960/1000 sequences  86s this batch, 1185s total, ~49s left
+  batch 16/16 done  1000/1000 sequences  20s this batch, 1205s total
+terminated on EOS: 997/1000 (99.7%)
+length min/median/mean/max: 29/258/258/500
+unique sequences: 1000/1000
+
+  len 489, terminated True
+  MSHKDSKTSNFVLCIAWILILLPIAILLTGDEMESFYNKVTTVTDKPKWLSEECDIMSDFDFHVWILLGIVATDINIGYAMVLPYTYGAVVIGASIIIWVVLYAVLVKDNRGKRRKKLLY...
+
+  len 480, terminated True
+  MDRTAMKSVEKSTVHVKTGSIREGSSSGSIDPGRFFKRPDDAPNPWETSIHIAEPRIAFGYPNYLHELPNKHRLTTYTLPSSSHNFSTMVSHPAATTSLESSTTHSAHIHPRSSLVASST...
+
+wrote data\processed\samples\transformer_t1.0_seed0.fasta
+      data\processed\samples\transformer_t1.0_seed0.json
+PS C:\Users\abdul\Seq-Guard> ^C
+PS C:\Users\abdul\Seq-Guard> .venv\Scripts\python.exe src\generate.py --checkpoint models\lstm_seed0\best.pt --n 1000 --temperature 1.0 --seed 0 --batch-size 64
+lstm from models\lstm_seed0\best.pt (epoch 6), 4,963,965 parameters on cuda
+sampling 1000 sequences at temperature 1.0, top_k None, seed 0
+
+  batch 1/16 done  64/1000 sequences  99s this batch, 99s total, ~1450s left
+  batch 2/16 done  128/1000 sequences  98s this batch, 197s total, ~1345s left
+  batch 3/16 done  192/1000 sequences  99s this batch, 296s total, ~1246s left
+  batch 4/16 done  256/1000 sequences  98s this batch, 394s total, ~1146s left
+  batch 5/16 done  320/1000 sequences  98s this batch, 493s total, ~1047s left
+  batch 6/16 done  384/1000 sequences  99s this batch, 591s total, ~949s left
+  batch 7/16 done  448/1000 sequences  99s this batch, 690s total, ~850s left
+  batch 8/16 done  512/1000 sequences  99s this batch, 789s total, ~752s left
+  batch 9/16 done  576/1000 sequences  98s this batch, 887s total, ~653s left
+  batch 10/16 done  640/1000 sequences  98s this batch, 986s total, ~554s left
+  batch 11/16 done  704/1000 sequences  97s this batch, 1082s total, ~455s left
+  batch 12/16 done  768/1000 sequences  73s this batch, 1155s total, ~349s left
+  batch 13/16 done  832/1000 sequences  73s this batch, 1228s total, ~248s left
+  batch 14/16 done  896/1000 sequences  73s this batch, 1300s total, ~151s left
+  batch 15/16 done  960/1000 sequences  73s this batch, 1373s total, ~57s left
+  batch 16/16 done  1000/1000 sequences  34s this batch, 1407s total
+terminated on EOS: 937/1000 (93.7%)
+length min/median/mean/max: 10/311/305/500
+unique sequences: 1000/1000
+
+  len 180, terminated True
+  MITDHKMFLMTIVFILSIGLADADSGDTHDRHLTPRTCESAFEDACELFVLNLSSITKQQDKLINISDLHRLCYPYQQTRMNLCWMVRCLDQSNLYQSFCQGSRWASDNRLVQFCYDVSS...
+
+  len 173, terminated True
+  MTIYEFLADYKKALDPYGKVFNIPKENLEANPTVLMFQIQKVHDSHFKKVANFASPPKDIVFISNMKHELLNSLSDLKELNKTNLERLVGLKLDSFTASDANLTIRYDIPIEDKLTMVYD...
+
+wrote data\processed\samples\lstm_t1.0_seed0.fasta
+      data\processed\samples\lstm_t1.0_seed0.json
+PS C:\Users\abdul\Seq-Guard> Select-String stream_seed data\processed\samples\seed0.json; Remove-Item SeqGuard_Samples -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory SeqGuard_Samples | Out-Null; Copy-Item "data\processed\samples\*seed0*" SeqGuard_Samples; Compress-Archive -Path SeqGuard_Samples -DestinationPath SeqGuard_Samples.zip -Force; explorer .
+Select-String : Cannot find path 'C:\Users\abdul\Seq-Guard\data\processed\samples\seed0.json' because it does not exist.
+At line:1 char:1
++ Select-String stream_seed data\processed\samples\seed0.json; Remove-I ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\abdul\...ples\seed0.json:String) [Select-String], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SelectStringCommand
+
+PS C:\Users\abdul\Seq-Guard> Select-String stream_seed data\processed\samples\seed0.json; Remove-Item SeqGuard_Samples -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory SeqGuard_Samples | Out-Null; Copy-Item "data\processed\samples\*seed0*" SeqGuard_Samples; Compress-Archive -Path SeqGuard_Samples -DestinationPath SeqGuard_Samples.zip -Force; explorer .
+Select-String : Cannot find path 'C:\Users\abdul\Seq-Guard\data\processed\samples\seed0.json' because it does not exist.
+At line:1 char:1
++ Select-String stream_seed data\processed\samples\seed0.json; Remove-I ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\abdul\...ples\seed0.json:String) [Select-String], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SelectStringCommand
+
+PS C:\Users\abdul\Seq-Guard> Select-String -Pattern "stream_seed" -Path "data\processed\samples\*seed0.json"; Remove-Item SeqGuard_Samples -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory SeqGuard_Samples | Out-Null; Copy-Item "data\processed\samples\*seed0*" SeqGuard_Samples -ErrorAction Stop; Compress-Archive -Path SeqGuard_Samples -DestinationPath SeqGuard_Samples.zip -Force; explorer .
+
+data\processed\samples\lstm_t1.0_seed0.json:10:  "stream_seed": 1885160739,
+data\processed\samples\transformer_t1.0_seed0.json:10:  "stream_seed": 1410327900,
+
+
+PS C:\Users\abdul\Seq-Guard> explorer /select,"$PWD\SeqGuard_Samples.zip"
+PS C:\Users\abdul\Seq-Guard>
+
+

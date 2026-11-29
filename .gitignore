@@ -21,3 +21,9 @@ models/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Result archives shuttled between machines - transit containers, not data.
+# Their contents belong in data/processed/samples/ and notes/run_logs/.
+SeqGuard_Results*.zip
+SeqGuard_Samples*.zip
+SeqGuard_Checkpoints*.zip
