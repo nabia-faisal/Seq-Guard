@@ -138,7 +138,7 @@ composition, no errors. Three sample sets were produced before anyone noticed,
 two of them byte-identical to each other.
 
 The cheap check that would have caught it immediately, and which should be run
-after every generation on a borrowed machine:
+after every generation run, on any machine:
 
 ```
 git log --oneline -1                                    # expect the commit you pulled
@@ -159,8 +159,8 @@ not its filename, if there is any doubt which checkpoint a set came from.
 
 ## The `last.pt` sets and the temperature sweep
 
-Six further sample sets, 1000 sequences each, drawn on the same machine before
-it was wiped. `best.pt` at temperatures 0.7 and 1.3 for both arms, and
+Six further sample sets, 1000 sequences each, drawn from the same two training
+runs. `best.pt` at temperatures 0.7 and 1.3 for both arms, and
 `last.pt` (epoch 30) at temperature 1.0 for both arms — the overfitted
 checkpoint, which O2 wants alongside the least-memorised one.
 
@@ -232,13 +232,50 @@ What this does and does not spoil: each set is independent of the corpus, so
 **measuring either one against the training data is unaffected**, and that is
 what both sets are for. Comparing the two sets *to each other* — "does the
 overfitted checkpoint produce text more like the other checkpoint's" — is not
-safe on these files. The machine is gone, so they cannot be redrawn at seed 0.
+safe on these files. The training environment that produced them is no longer available, so they
+cannot be redrawn at seed 0 without retraining.
 
 Fixed forward: `stream_seed` now takes a checkpoint discriminator, appended
 only when non-empty, so every `best.pt` set already released reproduces
 bit-for-bit from its recorded settings (verified against all six sidecars)
 while `last.pt` moves to its own stream. The two affected sidecars carry a
 `stream_seed_note` field saying so.
+
+## Reproducing either arm from scratch
+
+Both arms are fully specified by the repository: the splits are frozen, the
+tokeniser is deterministic, and every hyperparameter is in the commands below.
+Nothing about the result depends on a machine that is no longer around.
+
+```
+python src/model_transformer.py          # 6 self-tests, seconds
+python src/model_lstm.py                 # run these before any training run
+
+python src/05_train.py --arch lstm --epochs 30 --batch-size 16     --lr 3e-4 --seed 0 --out models/lstm_seed0
+
+python src/generate.py --checkpoint models/lstm_seed0/best.pt     --n 1000 --temperature 1.0 --seed 0
+
+python src/06_curves.py
+```
+
+Swap `--arch lstm` for `--arch transformer` for the other arm. `--seed 1` or
+`--seed 2` gives a fresh seed; everything else stays as above or the runs stop
+being comparable.
+
+| | per epoch | 30 epochs | 1000 samples |
+|---|---|---|---|
+| Transformer | 22–45 min | 15.0 h | 20 min |
+| LSTM | 3.6 min | 1.8 h | 23 min |
+
+Measured on one RTX 4050 Laptop (6 GB), torch 2.6.0+cu124, Python 3.11. Batch
+size is 16 rather than 32 to fit 6 GB; on a larger card, **keep it at 16
+anyway** or the result is not comparable to what is reported here. A card with
+more memory buys wall-clock time, not a different batch size.
+
+`test_causality` in `src/model_transformer.py` is the test that matters. A
+broken causal mask does not crash — it makes the training loss fall faster
+than it should, because the model is reading the token it is being asked to
+predict, and the samples come out as noise.
 
 ## Still outstanding
 
