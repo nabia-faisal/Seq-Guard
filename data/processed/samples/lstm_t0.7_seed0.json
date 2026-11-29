@@ -1,0 +1,36 @@
+{
+  "tag": "lstm_t0.7_seed0",
+  "arch": "lstm",
+  "checkpoint": "models\\lstm_seed0\\best.pt",
+  "checkpoint_epoch": 6,
+  "tokenizer": "residue",
+  "temperature": 0.7,
+  "top_k": null,
+  "seed": 0,
+  "stream_seed": 569537798,
+  "max_new": 500,
+  "n_requested": 1000,
+  "model_config": {
+    "arch": "lstm",
+    "vocab_size": 24,
+    "n_out": 21,
+    "d_model": 256,
+    "n_layers": 2,
+    "hidden": 600,
+    "pad_id": 0,
+    "tokenizer": "residue",
+    "tokenizer_k": 1
+  },
+  "stats": {
+    "n": 1000,
+    "terminated": 509,
+    "terminated_frac": 0.509,
+    "length_min": 74,
+    "length_median": 497,
+    "length_mean": 410.687,
+    "length_max": 500,
+    "illegal_chars": [],
+    "special_token_text": [],
+    "n_unique": 1000
+  }
+}

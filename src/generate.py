@@ -64,7 +64,7 @@ from generators import load_generator
 SAMPLE_DIR = Path("data/processed/samples")
 
 
-def stream_seed(seed, arch, temperature, top_k):
+def stream_seed(seed, arch, temperature, top_k, which=""):
     """A reproducible RNG seed that is unique to this (model, setting) pair.
 
     Seeding the global RNG with `seed` alone looks reproducible and is, but it
@@ -82,8 +82,20 @@ def stream_seed(seed, arch, temperature, top_k):
     separate runs statistically independent. crc32 rather than hash(), because
     Python salts string hashes per process and the seed has to be stable
     across machines and runs.
+
+    `which` is the checkpoint discriminator - "" for best.pt, "_last" for
+    last.pt. It is folded in last and is empty for best.pt by construction, so
+    every best.pt sample set already released stays bit-for-bit reproducible
+    from its recorded settings, while a second checkpoint of the same run
+    moves to its own stream. That omission cost us once: the run 2 last.pt sets at t1.0
+    were drawn before this argument existed, so they share a stream with the
+    best.pt sets of the same architecture and sit at 19.9% (Transformer) and
+    10.9% (LSTM) position identity against a 6.4% background. Those two files
+    are usable against the corpus, which is what they are for, but not
+    against each other. See notes/generator_a_run2.md.
     """
-    key = f"{seed}|{arch}|{temperature!r}|{top_k!r}".encode()
+    key = (f"{seed}|{arch}|{temperature!r}|{top_k!r}"
+           + (f"|{which}" if which else "")).encode()
     return (zlib.crc32(key) ^ (int(seed) * 2654435761)) % (2 ** 31 - 1)
 
 
@@ -141,7 +153,7 @@ class Progress:
 
 @torch.no_grad()
 def sample(model, tokenizer, n=10, temperature=1.0, top_k=None, max_new=500,
-           batch_size=64, device="cpu", seed=None, progress=True):
+           batch_size=64, device="cpu", seed=None, progress=True, which=""):
     """Draw `n` sequences. Returns a list of dicts, one per sequence.
 
     Each dict has: seq, length, terminated (did it emit EOS rather than hit
@@ -168,7 +180,7 @@ def sample(model, tokenizer, n=10, temperature=1.0, top_k=None, max_new=500,
     gen = None
     if seed is not None:
         gen = torch.Generator(device=device)
-        gen.manual_seed(stream_seed(seed, arch, temperature, top_k))
+        gen.manual_seed(stream_seed(seed, arch, temperature, top_k, which))
     _, out_to_vocab = build_index_maps(tokenizer)
     out_to_vocab = out_to_vocab.to(device)
     bos_id, eos_id, pad_id = (tokenizer.stoi[BOS], tokenizer.stoi[EOS],
@@ -315,18 +327,20 @@ def main():
     print(f"sampling {args.n} sequences at temperature {args.temperature}, "
           f"top_k {args.top_k}, seed {args.seed}\n")
 
+    # The checkpoint's own name goes in the tag unless it is best.pt, so that
+    # sampling last.pt does not silently overwrite the headline samples, and
+    # it goes into the sampler's seed for the same reason: two checkpoints of
+    # one run are similar models, so an identical draw stream makes their
+    # samples look alike for a reason that has nothing to do with the data.
+    # Computed before sampling because sample() needs it.
+    stem = Path(args.checkpoint).stem
+    which = "" if stem == "best" else f"_{stem}"
+
     samples = sample(model, tok, n=args.n, temperature=args.temperature,
                      top_k=args.top_k, max_new=args.max_new,
                      batch_size=args.batch_size, device=device, seed=args.seed,
-                     progress=not args.quiet)
+                     progress=not args.quiet, which=which)
     stats = check(samples, tok)
-
-    # The checkpoint's own name goes in the tag unless it is best.pt, so that
-    # sampling last.pt does not silently overwrite the headline samples. The
-    # two differ in what matters most here: best.pt is the least-memorised
-    # checkpoint of a run and last.pt the most, and O2 wants both.
-    stem = Path(args.checkpoint).stem
-    which = "" if stem == "best" else f"_{stem}"
     tag = f"{arch}{which}_t{args.temperature}_seed{args.seed}"
     if args.top_k:
         tag += f"_topk{args.top_k}"
@@ -343,7 +357,8 @@ def main():
         # The seed actually fed to the sampler's generator, derived from the
         # seed above plus this run's settings so that separate runs draw
         # independently. Recorded so a run can be reproduced exactly.
-        "stream_seed": stream_seed(args.seed, arch, args.temperature, args.top_k),
+        "stream_seed": stream_seed(args.seed, arch, args.temperature,
+                                   args.top_k, which),
         "max_new": args.max_new,
         "n_requested": args.n,
         "model_config": ckpt["config"],

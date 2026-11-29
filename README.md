@@ -122,7 +122,15 @@ Samples are written to `data/processed/samples/` as FASTA plus a sidecar JSON
 carrying the temperature, the seed, the checkpoint and the termination rate.
 Headline samples are temperature 1.0 with no top-k; 0.7 and 1.3 are generated
 as separate, separately-labelled sets for the sweep and never mixed into the
-headline set.
+headline set. A set's filename and FASTA headers both carry its tag
+(`{arch}[_{checkpoint}]_t{temperature}_seed{seed}`), so sets stay distinct if
+they are concatenated, and sampling a second checkpoint of the same run cannot
+overwrite the headline files.
+
+Eight sets ship at seed 0: temperature 1.0 from `best.pt` and from `last.pt`,
+and 0.7 and 1.3 from `best.pt`, for each arm. **Temperature 0.7 is degenerate
+and its exact-match hits are poly-Q runs rather than memorisation** — read
+`notes/generator_a_run2.md` before counting near-duplicates in any of them.
 
 ## Ground rules
 

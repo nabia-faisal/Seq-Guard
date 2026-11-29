@@ -149,8 +149,102 @@ grep stream_seed data/processed/samples/*seed0.json     # must print a number
 code ran. A sample set without it is from the coupled sampler and must not be
 compared across architectures.
 
+The same thing happened once more, harmlessly, on the final generation run:
+it executed from a checkout that predated `31ae73a`, so the two `last.pt`
+sets came out named `{arch}_t1.0_seed0` — exactly the released `best.pt`
+filenames, FASTA headers included. They were renamed and retagged to
+`{arch}_last_t1.0_seed0` on arrival rather than copied over the headline
+samples. Check the `checkpoint` and `checkpoint_epoch` fields of a sidecar,
+not its filename, if there is any doubt which checkpoint a set came from.
+
+## The `last.pt` sets and the temperature sweep
+
+Six further sample sets, 1000 sequences each, drawn on the same machine before
+it was wiped. `best.pt` at temperatures 0.7 and 1.3 for both arms, and
+`last.pt` (epoch 30) at temperature 1.0 for both arms — the overfitted
+checkpoint, which O2 wants alongside the least-memorised one.
+
+| set | checkpoint | EOS | @ cap | median len | 50-mer hits | TV % |
+|---|---|---:|---:|---:|---:|---:|
+| `transformer_t1.0_seed0` | best, ep 14 | 99.7% | 3 | 258 | 0 | 3.43 |
+| `transformer_last_t1.0_seed0` | last, ep 30 | 99.1% | 9 | 254 | 2 | 4.37 |
+| `transformer_t0.7_seed0` | best, ep 14 | 66.4% | 336 | 434 | 41 | **30.90** |
+| `transformer_t1.3_seed0` | best, ep 14 | 100% | 0 | 187 | 0 | 4.30 |
+| `lstm_t1.0_seed0` | best, ep 6 | 93.7% | 63 | 311 | 0 | 2.56 |
+| `lstm_last_t1.0_seed0` | last, ep 30 | 96.7% | 33 | 279 | 3 | 2.85 |
+| `lstm_t0.7_seed0` | best, ep 6 | 50.9% | 491 | 497 | 18 | **24.89** |
+| `lstm_t1.3_seed0` | best, ep 6 | 98.8% | 12 | 228 | 0 | 3.80 |
+
+All eight sets: 1000/1000 unique, zero exact copies of a training sequence,
+no illegal characters. 50-mer hits are sequences sharing one exact 50-mer with
+the training split, sampled at stride 7.
+
+**Temperature 0.7 is not a usable generator and should not be reported as a
+milder version of 1.0.** Composition distance from the corpus jumps roughly
+eightfold, a third to a half of all sequences run to the 500-token cap, and
+median length nearly doubles. Lowering the temperature sharpens every
+distribution including the one over EOS, so the model keeps declining to stop
+and dwells on whichever residue it currently favours. Temperature 1.3 degrades
+gracefully by comparison — shorter sequences, a few 2-residue runts, but
+composition stays within a point of temperature 1.0.
+
+The useful framing for the write-up is that **temperature 1.0 is not a
+midpoint between two usable settings**; it is the setting at which this model
+matches the corpus, and 0.7 fails worse than 1.3 despite being the
+conventionally "safer" choice.
+
+### The 50-mer hits at 0.7 are poly-Q, not memorisation
+
+Worth catching before anyone reports it. The 41 Transformer and 18 LSTM
+sequences that share an exact 50-mer with the training split are almost all
+sharing a *homopolymer run*:
+
+```
+QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
+```
+
+Median distinct residues across all hits is **1**. Glutamine repeats are real
+in the corpus, so the match is genuine, but it carries no information — it is
+the low-temperature collapse of the previous paragraph showing up as an exact
+match. **Person 2 must mask low-complexity regions before any near-duplicate
+count**, or temperature 0.7 will produce a large and entirely spurious
+memorisation signal. A hit that survives masking is worth looking at; these
+are not.
+
+### `last.pt` vs `best.pt`: a caveat on comparing them to each other
+
+The two `last.pt` sets at temperature 1.0 were drawn before
+`generate.stream_seed` took the checkpoint into account, so each shares an RNG
+stream with the `best.pt` set of the same architecture. Measured position by
+position over paired samples:
+
+| | best vs last | background |
+|---|---:|---:|
+| Transformer | 19.9% | 6.4% |
+| LSTM | 10.9% | 6.4% |
+
+Two checkpoints of one training run are similar models, so an identical draw
+stream makes their output look alike for a reason that has nothing to do with
+the training data — the same failure as run 1, across checkpoints instead of
+across architectures.
+
+What this does and does not spoil: each set is independent of the corpus, so
+**measuring either one against the training data is unaffected**, and that is
+what both sets are for. Comparing the two sets *to each other* — "does the
+overfitted checkpoint produce text more like the other checkpoint's" — is not
+safe on these files. The machine is gone, so they cannot be redrawn at seed 0.
+
+Fixed forward: `stream_seed` now takes a checkpoint discriminator, appended
+only when non-empty, so every `best.pt` set already released reproduces
+bit-for-bit from its recorded settings (verified against all six sidecars)
+while `last.pt` moves to its own stream. The two affected sidecars carry a
+`stream_seed_note` field saying so.
+
 ## Still outstanding
 
 - Seeds 1 and 2, both arms — the project's three-seed rule. LSTM only is
-  ~2 h per seed; both arms is ~17 h per seed.
-- Temperature sweep at 0.7 and 1.3, both arms, as separately labelled sets.
+  ~2 h per seed; both arms is ~17 h per seed. Not a blocker for O2 or O3,
+  which work from seed 0; it is a reporting requirement for the final
+  write-up, and seed 0 with a stated caveat is an acceptable fallback.
+- If seeds 1 and 2 are run, the `last.pt` sets should be redrawn on the
+  current sampler so best-vs-last is comparable at those seeds.
