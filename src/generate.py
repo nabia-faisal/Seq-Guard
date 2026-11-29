@@ -321,7 +321,13 @@ def main():
                      progress=not args.quiet)
     stats = check(samples, tok)
 
-    tag = f"{arch}_t{args.temperature}_seed{args.seed}"
+    # The checkpoint's own name goes in the tag unless it is best.pt, so that
+    # sampling last.pt does not silently overwrite the headline samples. The
+    # two differ in what matters most here: best.pt is the least-memorised
+    # checkpoint of a run and last.pt the most, and O2 wants both.
+    stem = Path(args.checkpoint).stem
+    which = "" if stem == "best" else f"_{stem}"
+    tag = f"{arch}{which}_t{args.temperature}_seed{args.seed}"
     if args.top_k:
         tag += f"_topk{args.top_k}"
     out = Path(args.out) if args.out else SAMPLE_DIR / f"{tag}.fasta"
