@@ -52,6 +52,7 @@ you need the archived 2026_04 release.
 | `src/04_ngram_baseline.py` | n-gram reference baseline + split check | local |
 | `src/05_train.py` | train generator A (Transformer or LSTM) | Colab |
 | `src/generate.py` | sample from a trained generator | Colab |
+| `src/06_curves.py` | redraw the generator A training-curve figure | local |
 
 Libraries the steps import, not steps themselves: `src/tokenizer.py` (shared
 tokeniser), `src/data.py` (datasets, padded batches, checkpoints),
@@ -89,10 +90,15 @@ Two variants, same 21-way output head, same training loop, same batches, same
 seed — only `--arch` differs, so a difference in what they memorise is a
 difference in architecture and not in anything else.
 
-| | parameters | causal mechanism |
-|---|---:|---|
-| `--arch transformer` | 4.88 M | causal attention mask (tested) |
-| `--arch lstm` | 4.96 M | left-to-right recurrence |
+| | parameters | causal mechanism | best val ppl (seed 0, 30 epochs) |
+|---|---:|---|---:|
+| `--arch transformer` | 4.88 M | causal attention mask (tested) | 16.52 @ epoch 14 |
+| `--arch lstm` | 4.96 M | left-to-right recurrence | **15.87** @ epoch 6 |
+
+Both beat the 4-gram reference baseline at 18.00. Both arms were trained past
+their turning point, so the gap is a real one at this capacity and data scale
+— see `notes/generator_a_run2.md`, which also says what that does and does not
+license you to claim.
 
 The output layer is 21 wide, not 24: the 20 residues plus EOS. PAD, BOS and
 UNK are inputs only, so an invalid token has no logit to be sampled from

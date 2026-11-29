@@ -1,5 +1,13 @@
 # Generator A — run 1 (seed 0)
 
+> **Superseded for the perplexity numbers by `generator_a_run2.md`.** The
+> Transformer here was stopped at epoch 10 while still improving, so the
+> comparison below is between a converged model and a stopped one and must
+> not be quoted. Run 2 carried both arms to 30 epochs. This note is kept for
+> the history and for the artifact write-up at the bottom, which still
+> applies — the sample files in `data/processed/samples/` are still the run 1
+> files and still carry it.
+
 First real training run of both generator A variants. Read this before using
 anything in `data/processed/samples/` — one known artifact is described at the
 bottom.
