@@ -318,6 +318,42 @@ separation exists and is measurable, which is what justifies O2 running a
 proper alignment-based near-duplicate search on these two checkpoints rather
 than only on `best.pt`.
 
+## The checkpoints
+
+All four are recovered and verified. They are not in the repository — `models/`
+is git-ignored and each file is ~57 MB — but they belong at the paths below,
+which is where `--checkpoint` expects them, so generation works with no
+arguments beyond the defaults.
+
+```
+models/transformer_seed0/best.pt   epoch 14   4,879,125 params
+models/transformer_seed0/last.pt   epoch 30
+models/lstm_seed0/best.pt          epoch 6    4,963,965 params
+models/lstm_seed0/last.pt          epoch 30
+```
+
+SHA256, so a copy can be checked against the one these results came from:
+
+```
+4ced467cb931cc7b2c8d796742a970d68d667dad04c2791feb80725573eaeff0  transformer_seed0/best.pt
+0b2ad6373ed793ce014b670aadeba8d4b5e7ce3d9384df5706e4070979135521  transformer_seed0/last.pt
+d4be7ded4d14f42599d4ee42337328af64ba396610a72ad91974e7522202176f  lstm_seed0/best.pt
+09621169bafec05f7234fc5b876a4b9f4589243c9e999c37d19a528a029d43c1  lstm_seed0/last.pt
+```
+
+Each file carries `model_state`, `optimizer_state` (Adam moments, hence the
+size), `config`, `epoch` and an `extra` block with the full per-epoch history
+and `best_val`. The optimiser state means training can be resumed rather than
+only continued from the weights.
+
+Two things worth knowing. The recorded `best_val` in each `best.pt` is
+2.804590 for the Transformer and 2.764203 for the LSTM, which exponentiate to
+**16.520** and **15.866** — the headline numbers, read back out of the
+checkpoints rather than out of a log. And the LSTM's `best.pt` carries only six
+epochs of history with `resume: false` in its args, because epoch 6 was reached
+during run 1 and never beaten afterwards: that file was written once and never
+overwritten. It is the correct checkpoint, not a stale one.
+
 ## Reproducing either arm from scratch
 
 Both arms are fully specified by the repository: the splits are frozen, the
@@ -361,4 +397,5 @@ predict, and the samples come out as noise.
   which work from seed 0; it is a reporting requirement for the final
   write-up, and seed 0 with a stated caveat is an acceptable fallback.
 - If seeds 1 and 2 are run, the `last.pt` sets should be redrawn on the
-  current sampler so best-vs-last is comparable at those seeds.
+  current sampler so best-vs-last is comparable at those seeds. The
+  checkpoints are in hand, so this needs GPU time and nothing else.
