@@ -19,7 +19,7 @@ teaching-scale density model that exists to be audited.
 ## Amendments, 2026-12-02 — read these before the plan body
 
 H1 closed on 2026-11-30 and generator B's Phase 0/1 code is written and
-gated. Nine things below changed. Where this section and the plan body
+gated. Ten things below changed. Where this section and the plan body
 disagree, this section wins.
 
 1. **B is compared against generator A's Transformer arm**, not the LSTM.
@@ -63,23 +63,40 @@ disagree, this section wins.
    barely at all while the content figure moves properly. **Quote the content
    figure.** Neither is comparable to A's 16.52.
 
-7. **Measured, not estimated: 4.6 min/epoch** (277 s, 88k canvas-tok/s,
+7. **B trains for 30 epochs, not 60, and not 20.** The plan body budgets
+   "2–3× A's wall clock" and an earlier amendment said 60 epochs, reasoning
+   that B supervises only the masked fraction of each canvas and so gets about
+   half A's gradient signal per epoch. **That reasoning is refuted by
+   measurement.** In the seed-0 run B's validation bound was effectively
+   converged by epoch 25 (val canvas flat at 5.59 for four consecutive
+   epochs) and its *training* loss was static for the last eight epochs,
+   oscillating inside ±0.002 with no trend. A further 30 epochs would cost
+   2.3 h to confirm a flat line.
+
+   30 is the number for a second reason that outranks convergence: **both A
+   arms ran 30 epochs.** A difference in training budget between A and B
+   would confound every A-vs-B comparison, which is exactly what forced
+   Person 1 to discard run 1 and redo it. Seeds 1 and 2 therefore also get
+   30 epochs.
+
+8. **Measured, not estimated: 4.6 min/epoch** (277 s, 88k canvas-tok/s,
    batch 16, bf16 + fused SDPA, peak VRAM 0.25 GiB of 6). Sampling 1000
-   sequences takes ~22 min at S=256 and ~2.6 min at S=32. So one seed is
-   ~4.6 h of training plus ~3 h for the full sweep, and **three seeds is
-   ~24 h, which is affordable** — the three-seed rule is back on for B.
+   sequences takes ~22 min at S=256 and ~2.6 min at S=32. At the 30 epochs of
+   amendment 7 that is ~2.3 h of training plus ~3 h for the full sample sweep,
+   so one seed is ~5.3 h and **three seeds is ~16 h, which is affordable** —
+   the three-seed rule is back on for B.
    §6's "budget 2–3× A's wall clock" was wrong because it anchored on A's
    22–45 min/epoch, and `notes/generator_a_run2.md` says fused attention had
    not been pulled when that run executed. Do not anchor a budget on another
    arm's throughput without checking which optimisations were live in it.
 
-8. **B ships a `best.pt`/`last.pt` pair**, not just `best.pt`. Best-vs-last
+9. **B ships a `best.pt`/`last.pt` pair**, not just `best.pt`. Best-vs-last
    is the project's one real memorisation signal so far: at identical
    temperature, A's overfitted checkpoint shows 3.4× (LSTM) and 3.8×
    (Transformer) the masked overlap of its best checkpoint, and it survives
    low-complexity masking.
 
-9. **B underfits rather than overfitting, so the overfitted subject has to be
+10. **B underfits rather than overfitting, so the overfitted subject has to be
    manufactured.** Through epoch 13 of the 30-epoch run the validation bound
    improved every epoch while the *training* loss went flat (1.6340 → 1.6354
    → 1.6357 → 1.6334). Both plateauing together is underfitting, not
