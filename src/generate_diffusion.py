@@ -48,6 +48,7 @@ Run from the project root:
 
 import argparse
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -121,11 +122,27 @@ def main():
     g = torch.Generator(device=device)
     g.manual_seed(sseed)
 
+    # Two modes, for the same reason generate.Progress has two: a carriage
+    # return rewrites one line on a terminal, but redirected to a file or a
+    # pipe those would be noise, so it prints one line per completed batch
+    # instead. Silence when redirected is worse than noise - a long sampling
+    # run then gives no way to tell a slow run from a hung one, which is the
+    # only question you actually want answered while it is going.
+    t_start = time.perf_counter()
+    tty = sys.stdout.isatty()
+
     def progress(s, steps, done, total):
-        if args.quiet or not sys.stdout.isatty():
+        if args.quiet and tty:
             return
-        print(f"\r  {done}/{total} sequences  step {s}/{steps}   ",
-              end="", flush=True)
+        el = time.perf_counter() - t_start
+        if tty:
+            print(f"\r  {done}/{total} sequences  step {s}/{steps}  "
+                  f"{el:5.0f}s   ", end="", flush=True)
+        elif s == steps:
+            # One line per batch, with an ETA from sequences actually finished.
+            eta = (el / done) * (total - done) if done else 0.0
+            print(f"  {done}/{total} sequences  {el:.0f}s elapsed, "
+                  f"~{eta / 60:.0f} min left", flush=True)
 
     samples = sample(model, tok, n=args.n, steps=args.steps,
                      temperature=args.temperature, canvas=canvas,
