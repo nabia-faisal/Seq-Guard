@@ -62,6 +62,45 @@ def build_index_maps(tokenizer):
     return vocab_to_out, out_to_vocab
 
 
+def predictable_tokens_b(tokenizer):
+    """The 22 tokens generator B may emit: the residues, then EOS, then PAD.
+
+    B is the diffusion arm. A denoiser has no left-to-right order, so it
+    cannot stop at EOS the way an autoregressive model does - it labels a
+    fixed-width canvas, and the positions past the end of the sequence need a
+    label too. That label is PAD, so B's head is 22 wide where A's is 21.
+
+    This is a structural requirement of non-autoregressive generation, not a
+    tuning choice, and it belongs in the method section of the report.
+
+    A's slot numbering is a prefix of B's by construction: slots 0..19 are the
+    residues in the same order, slot 20 is EOS, and B adds slot 21 for PAD.
+    Any shared plotting or confusion-matrix code therefore reads both without
+    a special case. Do not reorder these.
+    """
+    return predictable_tokens(tokenizer) + [PAD]
+
+
+def build_index_maps_b(tokenizer):
+    """Maps between full-vocab ids (0..23) and B's output ids (0..21).
+
+    Same contract as `build_index_maps`: returns (vocab_to_out, out_to_vocab)
+    as LongTensors, with -1 in vocab_to_out for tokens that have no output
+    slot (BOS and UNK, for B).
+
+    Note what is *not* here: B's mask state. The mask is index `len(tok)` in
+    B's embedding table - an input the model reads, never an output it
+    predicts - so it has no slot in this map and never enters the vocabulary.
+    See `diffusion.mask_id`.
+    """
+    out_tokens = predictable_tokens_b(tokenizer)
+    out_to_vocab = torch.tensor([tokenizer.stoi[t] for t in out_tokens], dtype=torch.long)
+    vocab_to_out = torch.full((len(tokenizer),), -1, dtype=torch.long)
+    for out_id, vocab_id in enumerate(out_to_vocab.tolist()):
+        vocab_to_out[vocab_id] = out_id
+    return vocab_to_out, out_to_vocab
+
+
 def target_to_output_index(targets, vocab_to_out, ignore_index=IGNORE_INDEX):
     """Targets in vocab-id space -> targets in output-id space.
 
@@ -118,6 +157,41 @@ def main():
     bad = torch.tensor([[tok.stoi[BOS]]])
     assert target_to_output_index(bad, vocab_to_out)[0, 0].item() == IGNORE_INDEX
     print("  unpredictable targets are ignored, not wrapped")
+
+    # --- generator B's 22-way space ---------------------------------------
+    vocab_to_out_b, out_to_vocab_b = build_index_maps_b(tok)
+    out_tokens_b = predictable_tokens_b(tok)
+    print(f"\nB output space ({len(out_tokens_b)}): {out_tokens_b}")
+
+    assert len(out_tokens_b) == 22, f"expected 22 predictable tokens for B, got {len(out_tokens_b)}"
+    assert out_tokens_b[-1] == PAD, "PAD must be B's last output slot"
+    assert out_tokens_b[-2] == EOS, "EOS must sit immediately before PAD"
+
+    # The prefix property: A's slot numbering must be B's, unchanged, for the
+    # first 21 slots. If this ever fails, every shared plot silently mislabels
+    # a residue and the A-vs-B figures become wrong rather than broken.
+    assert out_tokens_b[:21] == out_tokens, (
+        "B's output space must extend A's, not reorder it - shared plotting "
+        "code reads both through the same slot numbering")
+    for t in out_tokens:
+        assert vocab_to_out_b[tok.stoi[t]].item() == vocab_to_out[tok.stoi[t]].item(), \
+            f"{t!r} moved slot between A's map and B's"
+    print("  A's 21 slots are a prefix of B's 22, same indices")
+
+    # PAD is an output for B and must not be one for A.
+    assert vocab_to_out[tok.stoi[PAD]].item() == -1, "PAD must have no slot in A's map"
+    assert vocab_to_out_b[tok.stoi[PAD]].item() == 21, "PAD must be slot 21 for B"
+    for special in (BOS, UNK):
+        assert vocab_to_out_b[tok.stoi[special]].item() == -1, \
+            f"{special} must have no output slot, even for B"
+    print("  PAD is predictable for B only; BOS and UNK for neither")
+
+    for t in out_tokens_b:
+        vid = tok.stoi[t]
+        oid = vocab_to_out_b[vid].item()
+        assert 0 <= oid < 22 and out_to_vocab_b[oid].item() == vid, \
+            f"B round-trip failed on {t!r}"
+    print(f"  B's index maps round-trip on all {len(out_tokens_b)} tokens")
 
     print("\nall tests passed")
 
