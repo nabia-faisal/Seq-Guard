@@ -33,6 +33,7 @@ and print a summary table:
 
 from __future__ import annotations
 
+import functools
 import json
 import zlib
 from pathlib import Path
@@ -85,9 +86,15 @@ def read_fasta_records(path: str | Path) -> list[tuple[str, str]]:
     return records
 
 
+@functools.lru_cache(maxsize=32)
+def _cached_read_fasta_sequences(path_str: str) -> tuple[str, ...]:
+    """Cached FASTA sequence reader to avoid re-reading large splits repeatedly."""
+    return tuple(seq for _, seq in read_fasta_records(path_str))
+
+
 def read_fasta_sequences(path: str | Path) -> list[str]:
     """Read only sequence strings from a FASTA file."""
-    return [seq for _, seq in read_fasta_records(path)]
+    return list(_cached_read_fasta_sequences(str(Path(path).resolve())))
 
 
 def _stable_subseed(*parts) -> int:
