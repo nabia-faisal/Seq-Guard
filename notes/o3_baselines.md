@@ -1,12 +1,13 @@
-# Track O3 — Data Audit, Shared Harness & Baseline Findings (Steps 1–4b)
+# Track O3 — Data Audit, Baselines & Detector Design Decisions
 
-**Scope:** Objective O3 (Passive Provenance Detection) & shared evaluation harness, evaluated strictly on the **validation** split (`seed=0`). The frozen test split (`data/processed/splits/test.fasta`) has **not** been touched and remains locked until final Step 6 evaluation.
+**Scope:** Objective O3 (Passive Provenance Detection) & shared evaluation harness, evaluated strictly on the **validation** split (`seed=0`). The frozen test split (`data/processed/splits/test.fasta`) has **not** been touched and remains locked until final evaluation.
 
 **Reference artifacts & commits:**
 - `src/eval_harness.py` (`48d1d31`, updated `550d2d5`) — shared O2/O3 metrics, calibration, bootstrap CIs & significance tests
 - `src/o3_data.py` & `data/processed/o3/o3_splits.json` (`6006cf0`, updated `550d2d5`) — O3 split manifest & length-control loader
-- `src/08_o3_baselines.py` & `data/processed/o3/baselines_val.json` (`550d2d5`) — Step 4(a) Length-Only & k-mer Logistic Regression
-- `src/08b_o3_anomaly.py` & `data/processed/o3/anomaly_val.json` (`8b52129`) — Step 4(b) Real-only Unsupervised Anomaly Detection
+- `src/08_o3_baselines.py` & `data/processed/o3/baselines_val.json` (`550d2d5`) — Length-Only check & official k-mer Logistic Regression baseline
+- `src/08b_o3_anomaly.py` & `data/processed/o3/anomaly_val.json` (`8b52129`) — Real-only Unsupervised Anomaly Detection comparison
+- `src/o3_models.py`, `src/09_o3_train_detector.py`, `src/o3_train_colab.ipynb` (`0668405`) — Multi-Scale 1D-CNN detector, training/calibration pipeline & Colab GPU driver
 
 ---
 
@@ -154,20 +155,72 @@ To isolate genuine sequence signal from generator boundary/length artifacts, eve
 
 ---
 
-## 6. Caveats, Limitations & Environment Notes
+## 6. Neural Detector Architecture & Design Decisions (Viva Reference)
 
-- **Validation-only numbers:** All metrics in this note are from `val` only; `test.fasta` and AI `test` indices remain locked for Step 6's single final evaluation pass.
-- **Single-seed (`seed=0`) caveat:** Consistent with Stage 1 Generator A (`seed=0`), O3 runs default to `seed=0` rather than a 3-seed sweep, mitigated with 1,000-replicate stratified bootstrap 95% CIs and paired significance tests.
-- **Sample budget (`n = 1,000` per generator file):** Splitting 1,000 sequences `70/15/15` yields `700` Train / `150` Val / `150` Test per single generator (`1,400 / 300 / 300` pooled), producing `±0.05–0.07` CI half-widths on single-generator `val`. `src/o3_data.py` auto-scales if larger sample files are drawn later from Person 1's checkpoints.
-- **Local Windows Application Control (`WinError 4551`):** Windows Smart App Control on the local workstation blocks `torch` (`torch_python.dll`) and `sklearn.ensemble` (`_hist_gradient_boosting.histogram`). All non-torch Steps 1–4(b) run locally in `.venv`; PyTorch neural training & model tests (Step 5 onward) execute on Google Colab GPU.
+This section records the exact rationale behind every architectural and experimental choice in `src/o3_models.py` and `src/09_o3_train_detector.py`.
+
+### Why a 1D-CNN First (and Why Defer a From-Scratch Transformer)?
+1. **Proposal alignment:** Section 5 of `SeqGuard_Proposal.pdf` specifies *"a Transformer **or** CNN over sequences"*, and Section 6 maps provenance detection to **`CNNs & transfer learning`**.
+2. **1D-CNN = 2D image CNN applied to a `1 × L` sequence:** A protein of length `L` has one spatial axis (residue order) instead of height × width. Mapping each residue token into `d_model = 64` learned channels turns a sequence into a `(Batch, 64, L)` feature map — the exact 1D counterpart of an RGB `(Batch, 3, H, W)` image — over which `Conv1d` slides width-`k` motif filters left-to-right.
+3. **Inductive bias at small sample scale:** Stage 1 (`notes/generator_a_run2.md`) already showed that at small data/parameter budgets, models with strong local sequence bias outperform attention models trained from scratch. With `700`–`1,400` AI training sequences, a compact 1D-CNN generalizes far more reliably than a from-scratch Transformer encoder, which we defer until we evaluate the 1D-CNN and pretrained `ESM-2` arms.
+
+### Why Option A (Multi-Scale Inception-Style 1D-CNN) Over Option B (Sequential ResNet-1D)?
+We evaluated two 1D-CNN designs of comparable capacity (~170K–191K parameters):
+- **Option A (Selected — Multi-Scale / Inception-style):** Four parallel `Conv1d` branches (`k = 3, 5, 9, 15`, 48 filters each) feeding a width-3 mixer (`128` filters) and masked global pooling (`191,041` parameters).
+- **Option B (Alternative — Sequential Residual / ResNet-style):** Three stacked `k = 5` residual blocks (with dilation in block 3) growing receptive field hierarchically.
+
+**Three reasons Option A is stronger for SeqGuard:**
+1. **Direct continuity from Step 4 baselines:** The linear baselines showed that order-blind `1-mer` and `2-mer` statistics stall at `0.56–0.61` AUROC. Option A directly tests the natural next hypothesis: scanning **ordered multi-residue motifs across four spatial scales (`3, 5, 9, 15` residues)** in parallel — spanning tripeptide transitions up to secondary-structure-scale segments (~1–4 α-helical turns).
+2. **Low-data regularization:** Wide, shallow parallel filter banks (Kim-CNN / Inception style) have short gradient paths and resist overfitting better on `700`–`1,400` positive examples than deeper sequential stacks.
+3. **Complementarity with `ESM-2`:** Our upcoming transfer-learning arm (`facebook/esm2_t6_8M_UR50D`) already provides a **deep 6-layer** pretrained protein representation. Pairing a wide local multi-scale CNN (trained from scratch) with a deep pretrained Transformer backbone gives two genuinely distinct model families rather than two deep architectures.
+
+### Why These Exact Internal Choices?
+- **Shared `residue` tokenizer (`vocab = 24`) with `add_special=False`:** Reuses Stage 1's frozen vocabulary (`0:<pad>, 1:<bos>, 2:<eos>, 3:<unk>`, `4..23` amino acids) so tokenization never drifts across tracks. Using `add_special=False` avoids inserting artificial `<bos>`/`<eos>` tokens onto `crop128` interior protein slices, which do not represent true sequence termini.
+- **`Embedding(24, 64, padding_idx=0)`:** Integer residue IDs are categorical labels, not ordered magnitudes; `d_model = 64` gives ~3× the expressiveness of 20-d one-hot vectors while keeping total network capacity at `191,041` params (whereas `d_model = 256` or `512` would inflate all four conv branches above 1.5M+ params and rapidly memorize `700` AI examples).
+- **`ChannelLayerNorm1d` + explicit `mask_f` multiplication after every conv:** Unlike `BatchNorm1d` (which mixes statistics across padded batch lengths), per-position `LayerNorm` normalizes only across channels at each residue. Multiplying by `mask_f` (`0` at `<pad>`) after the embedding, after every parallel branch, and after the mixer prevents `Conv1d` bias terms from leaking into padded slots and then bleeding back into real edge residues.
+- **Masked Global Average + Max Pooling (`128 + 128 = 256` features):**
+  - *Masked Avg Pool* divides by each sequence's **true** length rather than padded batch width — preventing short proteins from having their activations artificially diluted by `<pad>` zeros (which would silently leak length!).
+  - *Masked Max Pool* captures the strongest localized AI artifact anywhere along the sequence, ignoring `<pad>` positions via `-inf` masking.
+  - Together, `test_padding_invariance` in `src/o3_models.py` proves mathematically (in `eval()` mode) that appending `1`, `50`, or `200` `<pad>` tokens—or placing a short protein inside a long batch—changes output logits by `< 1e-5`.
+- **Fresh Real subsampling per epoch + regularization + calibration:** Each epoch draws a fresh `1:1` subsample from `train.fasta` (`45,360` filtered Real proteins) so every gradient step stays 50/50 balanced while exposing the CNN to ~10,000+ distinct Real proteins over training instead of memorizing 700 fixed ones. Early stopping on `val` AUROC prevents overfitting, and `fit_temperature_scaling` + `find_threshold_at_fpr(..., 0.05)` on `val` explicitly addresses the proposal's calibration requirement (`ECE`, `Brier`).
+
+### Why These Exact 5 CNN Training Runs (Instead of All 9)?
+Rather than training all `3 × 3 = 9` combinations redundantly, `src/09_o3_train_detector.py` locks `filtered` (`50–499`) as the clean baseline mode and trains **five purposeful checkpoints (`best.pt`)**:
+
+| # | Training Source | Length Mode | Question Answered |
+|---:|---|---|---|
+| 1 | `pooled` (`Trans + LSTM`) | `filtered` (`50–499`) | **Main headline detector** — used for `last.pt` (hard vs. easy), `t=1.3` temp shift, evasion curves, and Person 2's Generator B zero-shot transfer |
+| 2 | `transformer` only | `filtered` (`50–499`) | **Cross-AI transfer:** train on Transformer → test on LSTM |
+| 3 | `lstm` only | `filtered` (`50–499`) | **Cross-AI transfer:** train on LSTM → test on Transformer |
+| 4 | `pooled` (`Trans + LSTM`) | `raw` (untouched) | **With-vs-without cap check** (directly answers Person 1's warning about the 500-token cap) |
+| 5 | `pooled` (`Trans + LSTM`) | `crop128` (`128` aa) | **Strict anti-cheat proof:** confirms the CNN detects sequence signal when length is strictly constant (`Len-Only = 0.500`) |
+
+### Why Add Frozen `ESM-2 (8M)` Transfer Learning Next?
+1. **Directly fulfills the proposal:** Proposal Section 6 pairs `CNNs & transfer learning` and lists `HuggingFace` and `ESM-2` (Lin et al., 2023) in its references.
+2. **Directly addresses the small-sample bottleneck:** Freezing `facebook/esm2_t6_8M_UR50D` (8M params, `320`-d embeddings) and training only a lightweight classifier/conv head uses evolutionary protein priors learned from millions of sequences, mitigating `n = 700–1,400` AI training size.
+3. **Honest caveat kept upfront:** Because `ESM-2` was pretrained on UniRef50 (which overlaps with Swiss-Prot natural proteins), it could enjoy an evolutionary familiarity advantage on Real sequences — which is why we report **both** the from-scratch 1D-CNN (zero pretraining) and the frozen `ESM-2` transfer detector side by side.
 
 ---
 
-## 7. Reproducing Steps 1–4(b)
+## 7. Caveats, Limitations & Environment Notes
+
+- **Validation-only numbers:** All reported metrics so far are from `val` only; `test.fasta` and AI `test` indices remain locked for final Step 6 evaluation.
+- **Single-seed (`seed=0`) caveat:** Consistent with Stage 1 Generator A (`seed=0`), O3 runs default to `seed=0` rather than a 3-seed sweep, mitigated with 1,000-replicate stratified bootstrap 95% CIs and paired significance tests.
+- **Sample budget (`n = 1,000` per generator file):** Splitting 1,000 sequences `70/15/15` yields `700` Train / `150` Val / `150` Test per single generator (`1,400 / 300 / 300` pooled), producing `±0.05–0.07` CI half-widths on single-generator `val`. `src/o3_data.py` auto-scales if larger sample files are drawn later from Person 1's checkpoints.
+- **Local Windows Application Control (`WinError 4551`):** Windows Smart App Control on the local workstation blocks `torch` (`torch_python.dll`) and `sklearn.ensemble` (`_hist_gradient_boosting.histogram`). Non-torch steps run locally in `.venv`; PyTorch neural tests & GPU training run on Google Colab (`src/o3_train_colab.ipynb`).
+
+---
+
+## 8. Reproducing O3 Pipeline So Far
 
 ```bash
+# Local (.venv) — harness, splits & baselines
 .\.venv\Scripts\python.exe src/eval_harness.py
 .\.venv\Scripts\python.exe src/o3_data.py
 .\.venv\Scripts\python.exe src/08_o3_baselines.py
 .\.venv\Scripts\python.exe src/08b_o3_anomaly.py
+
+# Google Colab GPU (or any PyTorch CUDA/Linux runtime) — 1D-CNN self-tests & 5-run suite
+python src/o3_models.py
+python src/09_o3_train_detector.py --run-suite --ckpt-root models/o3 --out-json data/processed/o3/cnn_val.json
 ```
