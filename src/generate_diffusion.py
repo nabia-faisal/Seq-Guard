@@ -82,6 +82,11 @@ def main():
                    help="print the first N sequences")
     p.add_argument("--quiet", action="store_true",
                    help="suppress the live progress line")
+    p.add_argument("--slow-commit", action="store_true",
+                   help="use the per-row commit loop instead of the "
+                        "batch-wide one. Same distribution, different RNG "
+                        "stream, ~2x slower - for checking only, never for a "
+                        "shipped sample set")
     args = p.parse_args()
 
     device = (torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -148,7 +153,7 @@ def main():
                      temperature=args.temperature, canvas=canvas,
                      commit=args.commit, schedule=schedule, device=device,
                      generator=g, batch_size=args.batch_size,
-                     progress=progress)
+                     progress=progress, slow_commit=args.slow_commit)
     if not args.quiet:
         print()
 
@@ -181,6 +186,10 @@ def main():
         # B's own knobs. Same keys where A has them, new ones where it does not.
         "steps": args.steps,
         "commit_rule": args.commit,
+        # Which selection path drew this set. The two are distributionally
+        # equivalent but consume the RNG differently, so a set is only
+        # reproducible against the implementation that drew it.
+        "commit_impl": "loop" if args.slow_commit else "batch",
         "canvas": canvas,
         "schedule": schedule,
         "max_new": canvas,

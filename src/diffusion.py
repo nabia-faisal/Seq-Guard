@@ -389,10 +389,59 @@ def decode_row(out_ids, out_tokens):
     return seq, "ok"
 
 
+def _commit_pick(still, probs, commit, n_commit, dev, generator):
+    """Choose `n_commit` still-masked positions per row, for the whole batch.
+
+    One `topk` over a (B, canvas) score matrix in place of a per-row loop.
+    Positions that are already committed are pushed past every live score so
+    they can never be selected, which is what lets one fixed `n_commit` serve
+    every row.
+
+    `random` scores with iid uniforms and takes the smallest. The n smallest
+    of iid uniforms restricted to the still-masked set *is* a uniformly random
+    size-n subset of that set, so this is exactly the distribution the per-row
+    `randperm` draws from - but it is not the same *stream*, so it does not
+    reproduce the loop's samples byte for byte. See the sampler docstring.
+    """
+    B, canvas = still.shape
+    if commit == "random":
+        # Live scores are in [0, 1); committed positions get 2.0, so the
+        # n_commit smallest are guaranteed to all be still-masked.
+        score = torch.rand((B, canvas), device=dev, generator=generator)
+        score = score.masked_fill(~still, 2.0)
+        return score.topk(n_commit, dim=1, largest=False).indices
+    # confidence: most-certain first. Committed positions get -1.0, below any
+    # real max-probability, which is at least 1/22.
+    conf = probs.max(dim=-1).values.masked_fill(~still, -1.0)
+    return conf.topk(n_commit, dim=1, largest=True).indices
+
+
+def _commit_pick_loop(still, probs, commit, n_commit, dev, generator):
+    """The original per-row selection, kept only to check `_commit_pick`.
+
+    Not used for any shipped sample set: it is ~2x slower and its RNG stream
+    differs, so mixing the two across sample sets would put a code-path
+    difference inside a cross-set comparison - the same shape of mistake as
+    the shared-stream artifact in notes/generator_a_run2.md.
+    """
+    B = still.shape[0]
+    picks = []
+    for b in range(B):
+        idx = still[b].nonzero(as_tuple=True)[0]
+        if commit == "random":
+            order = torch.randperm(idx.numel(), device=dev, generator=generator)
+            picks.append(idx[order[:n_commit]])
+        else:
+            conf = probs[b, idx].max(dim=-1).values
+            picks.append(idx[conf.topk(n_commit).indices])
+    return torch.stack(picks)
+
+
 @torch.no_grad()
 def sample(model, tokenizer, n=8, steps=256, temperature=1.0, canvas=CANVAS,
            commit="random", schedule="linear", device="cpu", generator=None,
-           batch_size=None, progress=None):
+           batch_size=None, progress=None, slow_commit=False,
+           return_canvas=False):
     """Denoise from an all-MASK canvas to n sequences.
 
     The canvas starts entirely masked. Over `steps` steps the model predicts
@@ -463,26 +512,36 @@ def sample(model, tokenizer, n=8, steps=256, temperature=1.0, canvas=CANVAS,
             flat = probs.view(-1, probs.size(-1))
             draw = torch.multinomial(flat, 1, generator=generator).view(B, canvas)
 
-            for b in range(B):
-                idx = still[b].nonzero(as_tuple=True)[0]
-                if idx.numel() == 0:
-                    continue
-                n_commit = max(int(idx.numel()) - keep, 0)
-                if n_commit == 0:
-                    continue
-                if commit == "random":
-                    order = torch.randperm(idx.numel(), device=dev, generator=generator)
-                    pick = idx[order[:n_commit]]
-                elif commit == "confidence":
-                    conf = probs[b, idx].max(dim=-1).values
-                    pick = idx[conf.topk(n_commit).indices]
+            if commit not in ("random", "confidence"):
+                raise ValueError(
+                    f"unknown commit rule {commit!r}, expected random or confidence")
+
+            # Every row holds the same number of still-masked positions at
+            # every step: all rows start fully masked and share one `keep`
+            # target, so they commit in lockstep. The batch-wide selection
+            # below depends on that, so it is asserted rather than assumed -
+            # a future change that breaks the invariant fails here instead of
+            # quietly committing the wrong count on some rows.
+            remaining = still.sum(dim=1)
+            n_still = int(remaining[0])
+            if not bool((remaining == n_still).all()):
+                raise AssertionError(
+                    f"rows hold different masked counts at step {s}: "
+                    f"{remaining.tolist()[:8]}... - the batch-wide commit "
+                    f"requires them to move in lockstep")
+            n_commit = max(n_still - keep, 0)
+
+            if n_commit:
+                if slow_commit:
+                    pick = _commit_pick_loop(still, probs, commit, n_commit,
+                                             dev, generator)
                 else:
-                    raise ValueError(
-                        f"unknown commit rule {commit!r}, expected random or confidence")
-                chosen = draw[b, pick]                  # output space, 0..21
-                lab[b, pick] = chosen
-                x[b, pick] = out_to_vocab[chosen]       # vocab space, for the model
-                still[b, pick] = False
+                    pick = _commit_pick(still, probs, commit, n_commit,
+                                        dev, generator)
+                chosen = draw.gather(1, pick)           # output space, 0..21
+                lab.scatter_(1, pick, chosen)
+                x.scatter_(1, pick, out_to_vocab[chosen])  # vocab space, for the model
+                still.scatter_(1, pick, False)
 
             if progress is not None:
                 progress(s + 1, steps, done + B, n)
@@ -493,8 +552,9 @@ def sample(model, tokenizer, n=8, steps=256, temperature=1.0, canvas=CANVAS,
                 "schedule does not reach zero")
 
         for b in range(B):
-            seq, verdict = decode_row(lab[b].tolist(), out_tokens)
-            results.append({
+            row = lab[b].tolist()
+            seq, verdict = decode_row(row, out_tokens)
+            rec = {
                 "seq": seq,
                 "length": len(seq),
                 "terminated": verdict != "no_eos",
@@ -503,7 +563,14 @@ def sample(model, tokenizer, n=8, steps=256, temperature=1.0, canvas=CANVAS,
                 "top_k": None,
                 "steps": steps,
                 "commit": commit,
-            })
+            }
+            # The raw canvas, for analyses that need to see what the decode
+            # rule threw away - `decode_row` stops at the first EOS, so
+            # anything after it never reaches `seq`. Off by default: it is
+            # ~500 ints per sequence and no shipped sample file carries it.
+            if return_canvas:
+                rec["canvas_ids"] = row
+            results.append(rec)
         done += B
 
     return results
@@ -725,6 +792,68 @@ def test_sampler_index_space(tokenizer):
     print(f"  canvas stays in vocab space: ids {sorted(seen)[:6]}... all legal")
 
 
+def test_commit_pick(tokenizer):
+    """The batch-wide commit must match the per-row loop in distribution.
+
+    It cannot match it byte for byte - `rand(B, canvas)` and a per-row
+    `randperm` consume the generator differently - so the claim under test is
+    the weaker and correct one: both draw a *uniformly random* subset of the
+    still-masked positions, of exactly the requested size, never touching a
+    committed position.
+
+    Three things are checked, and the uniformity one is the point. If the
+    masked_fill sentinel were wrong (say 0.0 instead of 2.0 for `random`),
+    sizes and legality would both still pass while the selection quietly
+    preferred already-committed positions.
+    """
+    B, canvas, n_commit, trials = 6, 40, 7, 400
+
+    still = torch.ones((B, canvas), dtype=torch.bool)
+    # Commit a different prefix per row, so a leak shows up as a hit inside it.
+    for b in range(B):
+        still[b, : b * 3] = False
+    probs = torch.rand((B, canvas, 22))
+
+    for impl, fn in (("fast", _commit_pick), ("loop", _commit_pick_loop)):
+        g = torch.Generator().manual_seed(0)
+        counts = torch.zeros((B, canvas))
+        for _ in range(trials):
+            pick = fn(still, probs, "random", n_commit, torch.device("cpu"), g)
+            assert pick.shape == (B, n_commit), \
+                f"{impl} returned {tuple(pick.shape)}, expected {(B, n_commit)}"
+            for b in range(B):
+                assert len(set(pick[b].tolist())) == n_commit, \
+                    f"{impl} picked a position twice in row {b}"
+                assert bool(still[b, pick[b]].all()), \
+                    f"{impl} committed an already-committed position in row {b}"
+            counts.scatter_add_(1, pick, torch.ones_like(pick, dtype=torch.float))
+
+        # Within a row every still-masked position should be picked about
+        # trials * n_commit / n_still times. Generous tolerance: this is
+        # catching a systematic bias, not measuring one.
+        for b in range(B):
+            live = counts[b][still[b]]
+            want = trials * n_commit / int(still[b].sum())
+            assert (live - want).abs().max() < 0.45 * want, \
+                (f"{impl} selection is not uniform in row {b}: counts range "
+                 f"{live.min():.0f}..{live.max():.0f}, expected ~{want:.0f}")
+            assert float(counts[b][~still[b]].sum()) == 0.0, \
+                f"{impl} selected a committed position in row {b}"
+
+    # Confidence is deterministic, so here the two implementations *must*
+    # agree exactly - the same set, though not necessarily the same order.
+    pick_f = _commit_pick(still, probs, "confidence", n_commit,
+                          torch.device("cpu"), None)
+    pick_l = _commit_pick_loop(still, probs, "confidence", n_commit,
+                               torch.device("cpu"), None)
+    for b in range(B):
+        assert set(pick_f[b].tolist()) == set(pick_l[b].tolist()), \
+            (f"confidence commit disagrees in row {b}: fast "
+             f"{sorted(pick_f[b].tolist())} vs loop {sorted(pick_l[b].tolist())}")
+    print(f"  batch-wide commit: uniform, correctly sized, no leaks; "
+          f"confidence identical to the loop")
+
+
 def test_elbo_bound(tokenizer):
     """The bound must come back finite, with both figures present."""
     from data import SequenceDataset
@@ -769,6 +898,7 @@ def main():
     print("\nsampler:")
     test_sampler(tok)
     test_sampler_index_space(tok)
+    test_commit_pick(tok)
     print("\nbound:")
     try:
         test_elbo_bound(tok)
