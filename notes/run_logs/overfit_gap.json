@@ -13,6 +13,13 @@
       "canvas_nll": 1.9953776401352596,
       "content_nll": 2.839999156856943
     },
+    "train_unseen": {
+      "n": 200,
+      "canvas_bound": 8.057336088395617,
+      "content_bound": 19.28639049361172,
+      "canvas_nll": 2.086582991763415,
+      "content_nll": 2.9593996914001552
+    },
     "val": {
       "n": 200,
       "canvas_bound": 6.709074326443297,
@@ -22,7 +29,9 @@
     },
     "gap_canvas": -0.6459057127158614,
     "gap_content": 2.251442162627278,
-    "gap_content_rel": 0.1315421186408319
+    "gap_content_rel": 0.1315421186408319,
+    "gap_content_unseen": 2.170639387498632,
+    "gap_content_unseen_rel": 0.12682115871171806
   },
   "baseline": {
     "checkpoint": "models/diffusion_seed0/best.pt",
@@ -36,6 +45,13 @@
       "canvas_nll": 1.998856392514658,
       "content_nll": 2.8622128098692903
     },
+    "train_unseen": {
+      "n": 200,
+      "canvas_bound": 7.503312102827126,
+      "content_bound": 17.773417448656122,
+      "canvas_nll": 2.0153445367699123,
+      "content_nll": 2.8777039393012736
+    },
     "val": {
       "n": 200,
       "canvas_bound": 6.19338196708568,
@@ -45,6 +61,8 @@
     },
     "gap_canvas": -1.18722878198371,
     "gap_content": 0.07709285470697225,
-    "gap_content_rel": 0.004405253432939021
+    "gap_content_rel": 0.004405253432939021,
+    "gap_content_unseen": 0.27320869096411116,
+    "gap_content_unseen_rel": 0.015611738965343798
   }
 }

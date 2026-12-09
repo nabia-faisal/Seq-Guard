@@ -43,6 +43,14 @@ impose. The control's +2.251 therefore cannot be an artifact of which
 sequences were chosen. A single-model measurement could not have ruled that
 out.
 
+A second control agrees. Held-out *train* sequences - same pool, same families,
+not cluster-separated from what the control saw - give the control a gap of
+**+2.171** against the +2.251 it gets from val. Since val is separated at 50%
+identity and unseen train is not, the two agreeing to within 0.08 says the gap
+is entry-level memorisation and not the family shift the clustered split
+introduces. This is the sharper control of the two and the one to prefer for
+the reduced-data arms; `--subset-indices` computes it.
+
 Two cautions:
 - The canvas-level gap is **negative** for both models (-0.646, -1.187). It is
   dominated by PAD positions, which are trivially predictable and more

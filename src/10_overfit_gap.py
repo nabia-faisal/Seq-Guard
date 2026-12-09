@@ -44,6 +44,7 @@ import sys
 from pathlib import Path
 
 import torch
+from torch.utils.data import Subset
 
 sys.path.insert(0, str(Path(__file__).parent))
 from data import SequenceDataset
@@ -76,6 +77,12 @@ def main():
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="auto")
+    p.add_argument("--subset-indices", default=None,
+                   help="a reduced-data arm's train_subset_indices.json. "
+                        "REQUIRED for such an arm: without it the 'train' side "
+                        "is the first --limit sequences of train.fasta, most of "
+                        "which the arm never saw, and the gap is diluted toward "
+                        "zero for the wrong reason.")
     p.add_argument("--baseline", default=None,
                    help="optional second checkpoint to contrast against, "
                         "normally the real run's models/diffusion_seed0/best.pt")
@@ -84,6 +91,13 @@ def main():
 
     device = (torch.device("cuda" if torch.cuda.is_available() else "cpu")
               if args.device == "auto" else torch.device(args.device))
+
+    subset = None
+    if args.subset_indices:
+        meta = json.loads(Path(args.subset_indices).read_text())
+        subset = set(meta["indices"])
+        print(f"reduced-data arm: {len(subset):,} of {meta['full_n']:,} train "
+              f"sequences seen; the rest are a same-distribution control\n")
 
     def measure(path):
         model, tok, ckpt = load_generator(path, map_location=device)
@@ -96,29 +110,61 @@ def main():
 
         out = {"checkpoint": str(path), "epoch": ckpt["epoch"],
                "canvas": canvas, "schedule": schedule}
-        for split in ("train", "val"):
-            ds = SequenceDataset(split, tok, limit=args.limit)
+
+        # Which sequences count as "seen" is the whole measurement.
+        if subset is None:
+            eval_sets = [("train", SequenceDataset("train", tok,
+                                                   limit=args.limit))]
+        else:
+            full = SequenceDataset("train", tok)
+            seen = [i for i in sorted(subset) if i < len(full)][:args.limit]
+            unseen = [i for i in range(len(full))
+                      if i not in subset][:args.limit]
+            # train_unseen is the SHARPER control for a reduced-data arm, and
+            # the reason to compute it. val is cluster-separated at 50%
+            # identity, so a model that merely learned protein families scores
+            # worse on val whether or not it memorised anything, and part of
+            # the train-val gap is that shift. train_unseen is drawn from the
+            # same pool as train and shares its families, so the train vs
+            # train_unseen gap isolates ENTRY-level memorisation much more
+            # cleanly. Both are reported; neither is dropped.
+            eval_sets = [("train", Subset(full, seen)),
+                         ("train_unseen", Subset(full, unseen))]
+        eval_sets.append(("val", SequenceDataset("val", tok,
+                                                 limit=args.limit)))
+
+        for name, ds in eval_sets:
             # shuffle=False everywhere: the bound must be over the same
-            # sequences in the same order for the two splits to be comparable.
+            # sequences in the same order for the splits to be comparable.
             loader = make_canvas_loader(ds, tok, vocab_to_out_b,
                                         args.batch_size, shuffle=False,
                                         canvas=canvas)
             b = elbo_bound(model, loader, mid, device, draws=args.draws,
                            schedule=schedule, seed=args.seed, amp=amp)
-            out[split] = {"n": len(ds), "canvas_bound": b["canvas_bound"],
-                          "content_bound": b["content_bound"],
-                          "canvas_nll": b["canvas_nll"],
-                          "content_nll": b["content_nll"]}
-            print(f"  {split:<5} n={len(ds):<4} canvas {b['canvas_bound']:7.3f}"
+            out[name] = {"n": len(ds), "canvas_bound": b["canvas_bound"],
+                         "content_bound": b["content_bound"],
+                         "canvas_nll": b["canvas_nll"],
+                         "content_nll": b["content_nll"]}
+            print(f"  {name:<12} n={len(ds):<4} "
+                  f"canvas {b['canvas_bound']:7.3f}"
                   f"   content {b['content_bound']:8.3f}")
         out["gap_canvas"] = out["val"]["canvas_bound"] - out["train"]["canvas_bound"]
         out["gap_content"] = out["val"]["content_bound"] - out["train"]["content_bound"]
         # As a fraction of the training figure, so the two models can be
         # compared even though they sit at different absolute bounds.
         out["gap_content_rel"] = out["gap_content"] / out["train"]["content_bound"]
-        print(f"  GAP   canvas {out['gap_canvas']:+7.3f}   "
+        print(f"  GAP vs val   canvas {out['gap_canvas']:+7.3f}   "
               f"content {out['gap_content']:+8.3f}  "
               f"({out['gap_content_rel']:+.1%} of train)")
+        if "train_unseen" in out:
+            out["gap_content_unseen"] = (out["train_unseen"]["content_bound"]
+                                         - out["train"]["content_bound"])
+            out["gap_content_unseen_rel"] = (out["gap_content_unseen"]
+                                             / out["train"]["content_bound"])
+            print(f"  GAP vs unseen train      "
+                  f"content {out['gap_content_unseen']:+8.3f}  "
+                  f"({out['gap_content_unseen_rel']:+.1%} of train)"
+                  f"   <- the sharper one")
         return out
 
     print(f"draws {args.draws}  |  limit {args.limit}  |  device {device}\n")
@@ -128,6 +174,11 @@ def main():
 
     if args.baseline:
         print(f"\nbaseline (the real 30-epoch run): {args.baseline}")
+        if subset is not None:
+            print("  NOTE: --subset-indices describes the CONTROL, not this "
+                  "model. A full-data\n  baseline saw the 'train_unseen' "
+                  "sequences too, so its unseen gap is not a\n  gap at all "
+                  "and must be ignored. Its val gap is the comparable figure.")
         print("  NOTE: this model trained on all 45,461 sequences, so its "
               "'train' rows\n  below are 200 sequences it did see, measured "
               "the same way. The contrast\n  that matters is the GAP, not the "
