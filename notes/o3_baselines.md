@@ -279,6 +279,18 @@ All five `MultiScale1DCNN` configurations (`191,041` trainable parameters each) 
 5. **Honest scientific caveat (`UniRef50` pretraining overlap):**
    `ESM-2` was pretrained on UniRef50 natural proteins (which overlap homologously with Swiss-Prot). Therefore, part of the `0.951` separation reflects `ESM-2`'s familiarity with natural protein families rather than purely de-novo biophysics. Keeping the zero-pretraining **1D-CNN (`0.635`)** alongside **`ESM-2` (`0.951`)**, and testing how `ESM-2` degrades under **point mutations, BLOSUM62 conservative substitutions, truncation, and Person 2's Generator B** in the final evaluation stage, directly stress-tests this boundary.
 
+### Why From-Scratch 1D-CNN Stalled at `0.635` vs. Why `ESM-2` Reached `0.951`
+
+- **Why the from-scratch 1D-CNN hit a ceiling (`~0.635` in-domain, `~0.48–0.54` cross-generator):**
+  1. *Local motif filters (`k = 3–15`) vs. long-range protein physics:* Stage 1's ~5M-parameter LSTM and Transformer already learned realistic local 3–15 residue transitions and matched corpus composition within `2.56%–3.43%` TV (`README.md`: *"Local statistics carry little information about protein sequence; the structure is long-range"*). Their primary flaw is **long-range incoherence** between residues separated by `100–300` positions that fold together in 3D — something local convolutions followed by global pooling struggle to resolve.
+  2. *Cold-start embeddings on limited positive data (`700–1,400` AI sequences):* Starting from a randomly initialized `24 × 64` embedding table forces the CNN to learn both basic amino-acid physicochemical similarity and subtle generator artifacts simultaneously from only ~700–1,400 AI examples.
+  3. *Extreme natural-class diversity across 50%-clustered splits:* `train.fasta` spans `24,712` distinct sequence clusters across 10 organisms, and `val.fasta` contains `3,089` completely unseen protein families (<50% identity to `train.fasta`). A compact from-scratch CNN lacks the capacity and evolutionary coverage to separate unseen natural folds from subtle generator drift.
+- **Why frozen `ESM-2 (8M)` broke through (`0.951` in-domain, `0.890–0.923` cross-generator):**
+  1. *Pretrained evolutionary representations (~65M sequences):* Masked language modeling across UniRef50 already encodes physicochemical equivalences, secondary-structure propensity, and co-evolutionary couplings inside `ESM-2`'s `320`-d hidden states — letting even a plain Linear Probe reach `0.941` AUROC.
+  2. *Full-sequence bidirectional self-attention:* Every residue attends across the entire sequence (`1..500`) simultaneously. The **`+0.097` AUROC jump** from `crop128` (`0.854`) to full-length `filtered` (`0.951`) directly confirms that whole-protein global coherence is a major provenance signal missing from short crops and local CNN windows.
+  3. *Manifold-level detection resolves cross-generator collapse:* Rather than memorizing generator-specific quirks (`0.477–0.542` on CNN), `ESM-2` checks whether a sequence lies on the **natural evolutionary protein manifold** — a global test that both autoregressive architectures fail similarly (`0.890` `Trans → LSTM`, `0.923` `LSTM → Trans`).
+  4. *Boundary to verify next:* Because `ESM-2`'s UniRef50 pretraining overlaps homologously with Swiss-Prot, the final evaluation stage must stress-test whether `ESM-2` relies on memorized family familiarity or genuine biophysical plausibility under **BLOSUM62/random mutations, truncation, `last.pt` overfitting, `t=1.3` sampling, and Person 2's Generator B**.
+
 ---
 
 ## 9. Caveats, Limitations & Environment Notes
