@@ -85,7 +85,7 @@ last coincide almost everywhere. On those 3 the cut discards a mean of 124
 residues, which looks alarming and is 0.3% of the set. `strip` is what answers
 the question.
 
-## 3. The O2 harness, and why its null is trustworthy
+## 3. The O2 harness, and what does and does not validate it
 
 `src/11_o2_metrics.py` measures, per generated sequence against a reference
 split: the fraction of its clean k-mers present in the reference
@@ -106,7 +106,8 @@ instead of likelihoods.
 near-duplicate count needs an identity cut, and any cut chosen now would be
 chosen knowing which way it moves the answer.
 
-**The harness is validated before it is believed.** `--selftest` plants five
+**The harness is validated before it is believed** - though only partly, and
+§7 is where that bites. `--selftest` plants five
 verbatim training sequences, five held-out sequences and a chimera, and checks
 the harness finds them: containment 1.000 and the exact source entry named for
 the copies, 0.000 for the held-out ones. It passes. It also independently
@@ -346,6 +347,19 @@ cannot.
      file for exactly this, so a nested arm can be run later if the paired
      comparison is wanted; build it as the 25% arm's own indices plus a draw
      from the remainder.
+   When each arm finishes, this is the whole pipeline - the first command is
+   the one that matters, and `--subset-indices` is not optional for an arm:
+
+       ARM=models/diffusion_frac25
+       python src/10_overfit_gap.py --checkpoint $ARM/last.pt               --subset-indices $ARM/train_subset_indices.json               --baseline models/diffusion_seed0/best.pt --draws 32               --out notes/run_logs/overfit_gap_frac25.json
+       python src/generate_diffusion.py --checkpoint $ARM/last.pt --n 1000               --steps 256 --temperature 1.0 --quiet
+       python src/11_o2_metrics.py --raw --explain 30               --subset-indices $ARM/train_subset_indices.json               --sets data/processed/samples/diffusion_frac25_last_s256_random_t1.0_seed0.fasta               --out data/processed/o2/o2_frac25_k10.json
+
+   Run `last.pt` **and** `best.pt`: A's overfitted checkpoint scored ~4x its
+   best one in §4, so the two bracket the generalising and memorised states and
+   the difference between them is itself a measurement. Check the sample set's
+   `malformed_frac` before reading any O2 number from it - §7 is what happens
+   when that step is skipped.
 2. **A sample-level positive control**, which §7 shows the project does not
    yet have. The confidence-commit test is done and ruled the sampler out, so
    this now rests entirely on scoring the reduced-data arms. Retrain a small
