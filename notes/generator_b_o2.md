@@ -258,16 +258,35 @@ Three consequences, and the third is the one that bites:
    Until something separates "B memorised less" from "diffusion sampling does
    not reproduce", §4's comparison is **not** the head-to-head it looks like.
 
-What would separate them, cheapest first:
+### The commit rule is not the explanation
 
-- **Sample the control with `--commit confidence`.** If a provably memorising
-  model reproduces training data under confidence commit and not under random
-  commit, the dissociation is a property of the sampling rule, which is a
-  finding in itself and is directly relevant to the detector work in O3.
-- **The reduced-data arms are the better positive controls** and are the reason
-  their priority should rise. 11,365 and 22,730 sequences for 60 epochs should
-  memorise more than the full run without collapsing: the control's problem is
-  200 sequences, not 60 epochs.
+Tested, same session. Confidence commit is the rule *most* likely to surface
+memorised content - it writes the model's most confident predictions first,
+rather than a random subset - so if the random rule's 256 steps of fresh noise
+were suppressing reproduction, confidence commit should have recovered some.
+
+It is worse:
+
+| commit rule | malformed | median length | containment vs its 200 |
+|---|---|---|---|
+| random | 99.5% | 437 | 0.000 |
+| confidence | **100%** | **19** | 0.000 |
+
+Median length 19 - the model barely emits anything at all. So **the control's
+null is caused by the control, not by the sampler**, and "the random commit
+rule suppresses verbatim reproduction" is ruled out as the explanation for it.
+That removes one branch, and leaves the confound in place for a different
+reason: the hypothesis is now *untested* rather than supported, because testing
+it needs a memorising diffusion model that can still generate, and this one
+cannot.
+
+### What would settle it
+
+- **The reduced-data arms**, which is why their priority rises. 11,365 and
+  22,730 sequences for 60 epochs should memorise more than the full run without
+  collapsing: the control's problem is 200 sequences, not 60 epochs. They are
+  the first memorising diffusion models in the project that will also be able
+  to generate, so they are what turns §4 from provisional into a result.
 - A control retrained on 200 sequences with dropout and far fewer epochs, if a
   sharp small-data control is still wanted.
 
@@ -299,10 +318,10 @@ What would separate them, cheapest first:
    turnover is the thing being measured. Note the earlier 2.3 h/arm estimate
    was wrong: a 25% arm has 4x fewer steps per epoch, so 60 epochs is ~70 min.
 2. **A sample-level positive control**, which §7 shows the project does not
-   yet have. In priority order: score the reduced-data arms (they are the best
-   candidates); sample the overfit control with `--commit confidence` to test
-   whether the dissociation is a property of the commit rule; retrain a small
-   control with dropout and fewer epochs if a sharp one is still wanted.
+   yet have. The confidence-commit test is done and ruled the sampler out, so
+   this now rests entirely on scoring the reduced-data arms. Retrain a small
+   control with dropout and far fewer epochs only if a sharp small-data control
+   is still wanted after that.
    **§4's A-vs-B comparison is provisional until one of these lands.**
 3. **The 9-set sweep**, S x T, plus a confidence-commit set. Supplies B's t0.7.
    Before it: the sampler's `--batch-size` default of 32 took ~55 min for 1000
