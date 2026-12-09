@@ -1,0 +1,50 @@
+{
+  "draws": 32,
+  "limit": 200,
+  "control": {
+    "checkpoint": "models/diffusion_overfit200/last.pt",
+    "epoch": 215,
+    "canvas": 502,
+    "schedule": "linear",
+    "train": {
+      "n": 200,
+      "canvas_bound": 7.354980039159158,
+      "content_bound": 17.115751106113088,
+      "canvas_nll": 1.9953776401352596,
+      "content_nll": 2.839999156856943
+    },
+    "val": {
+      "n": 200,
+      "canvas_bound": 6.709074326443297,
+      "content_bound": 19.367193268740365,
+      "canvas_nll": 1.9034609871366583,
+      "content_nll": 2.9635805659770726
+    },
+    "gap_canvas": -0.6459057127158614,
+    "gap_content": 2.251442162627278,
+    "gap_content_rel": 0.1315421186408319
+  },
+  "baseline": {
+    "checkpoint": "models/diffusion_seed0/best.pt",
+    "epoch": 29,
+    "canvas": 502,
+    "schedule": "linear",
+    "train": {
+      "n": 200,
+      "canvas_bound": 7.3806107490693895,
+      "content_bound": 17.50020875769201,
+      "canvas_nll": 1.998856392514658,
+      "content_nll": 2.8622128098692903
+    },
+    "val": {
+      "n": 200,
+      "canvas_bound": 6.19338196708568,
+      "content_bound": 17.577301612398983,
+      "canvas_nll": 1.8234812972840084,
+      "content_nll": 2.8666083885759996
+    },
+    "gap_canvas": -1.18722878198371,
+    "gap_content": 0.07709285470697225,
+    "gap_content_rel": 0.004405253432939021
+  }
+}
