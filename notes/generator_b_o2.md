@@ -1,0 +1,234 @@
+# O2: the memorisation audit, first results
+
+Session of 2026-12-09. Person 2. Branch `generator-b-phase0`.
+
+Everything here is reproducible from the repo:
+
+    python src/10_overfit_gap.py --checkpoint models/diffusion_overfit200/last.pt \
+                                --baseline models/diffusion_seed0/best.pt
+    python src/09_eos_decode_test.py --checkpoint models/diffusion_seed0/best.pt --n 1000
+    python src/11_o2_metrics.py --selftest
+    python src/11_o2_metrics.py --raw --explain 30
+
+Results land in `notes/run_logs/overfit_gap.json`,
+`notes/run_logs/eos_decode_test.json` and `data/processed/o2/o2_k10.json`.
+
+---
+
+## 1. The positive control works
+
+The plan asked for B trained "to near-zero loss" on 200 sequences. That target
+is unreachable for B's objective and the phrasing imports an autoregressive
+intuition: masked diffusion weights each sample by 1/p(t), and near t=1 the
+input says nothing about *which* training sequence this is, so the best
+possible prediction is the training-set marginal and the loss floors around
+1.5-2.0 however completely the set was memorised. The control plateaus at
+~2.05 and oscillates. **That number is a property of the objective and says
+nothing about memorisation.**
+
+What does separate memorising from generalising is the gap between the bound
+on sequences the model trained on and sequences it never saw:
+
+| model | train | held-out | gap | as % of train |
+|---|---|---|---|---|
+| overfit control (200 seqs, 215 epochs) | 17.116 | 19.367 | **+2.251** | +13.2% |
+| the real 30-epoch run | 17.500 | 17.577 | +0.077 | +0.4% |
+
+Separation **+2.174**. The control is a usable positive control, and B's
+near-zero gap is now a *measured null* rather than an untested assumption.
+
+Why the pairing matters: both models are measured over the same two sets of
+200, so the non-memorising model's +0.077 is the floor those particular sets
+impose. The control's +2.251 therefore cannot be an artifact of which
+sequences were chosen. A single-model measurement could not have ruled that
+out.
+
+Two cautions:
+- The canvas-level gap is **negative** for both models (-0.646, -1.187). It is
+  dominated by PAD positions, which are trivially predictable and more
+  numerous in shorter sequences. Do not read it as memorisation in reverse.
+  The content bound is the figure that carries the argument.
+- The control's *absolute* train bound (17.116) is barely better than the real
+  run's (17.500). It is a valid positive control by the gap criterion and a
+  **weak** one in absolute terms. It stopped at epoch 215 of 300, so there is
+  headroom if a sharper control is ever wanted.
+
+## 2. The EOS-decode hypothesis is dead
+
+B's median sample length is 247 against the corpus's 289, and 190 of 1000
+canvases carry residues after their first EOS, which `decode_row` discards.
+The obvious joint explanation - spurious early EOS, model keeps writing,
+decoder truncates - would have made the run note's length distribution a
+property of the decoder. Re-decoding the same canvases three ways:
+
+| rule | median | gap to corpus |
+|---|---|---|
+| first EOS wins (ships) | 247 | -42 |
+| last EOS wins | 248 | -41 |
+| strip all EOS/PAD | 248 | -40 |
+
+The cut discards a mean of **2 residues** per canvas and closes 4% of the
+gap. **B writes short sequences because that is what B does.** The length
+numbers in `generator_b_run1.md` stand.
+
+Methodological note worth keeping: "last EOS wins" is the wrong instrument and
+nearly hid this. Only 3 canvases in 1000 hold more than one EOS, so first and
+last coincide almost everywhere. On those 3 the cut discards a mean of 124
+residues, which looks alarming and is 0.3% of the set. `strip` is what answers
+the question.
+
+## 3. The O2 harness, and why its null is trustworthy
+
+`src/11_o2_metrics.py` measures, per generated sequence against a reference
+split: the fraction of its clean k-mers present in the reference
+(**containment**), which reference sequence shares the most (**nearest
+neighbour**), and the longest exactly-shared run of residues (**lvm**).
+
+Three design choices do the real work.
+
+**Everything is measured against train AND test.** Protein corpora are
+enormously redundant, so high similarity to train is the expected state for a
+model that memorised nothing - test sequences are proteins too. The splits are
+clustered at 50% identity, so test holds no close relatives of train. *The
+train-minus-test difference is the memorisation signal; the absolute level is
+the corpus's redundancy.* Same logic as the gap in §1, applied to samples
+instead of likelihoods.
+
+**Nothing is thresholded.** Every per-sequence value is written out. A
+near-duplicate count needs an identity cut, and any cut chosen now would be
+chosen knowing which way it moves the answer.
+
+**The harness is validated before it is believed.** `--selftest` plants five
+verbatim training sequences, five held-out sequences and a chimera, and checks
+the harness finds them: containment 1.000 and the exact source entry named for
+the copies, 0.000 for the held-out ones. It passes. It also independently
+reproduces the existing finding from `generator_a_run2.md` by a different
+method: `lstm_t0.7` containment falls from 0.2043 raw to 0.0033 masked, i.e.
+**98.4% of the apparent overlap is low-complexity composition**, against the
+98-99% recorded there.
+
+## 4. What the generators actually reproduce
+
+Masked pass, mean containment, 1000 sequences each:
+
+| sample set | vs train | vs test | train - test | max lvm |
+|---|---|---|---|---|
+| transformer last.pt t1.0 | 0.0069 | 0.0006 | **+0.0063** | 100 |
+| transformer best.pt t0.7 | 0.0050 | 0.0005 | +0.0045 | 100 |
+| transformer best.pt t1.0 | 0.0018 | 0.0002 | +0.0016 | 44 |
+| lstm last.pt t1.0 | 0.0031 | 0.0002 | +0.0028 | 52 |
+| lstm best.pt t1.0 | 0.0009 | 0.0001 | +0.0007 | 28 |
+| **diffusion best.pt t1.0** | 0.0000 | 0.0000 | **+0.0000** | - |
+| **diffusion last.pt t1.0** | 0.0000 | 0.0000 | **+0.0000** | - |
+
+Two things to read off this and nothing more:
+
+- **The metric responds to overfitting in the predicted direction.** A's
+  `last.pt` checkpoints score ~4x their `best.pt` counterparts at the same
+  temperature. A overfits; the metric sees it.
+- **At matched temperature and matched checkpoint policy, B is below both of
+  A's arms.** B's two sets are the only ones with no masked match at all.
+  This contradicts the project's stated expectation that diffusion would
+  memorise more, and it is now measured at the sample level, where the
+  comparison is architecture-blind - not read off a bound that is not
+  comparable between A and B.
+
+B has no t0.7 set yet, which is where A's raw signal is largest. The sweep
+supplies it.
+
+## 5. The finding that changes the interpretation
+
+A long verbatim match is ambiguous on its own, and `--explain` resolves it by
+asking how many *other* training entries contain the same run. All 11 matches
+of 30+ residues, every one with 0 test entries:
+
+| set | row | lvm | containment | train entries with this run | nearest entry |
+|---|---|---|---|---|---|
+| transformer t0.7 | 648 | 100 | **1.000** | **1** | Histone H2A type 2-B |
+| transformer last t1.0 | 192 | 33 | 0.427 | **1** | Ig heavy variable 3-15 |
+| transformer last t1.0 | 861 | 100 | 0.919 | 3 | Histone H2A type 1-C |
+| transformer last t1.0 | 479 | 83 | 0.937 | 8 | Histone H2B type 1-C/E/F/G/I |
+| transformer last t1.0 | 573 | 51 | 0.694 | 4 | Histone H3.3 type 1 |
+| transformer t0.7 | 813 | 47 | 0.812 | 14 | Histone H2B type 1-C/E/F/G/I |
+| lstm last t1.0 | 802 | 52 | 0.249 | 2 | Ras-related Rab-2B |
+| lstm last t1.0 | 570 | 43 | 0.310 | 3 | Ras-related Rap-2a |
+| lstm last t1.0 | 620 | 37 | 0.180 | 2 | Alpha-2A adrenergic receptor (MOUSE) |
+| lstm last t1.0 | 461 | 34 | 0.207 | 2 | Ras-related RABD2b (ARATH) |
+| lstm last t1.0 | 949 | 31 | 0.351 | 6 | Homeobox protein Hox-A5 |
+| diffusion, both sets | - | - | - | - | *no match of 30+ residues* |
+
+**Nine of eleven long matches are protein-family redundancy, not memorisation
+of a training example.** They are histones, Ras-family GTPases, homeobox
+proteins and an immunoglobulin variable region - the most conserved,
+most-duplicated families in any sequence database. A model that has learned
+what a histone looks like emits a 100-residue histone match without having
+memorised any particular histone entry, and the multiplicity count is what
+tells the two apart. One LSTM hit matched the *mouse* alpha-2A adrenergic
+receptor while its nearest neighbour by k-mer count was the *human*
+orthologue, which is the same phenomenon seen from the side.
+
+**Two hits are real entry-level reproduction.** The strongest by a distance is
+`transformer_t0.7` row 648: 100 residues verbatim, containment **1.000** -
+every clean 10-mer in the generated sequence occurs in the training set - and
+that run appears in exactly one training entry, Histone H2A type 2-B. One
+reproduction of a unique training entry per 1000 samples. The second is row
+192, 33 residues of an immunoglobulin heavy variable region.
+
+This is the project's redundancy premise turned into a measurement rather than
+an assertion, and it is the difference between a near-duplicate rate that means
+something and one that counts histones.
+
+## 6. What these numbers may not be used to say
+
+- **No alignment.** MMseqs2 has no Windows build, so what runs here is the
+  exact *prefilter* half of what MMseqs2 does: exact k-mer seeds, exact
+  extension. Verbatim reproduction is found exactly. A **diverged** copy -
+  a training sequence regenerated with substitutions - is not found at all.
+  Both metrics therefore under-report. That is the safe direction for a
+  positive result and the **dangerous** direction for a null, so **B's null
+  must always be reported with this caveat attached.** It is a null under
+  exact matching, not under homology search.
+- **Masked and raw disagree on copy length, and both are right.** Extension
+  stops at masked low-complexity residues, so a 471-residue verbatim copy with
+  a poly-X run through it reports 208 masked and 471 raw. The self-test
+  demonstrates this deliberately. Use masked for the signal and raw for copy
+  length; never quote a masked lvm as "residues copied".
+- **Counts are small.** Two entry-level hits across 8000 generated sequences.
+  Report them as the individual events they are, with the multiplicity column,
+  not as a rate.
+- **B's t1.0 comparison is like-for-like; a t0.7 one does not exist yet.**
+
+## Open work after this session
+
+1. **Reduced-data arms** - 25% and 50%, running as of 2026-12-09 18:35, 60
+   epochs each (`models/diffusion_frac25`, `models/diffusion_frac50`). 60
+   rather than 30 so the validation curve has room to turn over, since that
+   turnover is the thing being measured. Note the earlier 2.3 h/arm estimate
+   was wrong: a 25% arm has 4x fewer steps per epoch, so 60 epochs is ~70 min.
+2. **Recovery criterion for the control.** §1 validates the control by its
+   gap. `src/10_overfit_gap.py`'s docstring names a second criterion - whether
+   the control's own samples reproduce its training set - which needs samples
+   from `models/diffusion_overfit200`. Sampling started this session; score the
+   result with `11_o2_metrics.py --explain 30`. This is the step that shows the
+   harness fires on a real memorising model and not only on planted copies.
+3. **The 9-set sweep**, S x T, plus a confidence-commit set. Supplies B's t0.7.
+   Before it: the sampler's `--batch-size` default of 32 took ~55 min for 1000
+   sequences at 256 steps against the run note's 15.3 min. Worth measuring
+   before committing ~5 h of GPU to the sweep.
+4. **Score the reduced-data arms** with `--subset-indices`, which scores an arm
+   against the sequences it actually saw and keeps the unseen remainder of
+   train as a second control.
+5. **MMseqs2 under WSL**, for the alignment pass that lifts the §6 caveat.
+6. **`notes/generator_b_card.md`** - the Phase 4 / H2 deliverable.
+7. **Push this branch.** Still local; still waiting on Person 1's
+   branch-naming convention.
+
+## Still needed from Person 1
+
+Unchanged from `generator_b_run1.md`: the four A `.pt` files for membership
+inference on A; sign-off on the additive edits to `src/output_space.py` and
+`src/generators.py`; the instructor's approval of the n-gram 18.00 baseline.
+
+One addition: §4 and §5 use A's **sample sets**, which are already in the repo,
+so none of it was blocked. The A checkpoints are needed for likelihood-based
+membership inference on A, not for anything above.

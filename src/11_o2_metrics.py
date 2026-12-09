@@ -265,7 +265,7 @@ def score_set(gen_seqs, index, k, max_postings, max_seeds):
         # longest run is inside one of them: a run of length L contains
         # L - k + 1 seeds, so the sequence holding the longest run sits at the
         # top of the shared-k-mer ranking by construction.
-        best_len, best_seq = 0, None
+        best_len, best_seq, best_start = 0, None, None
         if len(locs):
             top = uniq[np.argsort(-counts, kind="stable")[:max_seeds]]
             rpos_all = locs % POS_BITS
@@ -273,14 +273,81 @@ def score_set(gen_seqs, index, k, max_postings, max_seeds):
                 ref = index.seqs[sid]
                 sel = np.flatnonzero(sids == sid)
                 for j in sel:
-                    length, _ = extend(codes, ref, int(qpos[qi[j]]),
-                                       int(rpos_all[j]), k)
+                    length, start = extend(codes, ref, int(qpos[qi[j]]),
+                                           int(rpos_all[j]), k)
                     if length > best_len:
-                        best_len, best_seq = length, int(sid)
+                        best_len, best_seq, best_start = length, int(sid), start
         rec["lvm"] = int(best_len) if best_len else None
         rec["lvm_seq"] = best_seq
+        # Where the run sits in the GENERATED sequence, so it can be recovered
+        # and asked about later - see multiplicity() and --explain.
+        rec["lvm_qstart"] = int(best_start) if best_len else None
         records.append(rec)
     return records, capped_total
+
+
+def multiplicity(run, index, k):
+    """How many reference sequences contain this exact run of residues.
+
+    This is the test that decides what a long verbatim match MEANS, and
+    without it the headline number is uninterpretable. A generated sequence
+    that shares 100 residues with one training entry and with nothing else
+    has reproduced that entry. One that shares the same 100 residues with
+    forty training entries has reproduced a protein family: histones are
+    near-identical across many database entries, so a model that has learned
+    what a histone looks like emits a 100-residue histone match without
+    having memorised any particular histone.
+
+    Protein corpora are redundant in exactly this way, which is the premise
+    the project rests on, so the distinction cannot be left to the reader.
+
+    Exact, not estimated: the first k-mer of the run gives the candidate
+    positions and each is then verified residue by residue.
+    """
+    if len(run) < k:
+        return None
+    first = kmer_codes(run[:k], k)
+    if not len(first):
+        return None
+    _, _, locs, _ = index.lookup(first, max_postings=10 ** 9)
+    seen = set()
+    for loc in locs:
+        sid, pos = int(loc // POS_BITS), int(loc % POS_BITS)
+        ref = index.seqs[sid]
+        if pos + len(run) <= len(ref) and np.array_equal(
+                ref[pos:pos + len(run)], run):
+            seen.add(sid)
+    return len(seen)
+
+
+def explain_hits(gen_path, records, indexes, k, min_lvm, mask, headers):
+    """Report the long verbatim matches one by one, with their multiplicity."""
+    gen = load_codes(gen_path, mask)
+    rows = [(i, r) for i, r in enumerate(records)
+            if r.get("lvm") and r["lvm"] >= min_lvm]
+    if not rows:
+        print(f"    no match of {min_lvm}+ residues")
+        return []
+    out = []
+    for i, r in rows:
+        run = gen[i][r["lvm_qstart"]:r["lvm_qstart"] + r["lvm"]]
+        m_train = multiplicity(run, indexes["train"], k)
+        m_test = multiplicity(run, indexes["test"], k)
+        hdr = headers[r["lvm_seq"]] if headers else ""
+        verdict = ("ENTRY - this run is unique to one training sequence"
+                   if m_train == 1 else
+                   f"FAMILY - the same run is in {m_train} training entries")
+        out.append({"gen_row": i, "lvm": r["lvm"], "train_seq": r["lvm_seq"],
+                    "containment": r["containment"],
+                    "train_entries_with_this_run": m_train,
+                    "test_entries_with_this_run": m_test,
+                    "nearest_header": hdr, "verdict": verdict.split(" - ")[0]})
+        print(f"    row {i:<5} {r['lvm']:>3} residues  containment "
+              f"{r['containment']:.3f}  -> train seq {r['lvm_seq']}")
+        print(f"          {hdr[:88]}")
+        print(f"          in {m_train} train entries, {m_test} test entries"
+              f"   {verdict}")
+    return out
 
 
 def quantiles(values):
@@ -397,6 +464,11 @@ def main():
     p.add_argument("--subset-indices", default=None,
                    help="a reduced-data arm's train_subset_indices.json; "
                         "splits train into the part this arm saw and the rest")
+    p.add_argument("--explain", type=int, default=0, metavar="MIN_LVM",
+                   help="for every match of MIN_LVM residues or more, name the "
+                        "training entry and count how many OTHER entries hold "
+                        "the same run. Decides family redundancy vs memorised "
+                        "entry. 30 is a sensible floor.")
     p.add_argument("--selftest", action="store_true",
                    help="score a planted set with known answers instead, and "
                         "check them. Implies --raw. Run this before trusting "
@@ -450,6 +522,17 @@ def main():
                                     if i not in subset]
         refs["test"] = load_codes(SPLIT_DIR / "test.fasta", mask)
 
+        # Headers only for naming hits, and they must be indexed the same way
+        # refs["train"] is - a subset reindexes the sequences, so reading the
+        # file in order would name the wrong entry.
+        headers = None
+        if args.explain:
+            all_h = [ln.strip() for ln in
+                     open(SPLIT_DIR / "train.fasta", encoding="utf-8")
+                     if ln.startswith(">")]
+            headers = ([h for i, h in enumerate(all_h) if i in subset]
+                       if subset is not None else all_h)
+
         indexes = {}
         for name, seqs in refs.items():
             idx = KmerIndex(seqs, args.k)
@@ -491,6 +574,12 @@ def main():
                 d = tr["mean"] - te["mean"]
                 per_pass["containment_train_minus_test"] = d
                 print(f"    -> containment train - test: {d:+.4f}")
+            if args.explain:
+                print(f"    long matches vs train ({args.explain}+ residues):")
+                per_pass["explained"] = explain_hits(
+                    path, per_pass["train"]["per_sequence"], indexes, args.k,
+                    args.explain, mask, headers)
+
             trl, tel = per_pass["train"]["lvm"], per_pass["test"]["lvm"]
             if trl and tel:
                 dl = trl["p50"] - tel["p50"]
