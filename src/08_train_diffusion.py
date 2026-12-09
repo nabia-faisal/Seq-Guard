@@ -330,9 +330,16 @@ def main():
     config["tokenizer_k"] = tok.k
     config["canvas"] = args.canvas
     config["schedule"] = args.schedule
-    config["train_frac"] = args.train_frac
-    config["subset_seed"] = args.subset_seed if args.train_frac else None
-    config["train_n"] = len(train_ds)
+    # NOT in config. generators.load_generator splats config straight into the
+    # model constructor, so anything there that is not a constructor keyword
+    # makes the checkpoint unloadable - which is exactly what happened to the
+    # first reduced-data arms. Arm provenance is run metadata; it belongs in
+    # `extra` beside the history, and train_subset_indices.json is its
+    # authoritative home either way.
+    arm_meta = {"train_frac": args.train_frac,
+                "subset_seed": None if args.subset_indices else args.subset_seed,
+                "subset_indices_path": args.subset_indices,
+                "train_n": len(train_ds)}
 
     start_epoch, best_val, history = 1, float("inf"), []
     last_path, best_path = out_dir / "last.pt", out_dir / "best.pt"
@@ -392,7 +399,7 @@ def main():
         # learning where PAD starts.
         va_loss = va["canvas_nll"]
         extra = {"history": history, "args": vars(args),
-                 "best_val": min(best_val, va_loss)}
+                 "best_val": min(best_val, va_loss), "arm": arm_meta}
         save_checkpoint(last_path, model, optimizer, epoch, config, extra)
         if va_loss < best_val:
             best_val = va_loss

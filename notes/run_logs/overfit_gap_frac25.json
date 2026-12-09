@@ -1,0 +1,68 @@
+{
+  "draws": 32,
+  "limit": 200,
+  "control": {
+    "checkpoint": "models/diffusion_frac25/last.pt",
+    "epoch": 60,
+    "canvas": 502,
+    "schedule": "linear",
+    "train": {
+      "n": 200,
+      "canvas_bound": 7.724810685402363,
+      "content_bound": 17.759677040450327,
+      "canvas_nll": 2.0444373157394833,
+      "content_nll": 2.8769305527393527
+    },
+    "train_unseen": {
+      "n": 200,
+      "canvas_bound": 7.357584721765701,
+      "content_bound": 17.72844125451398,
+      "canvas_nll": 1.9957317160800159,
+      "content_nll": 2.875170200514253
+    },
+    "val": {
+      "n": 200,
+      "canvas_bound": 6.231513747715405,
+      "content_bound": 17.741938271769634,
+      "canvas_nll": 1.8296192804465732,
+      "content_nll": 2.8759312308774647
+    },
+    "gap_canvas": -1.4932969376869583,
+    "gap_content": -0.017738768680693795,
+    "gap_content_rel": -0.0009988227060824975,
+    "gap_content_unseen": -0.031235785936345906,
+    "gap_content_unseen_rel": -0.0017588037138964701
+  },
+  "baseline": {
+    "checkpoint": "models/diffusion_seed0/best.pt",
+    "epoch": 29,
+    "canvas": 502,
+    "schedule": "linear",
+    "train": {
+      "n": 200,
+      "canvas_bound": 7.690134735126967,
+      "content_bound": 17.64942948517164,
+      "canvas_nll": 2.0399383041868173,
+      "content_nll": 2.8707034590705716
+    },
+    "train_unseen": {
+      "n": 200,
+      "canvas_bound": 7.32131296585645,
+      "content_bound": 17.60632543064487,
+      "canvas_nll": 1.9907896788091775,
+      "content_nll": 2.8682582369440457
+    },
+    "val": {
+      "n": 200,
+      "canvas_bound": 6.19338196708568,
+      "content_bound": 17.577301612398983,
+      "canvas_nll": 1.8234812972840084,
+      "content_nll": 2.8666083885759996
+    },
+    "gap_canvas": -1.4967527680412873,
+    "gap_content": -0.07212787277265775,
+    "gap_content_rel": -0.004086697127136985,
+    "gap_content_unseen": -0.04310405452677202,
+    "gap_content_unseen_rel": -0.0024422350061222295
+  }
+}

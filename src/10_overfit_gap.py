@@ -198,11 +198,16 @@ def main():
                   "provably memorised, and the real run's near-zero gap is "
                   "then a\nmeasured null rather than an untested assumption.")
         else:
-            print("\nThe control does NOT separate train from held-out much "
-                  "more than the real\nrun. It is not yet a usable positive "
-                  "control - it needs more optimisation\nsteps (it has only "
-                  "~13 batches per epoch), or a smaller subset, before any\n"
-                  "O2 null can be trusted against it.")
+            print("\nThis model does NOT separate train from held-out much "
+                  "more than the real\nrun, so it is not a usable positive "
+                  "control and no O2 null can be\ntrusted against it. Two "
+                  "readings, and which applies depends on the model:\n"
+                  "  - too little optimisation: few sequences, few steps, "
+                  "under-trained.\n"
+                  "  - or it simply does not memorise at this data budget, "
+                  "which for a\n    reduced-data arm is a RESULT and not a "
+                  "failed control. Check whether\n    the validation curve "
+                  "ever turned over before concluding either.")
     else:
         print(f"control gap: content {gc:+.3f}. Re-run with --baseline "
               f"models/diffusion_seed0/best.pt\nfor the contrast that makes "
