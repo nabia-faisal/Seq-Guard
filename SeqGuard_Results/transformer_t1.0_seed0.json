@@ -1,0 +1,37 @@
+{
+  "tag": "transformer_t1.0_seed0",
+  "arch": "transformer",
+  "checkpoint": "models\\transformer_seed0\\best.pt",
+  "checkpoint_epoch": 10,
+  "tokenizer": "residue",
+  "temperature": 1.0,
+  "top_k": null,
+  "seed": 0,
+  "max_new": 500,
+  "n_requested": 1000,
+  "model_config": {
+    "arch": "transformer",
+    "vocab_size": 24,
+    "n_out": 21,
+    "d_model": 256,
+    "n_layers": 6,
+    "n_heads": 8,
+    "d_ff": 1024,
+    "max_len": 502,
+    "pad_id": 0,
+    "tokenizer": "residue",
+    "tokenizer_k": 1
+  },
+  "stats": {
+    "n": 1000,
+    "terminated": 994,
+    "terminated_frac": 0.994,
+    "length_min": 12,
+    "length_median": 305,
+    "length_mean": 293.022,
+    "length_max": 500,
+    "illegal_chars": [],
+    "special_token_text": [],
+    "n_unique": 1000
+  }
+}
