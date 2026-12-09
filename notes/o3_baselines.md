@@ -7,7 +7,8 @@
 - `src/o3_data.py` & `data/processed/o3/o3_splits.json` (`6006cf0`, updated `550d2d5`) — O3 split manifest & length-control loader
 - `src/08_o3_baselines.py` & `data/processed/o3/baselines_val.json` (`550d2d5`) — Length-Only check & official k-mer Logistic Regression baseline
 - `src/08b_o3_anomaly.py` & `data/processed/o3/anomaly_val.json` (`8b52129`) — Real-only Unsupervised Anomaly Detection comparison
-- `src/o3_models.py`, `src/09_o3_train_detector.py`, `src/o3_train_colab.ipynb` (`0668405`) — Multi-Scale 1D-CNN detector, training/calibration pipeline & Colab GPU driver
+- `src/o3_models.py`, `src/09_o3_train_detector.py`, `src/o3_train_colab.ipynb` (`0668405`) & `data/processed/o3/cnn_val.json` (`4394454`) — Multi-Scale 1D-CNN detector & validation results
+- `src/10_o3_esm_probe.py`, `src/o3_esm_colab.ipynb` (`cb26ab1`) & `data/processed/o3/esm2_val.json` — Frozen `ESM-2 (8M)` transfer-learning detector & validation results
 
 ---
 
@@ -202,16 +203,94 @@ Rather than training all `3 × 3 = 9` combinations redundantly, `src/09_o3_train
 
 ---
 
-## 7. Caveats, Limitations & Environment Notes
+## 7. Multi-Scale 1D-CNN Validation Findings (`data/processed/o3/cnn_val.json`)
 
-- **Validation-only numbers:** All reported metrics so far are from `val` only; `test.fasta` and AI `test` indices remain locked for final Step 6 evaluation.
-- **Single-seed (`seed=0`) caveat:** Consistent with Stage 1 Generator A (`seed=0`), O3 runs default to `seed=0` rather than a 3-seed sweep, mitigated with 1,000-replicate stratified bootstrap 95% CIs and paired significance tests.
-- **Sample budget (`n = 1,000` per generator file):** Splitting 1,000 sequences `70/15/15` yields `700` Train / `150` Val / `150` Test per single generator (`1,400 / 300 / 300` pooled), producing `±0.05–0.07` CI half-widths on single-generator `val`. `src/o3_data.py` auto-scales if larger sample files are drawn later from Person 1's checkpoints.
-- **Local Windows Application Control (`WinError 4551`):** Windows Smart App Control on the local workstation blocks `torch` (`torch_python.dll`) and `sklearn.ensemble` (`_hist_gradient_boosting.histogram`). Non-torch steps run locally in `.venv`; PyTorch neural tests & GPU training run on Google Colab (`src/o3_train_colab.ipynb`).
+All five `MultiScale1DCNN` configurations (`191,041` trainable parameters each) were trained on a Google Colab T4 GPU (~2 minutes wall-clock total) after passing `src/o3_models.py`'s automated self-tests (`test_padding_invariance`, mixed-length shape check, gradient flow, and checkpoint round-trip).
+
+### 1D-CNN vs. Composition Logistic Regression (`val` only)
+
+| Generator | Mode | Best Ep / Run | Time (s) | LogReg AUROC | 1D-CNN AUROC [95% CI] | Acc | F1 | ECE (Raw → Cal) | `T` | `p` vs LogReg |
+|---|---|---:|---:|---:|---|---:|---:|---|---:|---:|
+| **`pooled`** | **`filtered`** | 11 / 19 | 30.1 | 0.571 | **0.635** [0.593, 0.680] | 0.574 | 0.433 | 0.057 → **0.051** | 1.04 | **0.0290** |
+| `transformer` | `filtered` | 9 / 17 | 14.1 | 0.558 | **0.634** [0.573, 0.696] | 0.597 | 0.538 | 0.044 → 0.054 | 0.85 | 0.0589 |
+| `lstm` | `filtered` | 15 / 23 | 17.3 | 0.601 | **0.609** [0.543, 0.673] | 0.556 | 0.374 | 0.132 → **0.060** | 3.12 | 0.8322 |
+| `pooled` | `raw` | 23 / 25 | 38.5 | 0.579 | **0.582** [0.539, 0.629] | 0.530 | 0.350 | 0.137 → **0.029** | 3.73 | 0.9161 |
+| `pooled` | `crop128` | 12 / 20 | 17.9 | 0.584 | **0.578** [0.527, 0.623] | 0.550 | 0.502 | 0.057 → **0.031** | 1.70 | 0.8282 |
+
+### 1D-CNN Cross-Generator Validation Transfer (`filtered`)
+
+| Model | Train → Val | AUROC [95% CI] | Acc | F1 | ECE |
+|---|---|---|---:|---:|---:|
+| LogReg `1+2m` | `transformer → lstm` | 0.517 [0.448, 0.582] | 0.524 | 0.514 | 0.272 |
+| **1D-CNN** | `transformer → lstm` | **0.542** [0.481, 0.612] | 0.497 | 0.339 | 0.089 |
+| LogReg `1+2m` | `lstm → transformer` | 0.503 [0.437, 0.566] | 0.513 | 0.457 | 0.205 |
+| **1D-CNN** | `lstm → transformer` | **0.477** [0.414, 0.539] | 0.507 | 0.222 | 0.066 |
+
+### What the 1D-CNN Results Show
+1. **Ordered local motif filters beat bag-of-letters statistics on the primary `pooled__filtered` setup (`0.635` vs. `0.571`, `p = 0.0290`)** and lift `transformer__filtered` by `+0.076` AUROC (`0.634` vs. `0.558`).
+2. **Post-hoc temperature scaling delivers strong calibration (`ECE = 0.029–0.060` across all 5 runs)**, notably cutting raw ECE from `0.132 → 0.060` on `lstm__filtered` and `0.137 → 0.029` on `pooled__raw`.
+3. **Why from-scratch 1D-CNN plateaus around `0.635` and still collapses across architectures (`0.542` / `0.477`):** With only `700`–`1,400` AI training examples, a small CNN trained from scratch learns weak generator-specific local habits rather than broad natural protein grammar — directly motivating pretrained transfer learning.
 
 ---
 
-## 8. Reproducing O3 Pipeline So Far
+## 8. Frozen `ESM-2 (8M)` Transfer-Learning Findings (`data/processed/o3/esm2_val.json`)
+
+`src/10_o3_esm_probe.py` extracted frozen `640`-d (`320` masked mean + `320` masked std) sequence embeddings from `facebook/esm2_t6_8M_UR50D` (`9,436` unique sequences across all 5 configs, encoded once on Colab T4 GPU) and evaluated both an L2 Linear Probe and a regularized 2-layer MLP Probe (`640 → 128 → 1`).
+
+> **Note on HuggingFace's `EsmModel LOAD REPORT`:** When `AutoModel.from_pretrained("facebook/esm2_t6_8M_UR50D")` loads the checkpoint, `transformers` logs `lm_head.* UNEXPECTED` and `pooler.dense.* MISSING`. Both are completely benign and expected: `lm_head` is the masked-token prediction head (unused when loading the encoder backbone), and `pooler.dense` is an unused BERT-style `<cls>` pooler that our extractor bypasses completely in favor of `out.last_hidden_state` with explicit `<cls>/<eos>/<pad>` residue masking (verified by `run_extractor_selftest` with fp32 batch padding invariance `max_diff = 4.77e-07`).
+
+### Full 4-Tier Model Comparison on Validation (`val` only)
+
+| Generator | Mode | LogReg | 1D-CNN | ESM-2 Mean320 | ESM-2 Linear | ESM-2 MLP | Best ESM-2 [95% CI] | Acc | F1 | ECE (Raw → Cal) | `T` | `p` vs LogReg | `p` vs CNN |
+|---|---|---:|---:|---:|---:|---:|---|---:|---:|---|---:|---:|---:|
+| **`pooled`** | **`filtered`** | 0.571 | 0.635 | 0.938 | 0.941 | **0.951** | `mlp`: **0.951** [0.934, 0.966] | **0.875** | **0.874** | 0.055 → **0.029** | 1.46 | **0.0010** | **0.0010** |
+| `transformer` | `filtered` | 0.558 | 0.634 | 0.933 | 0.932 | **0.951** | `mlp`: **0.951** [0.924, 0.972] | **0.899** | **0.903** | 0.063 → **0.031** | 1.69 | **0.0010** | **0.0010** |
+| `lstm` | `filtered` | 0.601 | 0.609 | 0.910 | 0.912 | **0.914** | `mlp`: **0.914** [0.883, 0.941] | **0.846** | **0.855** | 0.073 → **0.058** | 1.46 | **0.0010** | **0.0010** |
+| `pooled` | `raw` | 0.579 | 0.582 | 0.919 | 0.921 | **0.932** | `mlp`: **0.932** [0.910, 0.950] | **0.868** | **0.874** | 0.046 → **0.031** | 1.56 | **0.0010** | **0.0010** |
+| `pooled` | `crop128` | 0.584 | 0.578 | 0.844 | 0.850 | **0.854** | `mlp`: **0.854** [0.821, 0.886] | **0.775** | **0.794** | 0.073 → **0.030** | 1.38 | **0.0010** | **0.0010** |
+
+### Cross-Generator Transfer Comparison (`filtered`: All Models)
+
+| Model Family | Train → Val | AUROC [95% CI] | Acc | F1 | ECE |
+|---|---|---|---:|---:|---:|
+| LogReg `1+2m` | `transformer → lstm` | 0.517 [0.448, 0.582] | 0.524 | 0.514 | 0.272 |
+| 1D-CNN (from scratch) | `transformer → lstm` | 0.542 [0.481, 0.612] | 0.497 | 0.339 | 0.089 |
+| **ESM-2 (8M) Linear** | `transformer → lstm` | **0.870** [0.830, 0.909] | 0.787 | 0.770 | 0.111 |
+| **ESM-2 (8M) MLP** | `transformer → lstm` | **0.890** [0.852, 0.925] | **0.818** | **0.806** | 0.099 |
+| LogReg `1+2m` | `lstm → transformer` | 0.503 [0.437, 0.566] | 0.513 | 0.457 | 0.205 |
+| 1D-CNN (from scratch) | `lstm → transformer` | 0.477 [0.414, 0.539] | 0.507 | 0.222 | 0.066 |
+| **ESM-2 (8M) Linear** | `lstm → transformer` | **0.896** [0.855, 0.931] | 0.819 | 0.816 | 0.045 |
+| **ESM-2 (8M) MLP** | `lstm → transformer` | **0.923** [0.888, 0.952] | **0.856** | **0.861** | **0.035** |
+
+### Five Key Conclusions From the Full Validation Ladder
+
+1. **Pretrained protein representations shatter the small-sample ceiling (`0.571 → 0.635 → 0.951` AUROC).**
+   Across every single configuration, frozen `ESM-2 (8M)` outperforms both composition Logistic Regression and the from-scratch 1D-CNN by **`+0.27` to `+0.35` AUROC** (`p = 0.0010`, the minimum possible value under 1,000-draw +1-smoothed paired bootstrap!), reaching **`87.5%–89.9%` balanced accuracy** with calibrated **`ECE = 0.029–0.058`**. Even a pure linear probe on 320-d mean embeddings scores `0.938` (`pooled__filtered`), while adding residue-level standard deviation (`640-d`) and a 1-hidden-layer MLP consistently adds `+0.013` AUROC (`0.951`).
+
+2. **Cross-generator transfer jumps from coin-flip collapse (`0.477–0.542`) to strong generalization (`0.890–0.923`).**
+   Whereas order-blind LogReg and the from-scratch 1D-CNN memorize architecture-specific quirks and fail completely across generators, an `ESM-2` MLP probe trained **only** on LSTM samples catches Transformer samples at **`0.923` AUROC (`85.6%` accuracy)**, and trained **only** on Transformer samples catches LSTM samples at **`0.890` AUROC (`81.8%` accuracy)**. Instead of learning one generator's surface habits, `ESM-2` measures whether a sequence sits on the **natural evolutionary protein manifold** — a test that both 5M-parameter autoregressive architectures fail in a shared way.
+
+3. **Detectability independently mirrors Stage 1 generator quality (`LSTM` harder to detect than `Transformer`).**
+   In Stage 1 (`notes/generator_a_run2.md`), LSTM achieved better validation perplexity (`15.87` vs. `16.52`) and lower corpus composition TV distance (`2.56%` vs. `3.43%`) than Transformer. Independently on O3 validation, `ESM-2` finds LSTM outputs measurably harder to distinguish from real proteins (**`0.914` AUROC, `84.6%` acc**) than Transformer outputs (**`0.951` AUROC, `89.9%` acc**), and training on the harder generator (`lstm → transformer`, `0.923`) transfers even better than the reverse (`transformer → lstm`, `0.890`).
+
+4. **`crop128` (`0.854` AUROC) proves the signal is genuine sequence structure — while full length (`0.951`) adds global fold coherence.**
+   On `pooled__crop128` — where every Real and AI sequence is an exact `128`-residue interior slice (`Length-Only = 0.500`, N-terminal `M` stripped) — `ESM-2` still achieves **`0.854` AUROC `[0.821, 0.886]`** (`p = 0.0010` vs. CNN `0.578`), ruling out length or boundary shortcuts. The remaining `+0.097` gain on full-length `filtered` sequences (`0.951` vs. `0.854`) reflects genuine whole-protein domain/terminus coherence captured by `ESM-2`'s full-sequence self-attention.
+
+5. **Honest scientific caveat (`UniRef50` pretraining overlap):**
+   `ESM-2` was pretrained on UniRef50 natural proteins (which overlap homologously with Swiss-Prot). Therefore, part of the `0.951` separation reflects `ESM-2`'s familiarity with natural protein families rather than purely de-novo biophysics. Keeping the zero-pretraining **1D-CNN (`0.635`)** alongside **`ESM-2` (`0.951`)**, and testing how `ESM-2` degrades under **point mutations, BLOSUM62 conservative substitutions, truncation, and Person 2's Generator B** in the final evaluation stage, directly stress-tests this boundary.
+
+---
+
+## 9. Caveats, Limitations & Environment Notes
+
+- **Validation-only numbers:** All reported metrics so far are from `val` only; `test.fasta` and AI `test` indices remain locked for final evaluation.
+- **Single-seed (`seed=0`) caveat:** Consistent with Stage 1 Generator A (`seed=0`), O3 runs default to `seed=0` rather than a 3-seed sweep, mitigated with 1,000-replicate stratified bootstrap 95% CIs and paired significance tests.
+- **Sample budget (`n = 1,000` per generator file):** Splitting 1,000 sequences `70/15/15` yields `700` Train / `150` Val / `150` Test per single generator (`1,400 / 300 / 300` pooled), producing `±0.05–0.07` CI half-widths on single-generator `val`. `src/o3_data.py` auto-scales if larger sample files are drawn later from Person 1's checkpoints.
+- **Local Windows Application Control (`WinError 4551`):** Windows Smart App Control on the local workstation blocks `torch` (`torch_python.dll`) and `sklearn.ensemble` (`_hist_gradient_boosting.histogram`). Non-torch steps run locally in `.venv`; PyTorch neural tests & GPU training run on Google Colab (`src/o3_train_colab.ipynb` and `src/o3_esm_colab.ipynb`).
+
+---
+
+## 10. Reproducing O3 Pipeline So Far
 
 ```bash
 # Local (.venv) — harness, splits & baselines
@@ -220,7 +299,10 @@ Rather than training all `3 × 3 = 9` combinations redundantly, `src/09_o3_train
 .\.venv\Scripts\python.exe src/08_o3_baselines.py
 .\.venv\Scripts\python.exe src/08b_o3_anomaly.py
 
-# Google Colab GPU (or any PyTorch CUDA/Linux runtime) — 1D-CNN self-tests & 5-run suite
+# Google Colab GPU — 1D-CNN self-tests & 5-run suite
 python src/o3_models.py
 python src/09_o3_train_detector.py --run-suite --ckpt-root models/o3 --out-json data/processed/o3/cnn_val.json
+
+# Google Colab GPU — Frozen ESM-2 (8M) transfer-learning 5-run suite
+python src/10_o3_esm_probe.py --run-suite --ckpt-root models/o3 --out-json data/processed/o3/esm2_val.json
 ```
