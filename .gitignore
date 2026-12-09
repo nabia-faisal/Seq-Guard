@@ -15,7 +15,16 @@ __pycache__/
 *.pt
 *.ckpt
 *.pth
-models/
+# models/** rather than models/, so the exceptions below can apply: git cannot
+# re-include anything inside a directory that is itself excluded.
+models/**
+!models/*/
+# These are NOT regenerable from the scripts in the sense the line above means.
+# A reduced-data arm's subset indices say which training sequences that arm
+# actually saw, and O2's membership inference cannot be run without them - they
+# are not recoverable from the checkpoint, and re-deriving them means trusting
+# that the draw is reproducible. A few hundred KB against an unusable arm.
+!models/*/train_subset_indices.json
 
 # OS / editor
 .DS_Store

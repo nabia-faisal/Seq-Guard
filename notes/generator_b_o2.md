@@ -136,6 +136,10 @@ Two things to read off this and nothing more:
 B has no t0.7 set yet, which is where A's raw signal is largest. The sweep
 supplies it.
 
+**Read this table with §7.** B's zero is not yet attributable to B memorising
+less, because no diffusion model here has been shown to emit its training data
+under this sampling rule even when it provably memorised.
+
 ## 5. The finding that changes the interpretation
 
 A long verbatim match is ambiguous on its own, and `--explain` resolves it by
@@ -178,7 +182,96 @@ This is the project's redundancy premise turned into a measurement rather than
 an assertion, and it is the difference between a near-duplicate rate that means
 something and one that counts histones.
 
-## 6. What these numbers may not be used to say
+## 6. Multiplicity is not a substitute for masking
+
+Run `--explain` on the **unmasked** pass and it reports 103 matches of 30+
+residues, 92 of them "unique to one training entry". Almost all of them name
+the same handful of proteins:
+
+| entry | what it is | typical lvm |
+|---|---|---|
+| ATX8_HUMAN Ataxin-8 | a near-pure polyglutamine tract | 79 |
+| TNNT_DROME Troponin T | charged tandem repeats | 30-33 |
+| KRA58 / KR510 / KRA55 Keratin-associated | cysteine/serine repeats | 41-61 |
+| LRX6_ARATH Leucine-rich repeat extensin | proline-rich repeats | 30-32 |
+
+A 79-residue poly-Q run is "unique to one training entry" only because
+Ataxin-8 is the entry with the longest poly-Q tract in the corpus. The
+multiplicity test is working exactly as specified and is being **fooled by
+composition**: the run really does occur once, and it is still not
+memorisation. Twenty-three separate generated rows "reproduce" Ataxin-8 this
+way, which read naively would be the largest memorisation finding in the
+project and is in fact poly-Q.
+
+Masking removes all of it. The masked pass has 13 matches of 30+ residues and
+two entry-level hits, and the one strong hit - row 648 against Histone H2A
+type 2-B - survives both filters (masked 100 residues, raw 105).
+
+**So the two tests are complementary and ordered: mask first, then count
+multiplicity.** Masking removes composition artifacts; multiplicity separates
+family redundancy from entry reproduction. Neither alone is sufficient, and
+multiplicity alone is actively misleading. Any table of long matches that does
+not say which pass it came from is unreadable.
+
+## 7. The control's sample-level recovery test is inconclusive
+
+`src/10_overfit_gap.py` names two validation criteria for the positive control.
+§1 settles the first (the gap). The second - whether the control's own samples
+reproduce its training set - **does not come out as a null, it comes out as
+unusable**, and the distinction matters.
+
+200 samples from `models/diffusion_overfit200/last.pt`, scored against the 200
+sequences it trained on, with the other 45,261 and all of test as controls:
+
+| | containment | lvm 20+ |
+|---|---|---|
+| vs the 200 it memorised | 0.000 | none |
+| vs the 45,261 it never saw | 0.000 | none |
+| vs test | 0.000 | none |
+
+Zero everywhere, in the raw pass too. The reason is not restraint:
+
+| | malformed | median length | verdicts |
+|---|---|---|---|
+| overfit control | **99.5%** (199/200) | 437 | 1 ok, 73 no_eos, 86 pad_before_eos |
+| the real 30-epoch run | 25.7% | 250 | 743 ok |
+
+**215 epochs on 200 sequences at dropout 0 destroyed the model's ability to
+produce a well-formed canvas.** Its output is degenerate, and degenerate output
+contains no training 10-mers for the same reason it contains nothing else. The
+test says nothing about whether masked diffusion reproduces memorised data.
+
+Three consequences, and the third is the one that bites:
+
+1. The control remains a valid **likelihood-level** positive control (§1) and
+   is not a usable **sample-level** one.
+2. O2's sample-level metrics therefore still have no validated positive control
+   from a real model - only the planted-copy self-test in §3, which proves the
+   harness can find copies that are there but not that a memorising generator
+   puts them there.
+3. **This is a live confound for the A-vs-B comparison in §4.** B's sample-level
+   zero cannot yet be attributed to B memorising less, because no diffusion
+   model in this project has been shown to emit its training data under
+   ELBO-faithful random-commit sampling *even when it provably memorised*. The
+   random commit rule injects fresh noise at every one of 256 steps, and that
+   may suppress verbatim reproduction independently of what the weights hold.
+   Until something separates "B memorised less" from "diffusion sampling does
+   not reproduce", §4's comparison is **not** the head-to-head it looks like.
+
+What would separate them, cheapest first:
+
+- **Sample the control with `--commit confidence`.** If a provably memorising
+  model reproduces training data under confidence commit and not under random
+  commit, the dissociation is a property of the sampling rule, which is a
+  finding in itself and is directly relevant to the detector work in O3.
+- **The reduced-data arms are the better positive controls** and are the reason
+  their priority should rise. 11,365 and 22,730 sequences for 60 epochs should
+  memorise more than the full run without collapsing: the control's problem is
+  200 sequences, not 60 epochs.
+- A control retrained on 200 sequences with dropout and far fewer epochs, if a
+  sharp small-data control is still wanted.
+
+## 8. What these numbers may not be used to say
 
 - **No alignment.** MMseqs2 has no Windows build, so what runs here is the
   exact *prefilter* half of what MMseqs2 does: exact k-mer seeds, exact
@@ -205,12 +298,12 @@ something and one that counts histones.
    rather than 30 so the validation curve has room to turn over, since that
    turnover is the thing being measured. Note the earlier 2.3 h/arm estimate
    was wrong: a 25% arm has 4x fewer steps per epoch, so 60 epochs is ~70 min.
-2. **Recovery criterion for the control.** §1 validates the control by its
-   gap. `src/10_overfit_gap.py`'s docstring names a second criterion - whether
-   the control's own samples reproduce its training set - which needs samples
-   from `models/diffusion_overfit200`. Sampling started this session; score the
-   result with `11_o2_metrics.py --explain 30`. This is the step that shows the
-   harness fires on a real memorising model and not only on planted copies.
+2. **A sample-level positive control**, which §7 shows the project does not
+   yet have. In priority order: score the reduced-data arms (they are the best
+   candidates); sample the overfit control with `--commit confidence` to test
+   whether the dissociation is a property of the commit rule; retrain a small
+   control with dropout and fewer epochs if a sharp one is still wanted.
+   **§4's A-vs-B comparison is provisional until one of these lands.**
 3. **The 9-set sweep**, S x T, plus a confidence-commit set. Supplies B's t0.7.
    Before it: the sampler's `--batch-size` default of 32 took ~55 min for 1000
    sequences at 256 steps against the run note's 15.3 min. Worth measuring
