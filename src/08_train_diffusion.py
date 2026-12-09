@@ -79,6 +79,7 @@ import time
 from pathlib import Path
 
 import torch
+from torch.utils.data import Subset
 
 sys.path.insert(0, str(Path(__file__).parent))
 from tokenizer import Tokenizer, PAD
@@ -207,6 +208,12 @@ def main():
     p.add_argument("--out", default=None,
                    help="checkpoint directory (default models/diffusion_seed<seed>)")
     p.add_argument("--resume", action="store_true", help="continue from <out>/last.pt")
+    p.add_argument("--train-frac", type=float, default=None,
+                   help="reduced-data arm: keep this fraction of train, drawn "
+                        "at random (not as a prefix). val is left whole.")
+    p.add_argument("--subset-seed", type=int, default=0,
+                   help="seed for --train-frac's draw, separate from --seed so "
+                        "the subset is fixed while the init can vary")
     p.add_argument("--limit", type=int, default=None,
                    help="use only the first N sequences of each split (debugging)")
     p.add_argument("--max-batches", type=int, default=None,
@@ -229,6 +236,43 @@ def main():
     train_ds = SequenceDataset("train", tok, limit=args.limit)
     val_ds = SequenceDataset("val", tok, limit=args.limit)
     print(f"  {train_ds}\n  {val_ds}")
+
+    # --- reduced-data arms -------------------------------------------------
+    # The fraction is drawn at RANDOM, never as a prefix. train.fasta is
+    # written in corpus order - src/02_cluster_split.py walks the corpus and
+    # writes each sequence to its assigned split - and Swiss-Prot order tracks
+    # entry name, which tracks protein family and organism. A prefix would
+    # therefore conflate "less data" with "less diverse data", and the whole
+    # point of this arm is to vary data volume alone.
+    #
+    # val is left whole so every arm's bound is measured against the same set.
+    #
+    # The chosen indices are written to the run directory because O2 needs
+    # them: membership inference has to know exactly which sequences this arm
+    # saw, and that is not recoverable from the checkpoint.
+    subset_indices = None
+    if args.train_frac is not None:
+        if not 0.0 < args.train_frac <= 1.0:
+            raise SystemExit("--train-frac must be in (0, 1]")
+        full_n = len(train_ds)
+        n_keep = max(1, round(full_n * args.train_frac))
+        subset_indices = sorted(
+            random.Random(args.subset_seed).sample(range(full_n), n_keep))
+        train_ds = Subset(train_ds, subset_indices)
+        idx_path = out_dir / "train_subset_indices.json"
+        idx_path.write_text(json.dumps({
+            "split": "train",
+            "full_n": full_n,
+            "train_frac": args.train_frac,
+            "subset_seed": args.subset_seed,
+            "n_keep": n_keep,
+            "note": "0-based indices into data/processed/splits/train.fasta "
+                    "in file order. O2 membership inference needs these.",
+            "indices": subset_indices,
+        }), encoding="utf-8")
+        print(f"  reduced-data arm: {n_keep:,} of {full_n:,} train sequences "
+              f"({args.train_frac:.0%}), random, subset seed "
+              f"{args.subset_seed}\n  indices -> {idx_path}")
 
     # Shuffling train and not val is deliberate: a fixed val order makes the
     # per-epoch bounds comparable to each other.
@@ -259,6 +303,9 @@ def main():
     config["tokenizer_k"] = tok.k
     config["canvas"] = args.canvas
     config["schedule"] = args.schedule
+    config["train_frac"] = args.train_frac
+    config["subset_seed"] = args.subset_seed if args.train_frac else None
+    config["train_n"] = len(train_ds)
 
     start_epoch, best_val, history = 1, float("inf"), []
     last_path, best_path = out_dir / "last.pt", out_dir / "best.pt"
