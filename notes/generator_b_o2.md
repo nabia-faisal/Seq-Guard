@@ -325,6 +325,27 @@ cannot.
    rather than 30 so the validation curve has room to turn over, since that
    turnover is the thing being measured. Note the earlier 2.3 h/arm estimate
    was wrong: a 25% arm has 4x fewer steps per epoch, so 60 epochs is ~70 min.
+
+   Two choices in these arms to defend rather than discover in a viva:
+
+   - **Epochs are held constant at 60, not optimisation steps.** So the 25%
+     arm takes ~42,600 steps and the 50% arm ~85,000. That is deliberate:
+     memorisation is driven by how many times a model revisits a given
+     example, and constant epochs holds revisits-per-sequence at 60 across
+     arms while data volume varies. Holding *steps* constant instead would
+     have varied revisits-per-sequence by 2x and confounded the thing being
+     measured. Worth saying out loud, because "the arms had different step
+     counts" is the obvious objection and this is the answer.
+   - **The two arms' subsets are drawn independently, so 25% is not nested
+     inside 50%.** Unbiased, and adequate: each is a random sample of the
+     same corpus, so the gap estimates are comparable in expectation and
+     non-nesting adds variance rather than bias, which at 11k and 22k
+     sequences is negligible. What it costs is the *paired* analysis - asking
+     whether the same sequence is memorised more at 25% than at 50%.
+     `08_train_diffusion.py --subset-indices` now accepts an explicit index
+     file for exactly this, so a nested arm can be run later if the paired
+     comparison is wanted; build it as the 25% arm's own indices plus a draw
+     from the remainder.
 2. **A sample-level positive control**, which §7 shows the project does not
    yet have. The confidence-commit test is done and ruled the sampler out, so
    this now rests entirely on scoring the reduced-data arms. Retrain a small
