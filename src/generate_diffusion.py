@@ -121,7 +121,21 @@ def main():
     # streams. See the module docstring.
     stem = Path(args.checkpoint).stem
     ckpt_part = "" if stem == "best" else f"_{stem}"
-    which = f"{ckpt_part}_s{args.steps}_{args.commit}"
+
+    # ...and the RUN directory keeps one run from overwriting another. Without
+    # this, every knob in the tag can match while the checkpoint is from a
+    # different model entirely: models/diffusion_overfit200/best.pt at the
+    # headline settings tagged itself `diffusion_s256_random_t1.0_seed0` and
+    # would have silently replaced the shipped headline FASTA. The reduced-data
+    # arms collide the same way, and there are now three such runs.
+    #
+    # The canonical run keeps an empty part, so every sample set already on
+    # disk keeps the name it was shipped under and the stream seeds of the
+    # existing sets do not move.
+    run_name = Path(args.checkpoint).parent.name
+    run_part = ("" if run_name in ("", ".", f"diffusion_seed{args.seed}")
+                else f"_{run_name.removeprefix('diffusion_')}")
+    which = f"{run_part}{ckpt_part}_s{args.steps}_{args.commit}"
     sseed = stream_seed(args.seed, arch, args.temperature, None, which)
 
     g = torch.Generator(device=device)
@@ -171,8 +185,16 @@ def main():
     stats["malformed"] = malformed
     stats["malformed_frac"] = malformed / max(len(samples), 1)
 
-    tag = f"{arch}{ckpt_part}_s{args.steps}_{args.commit}_t{args.temperature}_seed{args.seed}"
+    tag = (f"{arch}{run_part}{ckpt_part}_s{args.steps}_{args.commit}"
+           f"_t{args.temperature}_seed{args.seed}")
     out = Path(args.out) if args.out else SAMPLE_DIR / f"{tag}.fasta"
+    # A sample set is an H2 deliverable and re-drawing one is 15-55 min, so
+    # refuse rather than clobber. --out is the deliberate override.
+    if out.exists() and not args.out:
+        raise SystemExit(
+            f"{out} already exists.\n"
+            f"Re-drawing it would replace a shipped sample set. Delete it "
+            f"first if that is what you mean, or pass --out.")
     meta = {
         "tag": tag,
         "arch": arch,
