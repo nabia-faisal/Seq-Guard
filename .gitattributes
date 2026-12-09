@@ -3,7 +3,6 @@
 *.fasta -text
 *.tsv   -text
 data/processed/vocab/*.json -text
-
 # Source and docs: store and check out as LF everywhere, so Windows and
 # Linux produce byte-identical files.
 *.py   text eol=lf
@@ -11,7 +10,8 @@ data/processed/vocab/*.json -text
 *.txt  text eol=lf
 *.json text eol=lf
 *.ipynb text eol=lf
-
 # Binary
 *.docx binary
 *.gz   binary
+*.pt filter=lfs diff=lfs merge=lfs -text
+*.pth filter=lfs diff=lfs merge=lfs -text
