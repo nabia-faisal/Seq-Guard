@@ -23,8 +23,8 @@ still training when this was found, and `--resume` reads `last.pt` - so this
 has to be re-runnable, safe to apply twice, and safe to apply to a checkpoint
 that was already correct.
 
-    python src/13_fix_arm_config.py models/diffusion_frac25/*.pt
-    python src/13_fix_arm_config.py --check models/diffusion_frac25/last.pt
+    python src/12_fix_arm_config.py models/diffusion_frac25/*.pt
+    python src/12_fix_arm_config.py --check models/diffusion_frac25/last.pt
 """
 import argparse
 import sys
