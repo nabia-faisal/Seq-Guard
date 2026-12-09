@@ -1,0 +1,33 @@
+{
+  "checkpoint": "models/diffusion_seed0/best.pt",
+  "checkpoint_epoch": 29,
+  "stream_seed": 934123785,
+  "n": 1000,
+  "steps": 256,
+  "commit": "random",
+  "temperature": 1.0,
+  "corpus_median": 289,
+  "verdicts": {
+    "ok": 745,
+    "residue_after_eos": 190,
+    "no_eos": 36,
+    "pad_before_eos": 29
+  },
+  "median": {
+    "first": 247.0,
+    "last": 248.0,
+    "strip": 248.5
+  },
+  "mean": {
+    "first": 254.381,
+    "last": 254.753,
+    "strip": 256.052
+  },
+  "n_affected": 3,
+  "affected_median": {
+    "first": 316,
+    "last": 384,
+    "strip": 379
+  },
+  "median_shift_first_to_last": 1.0
+}
