@@ -263,9 +263,9 @@ def make_fig4_evasion_curves(test_data: dict, fig_dir: Path) -> Path:
     b2 = sr["block2_evasion"]["conditions"]
 
     cond_specs = (
-        ("random", "Random Point Mutations", "Mutation Rate (Fraction Changed)", False),
-        ("blosum62", "BLOSUM62 Conservative Swaps", "Mutation Rate (Fraction Changed)", False),
-        ("trunc_c", "C-Terminal Truncation", "Fraction of Sequence Retained", True),
+        ("random", "Random Point Mutations", "Mutation Rate (%)", False),
+        ("blosum62", "BLOSUM62 Conservative Swaps", "Mutation Rate (%)", False),
+        ("trunc_c", "C-Terminal Truncation", "Sequence Retained (%)", True),
     )
     regimes = (
         ("adversarial", "Adversarial Evasion (AI-Only Perturbed)"),
@@ -288,12 +288,12 @@ def make_fig4_evasion_curves(test_data: dict, fig_dir: Path) -> Path:
             ax.axhline(0.5, color="#777777", linestyle="--", lw=1.0, label="Chance (0.50)" if (row_idx == 0 and col_idx == 0) else None)
             if invert_x:
                 ax.invert_xaxis()
-            ax.set_ylim(0.35, 1.03)
+            ax.set_ylim(0.12, 1.04)
             if row_idx == 0:
                 ax.set_title(c_title)
             if col_idx == 0:
                 ax.set_ylabel(f"{reg_title.split('(')[0].strip()}\nAUROC [95% CI]", fontsize=10)
-            ax.set_xlabel(xlabel + (" (%)" if "%" not in xlabel else ""))
+            ax.set_xlabel(xlabel)
             ax.set_title(f"{c_title}\n({reg_title.split('(')[1][:-1]})", fontsize=10)
             if row_idx == 0 and col_idx == 2:
                 ax.legend(loc="lower left", fontsize=8.8)
@@ -338,8 +338,7 @@ def make_fig5_evasion_tpr_at_5fpr(test_data: dict, fig_dir: Path) -> Path:
         ax.set_xlabel(xlabel)
         if col_idx == 0:
             ax.set_ylabel("AI Sequences Caught (%) at 5% False Alarm Rate")
-        if col_idx == 2:
-            ax.legend(loc="lower left")
+            ax.legend(loc="center right")
 
     fig.suptitle("Practical Biosecurity Sensitivity Under Evasion (Adversarial TPR at Frozen Val 5%-FPR Threshold)", fontsize=12.5, fontweight="bold", y=1.03)
     return _save_fig(fig, fig_dir / "fig5_evasion_tpr_at_5fpr.png")
