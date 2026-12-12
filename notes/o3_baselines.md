@@ -343,32 +343,65 @@ To test whether the from-scratch `1D-CNN` ceiling (`0.635` on `filtered`, `0.578
 
 ---
 
-## 10. Caveats, Limitations & Environment Notes
+## 10. Locked Test-Set Evaluation Design & Significance (`src/11_o3_evaluate.py`, `src/12_o3_figures.py`)
 
-- **Validation-only numbers:** All reported metrics so far are from `val` only; `test.fasta` and AI `test` indices remain locked for final evaluation.
-- **Single-seed (`seed=0`) caveat:** Consistent with Stage 1 Generator A (`seed=0`), O3 runs default to `seed=0` rather than a 3-seed sweep, mitigated with 1,000-replicate stratified bootstrap 95% CIs and paired significance tests.
-- **Sample budget (`1k` vs. `16k`):** Splitting Stage 1's `1,000`-sequence sets `70/15/15` yields `700` Train / `150` Val / `150` Test per generator (`1,400 / 300 / 300` pooled), producing `±0.05–0.07` CI half-widths on single-generator `val`. Section 9 addresses this cleanly by scaling `seed=100` samples to `16,000`/generator (`22,400 / 4,800 / 4,800` pooled), confirming the ranking and narrowing CIs to `±0.004–0.012`.
-- **Local Windows Application Control (`WinError 4551`):** Windows Smart App Control on the local workstation blocks `torch` (`torch_python.dll`) and `sklearn.ensemble` (`_hist_gradient_boosting.histogram`). Non-torch steps run locally in `.venv`; PyTorch sampling, neural tests & GPU training run on Google Colab (`src/o3_train_colab.ipynb`, `src/o3_esm_colab.ipynb`, `src/o3_generate_colab.ipynb`, `src/o3_scale16k_colab.ipynb`).
+With the training scale locked at `16k + 16k` (Section 9), `test.fasta` (`50%`-identity clustered unseen natural proteins) and the held-out `15%` synthetic test indices (`2,400` Transformer + `2,400` LSTM) are unlocked **once** for final testing with zero test-set tuning — every temperature scalar (`T`) and `5%`-FPR operating threshold comes strictly frozen from `val`.
+
+### Test Block 1 — Clean Untouched Locked Test (`filtered` + `crop128`)
+
+- **Why run the untouched test set first:** Stress-testing under mutations only makes sense *after* anchoring how well every frozen detector separates unmodified unseen natural proteins from unmodified AI proteins. Block 1 serves as the primary headline test benchmark across all 6 model families (`Length-Only`, `Real-Only kNN5`, `LogReg 1+2-mer`, `1D-CNN`, `ESM-2 Linear`, `ESM-2 MLP`).
+- **Why freeze `T` and the `5%-FPR` threshold on `val`:** Evaluating calibration (`ECE`, `Brier`) and operational sensitivity (`TPR` at a target `5%` false-alarm budget) on `test` using thresholds picked on `val` confirms zero threshold-peeking and verifies real deployment reliability.
+- **Why evaluate both `filtered` (`50–499` aa) and `crop128` (`128`-aa interior slices):** `filtered` measures full-protein provenance accuracy with `==500` caps removed; `crop128` forces `Length-Only = 0.500` by construction to prove the remaining separation is genuine internal sequence structure rather than length or terminus clues. `Real-Only kNN5` contrasts zero-AI-data anomaly detection against supervised detectors.
+
+### Test Block 2 — Evasion & Robustness Stress Tests (`filtered`, Frozen Detectors, `1,000` Real + `1,000` AI)
+
+All three core detectors (`LogReg 1+2-mer`, `1D-CNN`, `ESM-2 MLP`) are evaluated frozen (zero mutation-augmented retraining) across three biologically grounded perturbation ladders (`src/o3_perturb.py`):
+
+1. **Random Point Mutations (`0%, 5%, 10%, 20%, 30%, 50%`):**
+   - *Significance:* Measures sensitivity to unguided sequence corruption (uniform replacement across the 19 other amino acids, preserving start `M`). Serves as the statistical noise baseline, since high random substitution rates rapidly destroy real protein structure.
+2. **BLOSUM62 Conservative Substitutions (`0%, 5%, 10%, 20%, 30%, 50%`):**
+   - *Significance:* Models realistic biosecurity evasion ("sequence-divergent redesign" in synthesis-screening literature, `SeqGuard Division (1).pdf`), where an adversary mutates letters only to biochemically compatible partners (`BLOSUM62 > 0`) to dodge detectors while aiming to preserve 3D fold/function. Tests whether `ESM-2` stays robust where surface k-mer/CNN cues degrade.
+3. **C-Terminal Truncation (`100%, 90%, 75%, 50%, 25%` length retained):**
+   - *Significance:* Models partial-fragment or incomplete-ORF screening — directly measuring how many N-terminal residues are needed before global sequence coherence (`ESM-2`) degrades.
+4. **Why BOTH Adversarial (AI-Only Perturbed) AND Symmetric Control (Real & AI Equally Perturbed):**
+   - *Crucial diagnostic distinction:* Under **Adversarial Evasion** (real sequences untouched, AI sequences modified), heavily scrambling *only* an AI protein (`30%–50%` random mutations) pushes it even **further** away from the natural evolutionary protein manifold — so an anomaly-sensitive representation like `ESM-2` can actually flag heavily corrupted AI proteins *more* strongly (`AUROC` stays flat or rises) rather than failing!
+   - Therefore:
+     - **Adversarial Evasion (`Untouched Real` vs. `Perturbed AI`)** answers the practical deployment question: *"Can an attacker fool our screener simply by editing or truncating their generated protein?"*
+     - **Symmetric Control (`Perturbed Real` vs. `Perturbed AI`)** equalizes corruption/length on both classes so a detector cannot win simply by flagging *"damaged or short = AI"*, isolating how rapidly the true provenance fingerprint itself decays under noise, conservative substitutions, or fragmentation.
 
 ---
 
-## 11. Reproducing O3 Pipeline So Far
+## 11. Caveats, Limitations & Environment Notes
+
+- **Validation vs. locked test workflow:** Sections 2–9 report `val`-only development/ablation numbers; Section 10 evaluates `test.fasta` once (`src/11_o3_evaluate.py`) with all hyperparameters, temperatures, and thresholds frozen on `val`.
+- **Single-seed (`seed=0`) caveat:** Consistent with Stage 1 Generator A (`seed=0`), O3 runs default to `seed=0` rather than a 3-seed sweep, mitigated with 1,000-replicate stratified bootstrap 95% CIs and paired significance tests.
+- **Sample budget (`1k` vs. `16k`):** Splitting Stage 1's `1,000`-sequence sets `70/15/15` yields `700` Train / `150` Val / `150` Test per generator (`1,400 / 300 / 300` pooled), producing `±0.05–0.07` CI half-widths on single-generator `val`. Section 9 addresses this cleanly by scaling `seed=100` samples to `16,000`/generator (`22,400 / 4,800 / 4,800` pooled), confirming the ranking and narrowing CIs to `±0.004–0.012`.
+- **Local Windows Application Control (`WinError 4551`):** Windows Smart App Control on the local workstation blocks `torch` (`torch_python.dll`) and `sklearn.ensemble` (`_hist_gradient_boosting.histogram`). Non-torch steps (and offline figure plotting via `src/12_o3_figures.py`) run locally in `.venv`; PyTorch sampling, neural tests, GPU training & locked test scoring run on Google Colab (`src/o3_train_colab.ipynb`, `src/o3_esm_colab.ipynb`, `src/o3_generate_colab.ipynb`, `src/o3_scale16k_colab.ipynb`, `src/o3_eval_colab.ipynb`).
+
+---
+
+## 12. Reproducing O3 Pipeline
 
 ```bash
-# Local (.venv) — harness, splits, baselines & scaling dry checks
+# Local (.venv) — harness, splits, baselines & dry-run self-tests
 .\.venv\Scripts\python.exe src/eval_harness.py
 .\.venv\Scripts\python.exe src/o3_data.py
 .\.venv\Scripts\python.exe src/08_o3_baselines.py
 .\.venv\Scripts\python.exe src/08b_o3_anomaly.py
 .\.venv\Scripts\python.exe src/o3_fast_generate.py --plan-only
 .\.venv\Scripts\python.exe src/10b_o3_scale16k.py --dry-run
+.\.venv\Scripts\python.exe src/11_o3_evaluate.py --dry-run
 
 # Google Colab GPU — 1D-CNN & Frozen ESM-2 (1k sets)
 python src/o3_models.py
 python src/09_o3_train_detector.py --run-suite --ckpt-root models/o3 --out-json data/processed/o3/cnn_val.json
 python src/10_o3_esm_probe.py --run-suite --ckpt-root models/o3 --out-json data/processed/o3/esm2_val.json
 
-# Google Colab GPU — Fast 16k+16k generation & data-scaling ablation
+# Google Colab GPU — Fast 16k+16k generation, data-scaling ablation & locked test Blocks 1-2
 python src/o3_fast_generate.py --arch both --out-dir /content/drive/MyDrive/SeqGuard_O3/samples_16k
 python src/10b_o3_scale16k.py --out-json data/processed/o3/scale16k_val.json
+python src/11_o3_evaluate.py --out-json data/processed/o3/test_blocks12.json
+
+# Local (.venv) — Generate all 300-DPI report & presentation figures
+.\.venv\Scripts\python.exe src/12_o3_figures.py
 ```
