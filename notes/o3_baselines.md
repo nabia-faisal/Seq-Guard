@@ -293,28 +293,82 @@ All five `MultiScale1DCNN` configurations (`191,041` trainable parameters each) 
 
 ---
 
-## 9. Caveats, Limitations & Environment Notes
+## 9. `16k + 16k` Data-Scaling Ablation (`src/o3_fast_generate.py`, `src/10b_o3_scale16k.py`, `data/processed/o3/scale16k_val.json`)
 
-- **Validation-only numbers:** All reported metrics so far are from `val` only; `test.fasta` and AI `test` indices remain locked for final evaluation.
-- **Single-seed (`seed=0`) caveat:** Consistent with Stage 1 Generator A (`seed=0`), O3 runs default to `seed=0` rather than a 3-seed sweep, mitigated with 1,000-replicate stratified bootstrap 95% CIs and paired significance tests.
-- **Sample budget (`n = 1,000` per generator file):** Splitting 1,000 sequences `70/15/15` yields `700` Train / `150` Val / `150` Test per single generator (`1,400 / 300 / 300` pooled), producing `±0.05–0.07` CI half-widths on single-generator `val`. `src/o3_data.py` auto-scales if larger sample files are drawn later from Person 1's checkpoints.
-- **Local Windows Application Control (`WinError 4551`):** Windows Smart App Control on the local workstation blocks `torch` (`torch_python.dll`) and `sklearn.ensemble` (`_hist_gradient_boosting.histogram`). Non-torch steps run locally in `.venv`; PyTorch neural tests & GPU training run on Google Colab (`src/o3_train_colab.ipynb` and `src/o3_esm_colab.ipynb`).
+To test whether the from-scratch `1D-CNN` ceiling (`0.635` on `filtered`, `0.578` on `crop128`) was caused purely by limited positive sample size (`700` train sequences per generator in the `1k` sets) rather than missing evolutionary representations, we generated a clean **16× larger synthetic dataset** from Generator A's `best.pt` checkpoints (`seed=100`, `which="_scale16k"`, statistically independent of Stage 1's `seed=0` sets) and retrained all three supervised detector families under exact **1:1 Real:AI balance** on the two locked pooled regimes (`filtered` and `crop128`, `test.fasta` still strictly locked).
+
+### Capacity Sizing & Fast Exact Sampling (`16,000` / Generator, Exact `70/15/15` Split)
+
+- Using `src/o3_fast_generate.py --plan-only` against frozen Real split capacities, the tightest bottleneck is `val.fasta` `crop128` (`4,835` Real sequences): under a strict `70/15/15` split (`0.15 × 2 × N <= 4,835`), the mathematical ceiling is `16,116` per generator, giving **`N = 16,000` per generator (`32,000` pooled AI -> `22,400` Train / `4,800` Val / `4,800` Test)** as the largest clean 1,000-multiple guaranteeing `1:1` balance in BOTH `filtered` and `crop128` across `train`, `val`, and `test`.
+- **Exact cached sampling parity:** Carrying LSTM `(h, c)` state and caching Transformer K/V tensors verified strict fp32 mathematical equivalence (`max_abs_diff = 2.38e-06` Transformer, `3.81e-06` LSTM against `model(prefix)[:, -1, :]`).
+- **Sample quality (`t=1.0`):** `transformer_scale16k_t1.0_seed100` (`15,999/16,000` unique, `99.5%` EOS, median `256` aa) and `lstm_scale16k_t1.0_seed100` (`16,000/16,000` unique, `94.0%` EOS, median `308` aa).
+- **Effective balanced sizes after length controls:**
+  - `pooled + filtered`: **`43,162` Train** (`21,581` AI + `21,581` Real / epoch) | **`9,242` Val** (`4,621` AI + `4,621` Real).
+  - `pooled + crop128`: **`39,500` Train** (`19,750` AI + `19,750` Real / epoch) | **`8,392` Val** (`4,196` AI + `4,196` Real).
+
+### `16k + 16k` Model Ladder (`val`)
+
+| Mode | Model | AUROC [95% CI] | Acc | F1 | ECE (Cal) | TPR@5%FPR | Best Spec |
+|---|---|---|---:|---:|---:|---:|---|
+| `filtered` | LogReg `1+2-mer` | 0.619 [0.608, 0.631] | 0.582 | 0.572 | 0.012 | 0.129 | `C=0.1`, `T=1.19` |
+| `filtered` | 1D-CNN (`191K`) | 0.692 [0.681, 0.703] | 0.633 | 0.613 | 0.042 | 0.172 | `ep 14`, `T=1.84` |
+| `filtered` | ESM-2 (`8M`) Linear | 0.944 [0.939, 0.948] | 0.874 | 0.876 | **0.012** | 0.672 | `C=0.1`, `T=1.07` |
+| `filtered` | **ESM-2 (`8M`) MLP** | **0.959** [0.955, 0.962] | **0.888** | **0.888** | 0.022 | **0.752** | `ep 22`, `T=1.31` |
+| `crop128` | LogReg `1+2-mer` | 0.599 [0.587, 0.612] | 0.571 | 0.566 | 0.014 | 0.118 | `C=0.001`, `T=1.23` |
+| `crop128` | 1D-CNN (`191K`) | 0.627 [0.615, 0.640] | 0.589 | 0.606 | 0.017 | 0.121 | `ep 8`, `T=1.35` |
+| `crop128` | ESM-2 (`8M`) Linear | 0.865 [0.858, 0.873] | 0.785 | 0.799 | **0.013** | 0.389 | `C=0.01`, `T=0.97` |
+| `crop128` | **ESM-2 (`8M`) MLP** | **0.874** [0.866, 0.882] | **0.793** | **0.804** | 0.014 | **0.408** | `ep 23`, `T=1.37` |
+
+*(Within-`16k` paired bootstrap gaps: `CNN` beats `LogReg` by `+0.073` `[+0.061, +0.085]` on `filtered` and `+0.028` `[+0.017, +0.039]` on `crop128`; `ESM-2 MLP` dominates `1D-CNN` by **`+0.267`** `[+0.256, +0.278]` on `filtered` and **`+0.247`** `[+0.233, +0.259]` on `crop128` — all `p = 0.0010`.)*
+
+### Controlled Scaling Comparison (`1k`-Trained vs. `16k`-Trained on Exact Same `16k` Val Set)
+
+| Mode | Model | Orig `1k` Val AUROC | `1k`-Model → `16k` Val [95% CI] | `16k`-Model → `16k` Val [95% CI] | ΔAUROC (`1k → 16k`) [95% CI] | Paired `p` |
+|---|---|---:|---:|---:|---:|---:|
+| `filtered` | LogReg `1+2-mer` | 0.571 | 0.576 [0.565, 0.588] | 0.619 [0.608, 0.631] | +0.043 [+0.030, +0.054] | 0.0010 |
+| `filtered` | 1D-CNN (`191K`) | 0.635 | 0.603 [0.591, 0.615] | 0.692 [0.681, 0.703] | **+0.089** [+0.076, +0.102] | 0.0010 |
+| `filtered` | ESM-2 Linear | 0.941 | 0.927 [0.921, 0.932] | 0.944 [0.939, 0.948] | +0.017 [+0.014, +0.020] | 0.0010 |
+| `filtered` | ESM-2 MLP | 0.951 | 0.931 [0.925, 0.936] | **0.959** [0.955, 0.962] | +0.028 [+0.024, +0.032] | 0.0010 |
+| `crop128` | LogReg `1+2-mer` | 0.584 | 0.558 [0.545, 0.570] | 0.599 [0.587, 0.612] | +0.041 [+0.029, +0.054] | 0.0010 |
+| `crop128` | 1D-CNN (`191K`) | 0.578 | 0.578 [0.566, 0.590] | 0.627 [0.615, 0.640] | +0.049 [+0.037, +0.063] | 0.0010 |
+| `crop128` | ESM-2 Linear | 0.850 | 0.842 [0.834, 0.851] | 0.865 [0.858, 0.873] | +0.023 [+0.019, +0.027] | 0.0010 |
+| `crop128` | ESM-2 MLP | 0.854 | 0.836 [0.827, 0.845] | **0.874** [0.866, 0.882] | +0.038 [+0.032, +0.044] | 0.0010 |
+
+### Key Conclusions From the Data-Scaling Ablation
+
+1. **Modest data-scaling gains vs. transformative representation jump (`ESM-2` remains dominant regardless of dataset size):**
+   Scaling training data 16× (`1,400 → 22,400` pooled AI) produced consistent, statistically significant (`p = 0.0010`) gains across every detector — largest for the `1D-CNN` on `filtered` (`+0.089` AUROC, confirming it was mildly data-starved at `1k` and pulling ahead of `LogReg` on `crop128` at `0.627` vs. `0.599`). Crucially, however, **these scaling improvements are minor compared to the architectural leap from from-scratch sequence CNNs to pretrained `ESM-2`**: even with `43,162` balanced training proteins, the `1D-CNN` stalls at `0.692` (`filtered`) and `0.627` (`crop128`), still trailing `ESM-2 MLP` by **`+0.267` and `+0.247` AUROC**. Increasing sample count alone does not teach a small supervised model long-range protein fold physics; pretrained evolutionary representations remain the decisive factor.
+2. **Same-val cross-evaluation exposes small-val optimism:**
+   Evaluating the already-trained `1k` models on the larger `16k` validation set dropped `1D-CNN` (`0.635 → 0.603`) and `ESM-2 MLP` (`0.951 → 0.931`) by ~2–3 AUROC points relative to their original `~580`-protein `val` scores, quantifying slight early-stopping optimism on small `1k` validation sets. Training on `16k` eliminated that variance, narrowed `ESM-2` 95% CIs to `±0.004`, and delivered textbook probability calibration (`ECE = 0.012–0.022`, `75.2%` TPR at `5%` FPR on `filtered`).
 
 ---
 
-## 10. Reproducing O3 Pipeline So Far
+## 10. Caveats, Limitations & Environment Notes
+
+- **Validation-only numbers:** All reported metrics so far are from `val` only; `test.fasta` and AI `test` indices remain locked for final evaluation.
+- **Single-seed (`seed=0`) caveat:** Consistent with Stage 1 Generator A (`seed=0`), O3 runs default to `seed=0` rather than a 3-seed sweep, mitigated with 1,000-replicate stratified bootstrap 95% CIs and paired significance tests.
+- **Sample budget (`1k` vs. `16k`):** Splitting Stage 1's `1,000`-sequence sets `70/15/15` yields `700` Train / `150` Val / `150` Test per generator (`1,400 / 300 / 300` pooled), producing `±0.05–0.07` CI half-widths on single-generator `val`. Section 9 addresses this cleanly by scaling `seed=100` samples to `16,000`/generator (`22,400 / 4,800 / 4,800` pooled), confirming the ranking and narrowing CIs to `±0.004–0.012`.
+- **Local Windows Application Control (`WinError 4551`):** Windows Smart App Control on the local workstation blocks `torch` (`torch_python.dll`) and `sklearn.ensemble` (`_hist_gradient_boosting.histogram`). Non-torch steps run locally in `.venv`; PyTorch sampling, neural tests & GPU training run on Google Colab (`src/o3_train_colab.ipynb`, `src/o3_esm_colab.ipynb`, `src/o3_generate_colab.ipynb`, `src/o3_scale16k_colab.ipynb`).
+
+---
+
+## 11. Reproducing O3 Pipeline So Far
 
 ```bash
-# Local (.venv) — harness, splits & baselines
+# Local (.venv) — harness, splits, baselines & scaling dry checks
 .\.venv\Scripts\python.exe src/eval_harness.py
 .\.venv\Scripts\python.exe src/o3_data.py
 .\.venv\Scripts\python.exe src/08_o3_baselines.py
 .\.venv\Scripts\python.exe src/08b_o3_anomaly.py
+.\.venv\Scripts\python.exe src/o3_fast_generate.py --plan-only
+.\.venv\Scripts\python.exe src/10b_o3_scale16k.py --dry-run
 
-# Google Colab GPU — 1D-CNN self-tests & 5-run suite
+# Google Colab GPU — 1D-CNN & Frozen ESM-2 (1k sets)
 python src/o3_models.py
 python src/09_o3_train_detector.py --run-suite --ckpt-root models/o3 --out-json data/processed/o3/cnn_val.json
-
-# Google Colab GPU — Frozen ESM-2 (8M) transfer-learning 5-run suite
 python src/10_o3_esm_probe.py --run-suite --ckpt-root models/o3 --out-json data/processed/o3/esm2_val.json
+
+# Google Colab GPU — Fast 16k+16k generation & data-scaling ablation
+python src/o3_fast_generate.py --arch both --out-dir /content/drive/MyDrive/SeqGuard_O3/samples_16k
+python src/10b_o3_scale16k.py --out-json data/processed/o3/scale16k_val.json
 ```
