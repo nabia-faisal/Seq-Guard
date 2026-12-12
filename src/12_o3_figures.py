@@ -459,6 +459,89 @@ def make_fig7_length_trap_and_crossgen(base_data: dict, cnn_data: dict, esm_data
     return _save_fig(fig, fig_dir / "fig7_length_trap_and_crossgen_val.png")
 
 
+def make_fig9_block4_shifts(b4_data: dict, fig_dir: Path) -> Path:
+    """Fig 9: Block 4 Checkpoint Overfitting (best vs last) & Temperature Shift (t=1.0 -> 1.3)."""
+    sr = b4_data["seed_results"][next(iter(b4_data["seed_results"]))]
+    conds = sr["conditions"]
+
+    cond_order = ("best_t1.0", "last_t1.0", "best_t1.3")
+    cond_meta = (
+        ("best_t1.0", "Converged (best.pt @ t=1.0)", "#4C72B0"),
+        ("last_t1.0", "Overfitted (last.pt @ t=1.0)", "#DD8452"),
+        ("best_t1.3", "Noisier Temp (best.pt @ t=1.3)", "#55A868"),
+    )
+    models_a = ("logreg_1_2mer", "cnn_multiscale", "esm2_linear", "esm2_mlp")
+
+    fig, axes = plt.subplots(1, 2, figsize=(14.4, 5.2), sharey=True)
+
+    # Panel (a): Pooled filtered across all 4 models
+    ax = axes[0]
+    x = np.arange(len(models_a))
+    width = 0.25
+    for idx, (c_key, c_lbl, color) in enumerate(cond_meta):
+        offset = (idx - 1.0) * width
+        pts, err_lo, err_hi = [], [], []
+        for mk in models_a:
+            ci = conds["pooled"][c_key]["models"][mk]["metrics_at_05"]["bootstrap_ci"]["auroc"]
+            p = float(ci["point"])
+            pts.append(p)
+            err_lo.append(max(0.0, p - float(ci["ci_low"])))
+            err_hi.append(max(0.0, float(ci["ci_high"]) - p))
+        bars = ax.bar(
+            x + offset, pts, width, yerr=[err_lo, err_hi], capsize=3.0,
+            color=color, edgecolor="#222", lw=0.6, label=c_lbl, zorder=3
+        )
+        for bar, val in zip(bars, pts):
+            ax.text(bar.get_x() + bar.get_width() / 2, val + 0.018, f"{val:.3f}", ha="center", va="bottom", fontsize=7.6)
+
+    ax.axhline(0.5, color="#888", linestyle="--", lw=1.0)
+    ax.set_xticks(x)
+    ax.set_xticklabels([MODEL_LABELS[m] for m in models_a], fontsize=9.3)
+    ax.set_ylim(0.45, 1.10)
+    ax.set_ylabel("Locked Test AUROC [95% CI] (Filtered)")
+    ax.set_title("(a) Pooled Generator A Under Overfitting & Temp Shift")
+    ax.legend(loc="upper left", fontsize=8.3)
+
+    # Panel (b): Per-architecture Transformer vs LSTM (1D-CNN & ESM-2 MLP)
+    ax = axes[1]
+    groups = (
+        ("transformer", "cnn_multiscale", "Transformer\n1D-CNN"),
+        ("lstm", "cnn_multiscale", "LSTM\n1D-CNN"),
+        ("transformer", "esm2_mlp", "Transformer\nESM-2 MLP"),
+        ("lstm", "esm2_mlp", "LSTM\nESM-2 MLP"),
+    )
+    x2 = np.arange(len(groups))
+    for idx, (c_key, c_lbl, color) in enumerate(cond_meta):
+        offset = (idx - 1.0) * width
+        pts, err_lo, err_hi = [], [], []
+        for sc, mk, _ in groups:
+            ci = conds[sc][c_key]["models"][mk]["metrics_at_05"]["bootstrap_ci"]["auroc"]
+            p = float(ci["point"])
+            pts.append(p)
+            err_lo.append(max(0.0, p - float(ci["ci_low"])))
+            err_hi.append(max(0.0, float(ci["ci_high"]) - p))
+        bars = ax.bar(
+            x2 + offset, pts, width, yerr=[err_lo, err_hi], capsize=3.0,
+            color=color, edgecolor="#222", lw=0.6, label=c_lbl, zorder=3
+        )
+        for bar, val in zip(bars, pts):
+            ax.text(bar.get_x() + bar.get_width() / 2, val + 0.018, f"{val:.3f}", ha="center", va="bottom", fontsize=7.6)
+
+    ax.axhline(0.5, color="#888", linestyle="--", lw=1.0)
+    ax.set_xticks(x2)
+    ax.set_xticklabels([g[2] for g in groups], fontsize=9.3)
+    ax.set_title("(b) Per-Architecture Breakdown (Transformer vs. LSTM)")
+    ax.legend(loc="upper left", fontsize=8.3)
+
+    fig.suptitle(
+        "Block 4 Shift Analysis: Overfitted Checkpoints (last.pt) & Sampling Temperature (t=1.0 vs. 1.3)",
+        fontsize=12.5,
+        fontweight="bold",
+        y=1.02,
+    )
+    return _save_fig(fig, fig_dir / "fig9_block4_shifts.png")
+
+
 def generate_all_figures(o3_dir: Path = DEFAULT_O3_DIR, fig_dir: Path = DEFAULT_FIG_DIR) -> list[Path]:
     generated: list[Path] = []
 
@@ -485,6 +568,12 @@ def generate_all_figures(o3_dir: Path = DEFAULT_O3_DIR, fig_dir: Path = DEFAULT_
         generated.append(make_fig7_length_trap_and_crossgen(base_data, cnn_data, esm_data, fig_dir))
     else:
         print("  [skip] baselines_val/cnn_val/esm2_val incomplete (fig7 skipped)")
+
+    b4_data = _load_json(o3_dir / "test_block4_shifts.json")
+    if b4_data is not None:
+        generated.append(make_fig9_block4_shifts(b4_data, fig_dir))
+    else:
+        print(f"  [skip] {o3_dir / 'test_block4_shifts.json'} not found yet (fig9 skipped)")
 
     print(f"\nGenerated {len(generated)} figure(s) in {fig_dir}:")
     for p in generated:
