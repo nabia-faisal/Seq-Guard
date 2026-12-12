@@ -497,7 +497,7 @@ def make_fig9_block4_shifts(b4_data: dict, fig_dir: Path) -> Path:
     ax.axhline(0.5, color="#888", linestyle="--", lw=1.0)
     ax.set_xticks(x)
     ax.set_xticklabels([MODEL_LABELS[m] for m in models_a], fontsize=9.3)
-    ax.set_ylim(0.45, 1.10)
+    ax.set_ylim(0.35, 1.12)
     ax.set_ylabel("Locked Test AUROC [95% CI] (Filtered)")
     ax.set_title("(a) Pooled Generator A Under Overfitting & Temp Shift")
     ax.legend(loc="upper left", fontsize=8.3)

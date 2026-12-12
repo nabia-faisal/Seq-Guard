@@ -10,7 +10,8 @@
 - `src/o3_models.py`, `src/09_o3_train_detector.py`, `src/o3_train_colab.ipynb` (`0668405`) & `data/processed/o3/cnn_val.json` (`4394454`) — Multi-Scale 1D-CNN detector & validation results
 - `src/10_o3_esm_probe.py`, `src/o3_esm_colab.ipynb` (`cb26ab1`) & `data/processed/o3/esm2_val.json` (`1095ae7`) — Frozen `ESM-2 (8M)` transfer-learning detector & validation results
 - `src/o3_fast_generate.py`, `src/o3_generate_colab.ipynb` (`f094b43`), `src/10b_o3_scale16k.py`, `src/o3_scale16k_colab.ipynb` (`c60035d`) & `data/processed/o3/scale16k_val.json` (`bf04810`) — Fast `16k+16k` Generator A sampling & data-scaling ablation
-- `src/o3_perturb.py` (`a1efcf8`), `src/11_o3_evaluate.py`, `src/o3_eval_colab.ipynb`, `src/12_o3_figures.py` & `notes/figures/` (`1e158ff`) — Evasion perturbations, locked test runner (Blocks 1 & 2) & publication figures
+- `src/o3_perturb.py` (`a1efcf8`), `src/11_o3_evaluate.py`, `src/o3_eval_colab.ipynb`, `src/12_o3_figures.py`, `data/processed/o3/test_blocks12.json` (`1e158ff`, `50a03ff`) & `notes/figures/` — Evasion perturbations, locked test runner (Blocks 1 & 2) & publication figures
+- `src/11b_o3_block4_shifts.py`, `src/o3_block4_colab.ipynb` (`6ad726e`) & `data/processed/o3/test_block4_shifts.json` — Checkpoint overfitting (`best` vs. `last`) & temperature shift (`t=1.0 → 1.3`) evaluation
 
 ### Executive Overview: Why Each Experiment Was Run & What It Proved
 
@@ -24,6 +25,7 @@
 | **6. Frozen `ESM-2 (8M)` Transfer Learning** | Test whether pretrained protein representations capture long-range evolutionary fold coherence | Jumps to **`0.951`** (`filtered`), **`0.854`** (`crop128`), and generalizes cross-architecture (**`0.890–0.923`**, `p=0.001`) |
 | **7. `16k + 16k` Data-Scaling Ablation** | Isolate whether `1D-CNN` lagged `ESM-2` due to small data (`1k/gen`) vs. missing pretraining | 16× data gives minor gains (`+0.02` to `+0.09`, CNN `0.692`); `ESM-2` stays dominant (**`0.959`**, `+0.267`, `p=0.001`) |
 | **8. Locked Test Blocks 1 & 2 (`test.fasta`)** | Verify unbiased test generalization, frozen calibration, and mutation/truncation robustness | **Passed cleanly:** `ESM-2 MLP` hits **`0.954`** (`filtered`, `ECE=0.011`) & **`0.864`** (`crop128`), and holds **`0.951`/`0.787`** at `50%` BLOSUM62 |
+| **9. Locked Test Block 4 (`best` vs `last`, `t=1.3`)** | Test Person 1's checkpoint-overfitting & high-temperature distribution-shift hypotheses | Overfitted `last.pt` is **harder** to detect (`LSTM -0.044` vs `Trans -0.016`); `ESM-2` stays robust at `t=1.3` (**`0.937`**) while `LogReg` inverts (`0.413`) |
 
 ---
 
@@ -400,20 +402,20 @@ All three core detectors (`LogReg 1+2-mer`, `1D-CNN`, `ESM-2 MLP`) are evaluated
 
 Evaluated **once** on `test.fasta` + the held-out `15%` `16k` synthetic test split (`n = 9,214` on `filtered`, `n = 8,456` on `crop128`, exact `1:1` Real:AI balance, zero test-set threshold/temperature tuning):
 
-| Mode | Model | AUROC [95% CI] | Acc | F1 | ECE | Brier | TPR @ Val 5%-FPR | Emp Test FPR |
-|---|---|---|---:|---:|---:|---:|---:|---:|
-| `filtered` | Length-Only | 0.521 [0.510, 0.533] | 0.510 | 0.506 | 0.005 | 0.250 | 0.047 | 0.044 |
-| `filtered` | Real-Only `kNN5` (`1m`) | 0.532 [0.521, 0.544] | 0.517 | 0.597 | 0.211 | 0.308 | 0.060 | 0.044 |
-| `filtered` | LogReg `1+2-mer` | 0.634 [0.623, 0.646] | 0.602 | 0.593 | 0.026 | 0.237 | 0.129 | 0.049 |
-| `filtered` | `1D-CNN (191K)` | 0.685 [0.674, 0.696] | 0.633 | 0.623 | 0.033 | 0.225 | 0.179 | 0.055 |
-| `filtered` | `ESM-2 (8M)` Linear | 0.938 [0.933, 0.942] | 0.860 | 0.865 | 0.016 | 0.099 | 0.678 | 0.053 |
-| `filtered` | **`ESM-2 (8M)` MLP** | **0.954** [0.950, 0.958] | **0.880** | **0.882** | **0.011** | **0.084** | **0.769** | 0.063 |
-| `crop128` | Length-Only | **0.500** [0.500, 0.500] | 0.500 | 0.667 | 0.000 | 0.250 | 0.000 | 0.000 |
-| `crop128` | Real-Only `kNN5` (`1m`) | 0.532 [0.519, 0.543] | 0.508 | 0.605 | 0.237 | 0.321 | 0.079 | 0.045 |
-| `crop128` | LogReg `1+2-mer` | 0.607 [0.595, 0.619] | 0.572 | 0.563 | **0.009** | 0.240 | 0.116 | 0.043 |
-| `crop128` | `1D-CNN (191K)` | 0.629 [0.617, 0.640] | 0.590 | 0.606 | 0.021 | 0.238 | 0.120 | 0.044 |
-| `crop128` | `ESM-2 (8M)` Linear | 0.854 [0.846, 0.862] | 0.770 | 0.786 | 0.011 | 0.154 | 0.388 | 0.059 |
-| `crop128` | **`ESM-2 (8M)` MLP** | **0.864** [0.857, 0.871] | **0.780** | **0.794** | 0.010 | **0.148** | **0.401** | 0.058 |
+| Mode | Model | Val AUROC | Test AUROC [95% CI] | `Test − Val` | Acc | F1 | ECE | Brier | TPR @ Val 5%-FPR | Emp Test FPR |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| `filtered` | Length-Only | — | 0.521 [0.510, 0.533] | — | 0.510 | 0.506 | 0.005 | 0.250 | 0.047 | 0.044 |
+| `filtered` | Real-Only `kNN5` (`1m`) | — | 0.532 [0.521, 0.544] | — | 0.517 | 0.597 | 0.211 | 0.308 | 0.060 | 0.044 |
+| `filtered` | LogReg `1+2-mer` | 0.619 | 0.634 [0.623, 0.646] | +0.016 | 0.602 | 0.593 | 0.026 | 0.237 | 0.129 | 0.049 |
+| `filtered` | `1D-CNN (191K)` | 0.692 | 0.685 [0.674, 0.696] | -0.007 | 0.633 | 0.623 | 0.033 | 0.225 | 0.179 | 0.055 |
+| `filtered` | `ESM-2 (8M)` Linear | 0.944 | 0.938 [0.933, 0.942] | -0.006 | 0.860 | 0.865 | 0.016 | 0.099 | 0.678 | 0.053 |
+| `filtered` | **`ESM-2 (8M)` MLP** | **0.959** | **0.954** [0.950, 0.958] | **-0.005** | **0.880** | **0.882** | **0.011** | **0.084** | **0.769** | 0.063 |
+| `crop128` | Length-Only | — | **0.500** [0.500, 0.500] | — | 0.500 | 0.667 | 0.000 | 0.250 | 0.000 | 0.000 |
+| `crop128` | Real-Only `kNN5` (`1m`) | — | 0.532 [0.519, 0.543] | — | 0.508 | 0.605 | 0.237 | 0.321 | 0.079 | 0.045 |
+| `crop128` | LogReg `1+2-mer` | 0.599 | 0.607 [0.595, 0.619] | +0.008 | 0.572 | 0.563 | **0.009** | 0.240 | 0.116 | 0.043 |
+| `crop128` | `1D-CNN (191K)` | 0.627 | 0.629 [0.617, 0.640] | +0.001 | 0.590 | 0.606 | 0.021 | 0.238 | 0.120 | 0.044 |
+| `crop128` | `ESM-2 (8M)` Linear | 0.865 | 0.854 [0.846, 0.862] | -0.012 | 0.770 | 0.786 | 0.011 | 0.154 | 0.388 | 0.059 |
+| `crop128` | **`ESM-2 (8M)` MLP** | **0.874** | **0.864** [0.857, 0.871] | **-0.010** | **0.780** | **0.794** | 0.010 | **0.148** | **0.401** | 0.058 |
 
 **Paired Locked-Test Significance (`p = 0.0010` across all comparisons):**
 - `filtered`: `1D-CNN` vs `LogReg`: **`+0.0500`** `[+0.0377, +0.0620]` | `ESM-2 MLP` vs `1D-CNN`: **`+0.2695`** `[+0.2582, +0.2793]` | `ESM-2 MLP` vs `LogReg`: **`+0.3195`** `[+0.3076, +0.3307]` | `ESM-2 MLP` vs `ESM-2 Linear`: **`+0.0165`** `[+0.0138, +0.0189]`.
@@ -421,21 +423,23 @@ Evaluated **once** on `test.fasta` + the held-out `15%` `16k` synthetic test spl
 
 ### Block 2 Evasion & Robustness Results (`filtered`, `n = 1,000` Real + `1,000` AI)
 
-| Perturbation | Level | AI Id / Len | Adv: LogReg | Adv: 1D-CNN | Adv: **ESM-2 MLP** | Adv `ESM-2` TPR@5% | Sym: LogReg | Sym: 1D-CNN | Sym: **ESM-2 MLP** |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `random` | `0%` *(clean)* | `100.0%` | 0.630 | 0.688 | **0.955** | 0.774 | 0.630 | 0.688 | **0.955** |
-| `random` | `10%` | `90.0%` | 0.523 | 0.641 | **0.956** | 0.771 | 0.626 | 0.662 | **0.908** |
-| `random` | `20%` | `80.1%` | 0.427 | 0.588 | **0.954** | 0.736 | 0.610 | 0.633 | **0.835** |
-| `random` | `30%` | `70.1%` | 0.306 | 0.533 | **0.951** | 0.719 | 0.587 | 0.585 | **0.710** |
-| `random` | `50%` | `50.2%` | 0.158 | 0.429 | **0.938** | 0.627 | 0.561 | 0.544 | 0.506 |
-| `blosum62` | `10%` | `90.0%` | 0.575 | 0.663 | **0.955** | 0.770 | 0.623 | 0.678 | **0.936** |
-| `blosum62` | `20%` | `80.1%` | 0.517 | 0.626 | **0.959** | 0.777 | 0.610 | 0.648 | **0.911** |
-| `blosum62` | `30%` | `70.1%` | 0.447 | 0.605 | **0.956** | 0.763 | 0.587 | 0.638 | **0.878** |
-| `blosum62` | `50%` | `50.2%` | 0.357 | 0.539 | **0.951** | 0.711 | 0.576 | 0.598 | **0.787** |
-| `trunc_c` | `90%` kept | `249 aa` | 0.632 | 0.693 | **0.953** | 0.748 | 0.626 | 0.676 | **0.943** |
-| `trunc_c` | `75%` kept | `207 aa` | 0.637 | 0.706 | **0.950** | 0.718 | 0.614 | 0.666 | **0.925** |
-| `trunc_c` | `50%` kept | `138 aa` | 0.662 | 0.716 | **0.933** | 0.615 | 0.601 | 0.637 | **0.849** |
-| `trunc_c` | `25%` kept | `69 aa` | 0.705 | 0.689 | **0.913** | 0.414 | 0.570 | 0.575 | **0.717** |
+| Perturbation | Level | AI Id / Len | Adv: LogReg | Adv: 1D-CNN | Adv: **ESM-2 MLP** | Adv `ESM-2` TPR@5% | Sym: LogReg | Sym: 1D-CNN | Sym: **ESM-2 MLP** | `Adv − Sym` *(ESM-2)* |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `random` | `0%` *(clean)* | `100.0%` | 0.630 | 0.688 | **0.955** | 0.774 | 0.630 | 0.688 | **0.955** | 0.000 |
+| `random` | `5%` | `95.0%` | 0.581 | 0.664 | **0.955** | 0.761 | 0.624 | 0.668 | **0.934** | +0.021 |
+| `random` | `10%` | `90.0%` | 0.523 | 0.641 | **0.956** | 0.771 | 0.626 | 0.662 | **0.908** | +0.049 |
+| `random` | `20%` | `80.1%` | 0.427 | 0.588 | **0.954** | 0.736 | 0.610 | 0.633 | **0.835** | +0.120 |
+| `random` | `30%` | `70.1%` | 0.306 | 0.533 | **0.951** | 0.719 | 0.587 | 0.585 | **0.710** | +0.241 |
+| `random` | `50%` | `50.2%` | 0.158 | 0.429 | **0.938** | 0.627 | 0.561 | 0.544 | 0.506 | **+0.432** |
+| `blosum62` | `5%` | `95.0%` | 0.601 | 0.676 | **0.957** | 0.766 | 0.627 | 0.682 | **0.948** | +0.009 |
+| `blosum62` | `10%` | `90.0%` | 0.575 | 0.663 | **0.955** | 0.770 | 0.623 | 0.678 | **0.936** | +0.019 |
+| `blosum62` | `20%` | `80.1%` | 0.517 | 0.626 | **0.959** | 0.777 | 0.610 | 0.648 | **0.911** | +0.048 |
+| `blosum62` | `30%` | `70.1%` | 0.447 | 0.605 | **0.956** | 0.763 | 0.587 | 0.638 | **0.878** | +0.078 |
+| `blosum62` | `50%` | `50.2%` | 0.357 | 0.539 | **0.951** | 0.711 | 0.576 | 0.598 | **0.787** | **+0.164** |
+| `trunc_c` | `90%` kept | `249 aa` | 0.632 | 0.693 | **0.953** | 0.748 | 0.626 | 0.676 | **0.943** | +0.010 |
+| `trunc_c` | `75%` kept | `207 aa` | 0.637 | 0.706 | **0.950** | 0.718 | 0.614 | 0.666 | **0.925** | +0.024 |
+| `trunc_c` | `50%` kept | `138 aa` | 0.662 | 0.716 | **0.933** | 0.615 | 0.601 | 0.637 | **0.849** | +0.083 |
+| `trunc_c` | `25%` kept | `69 aa` | 0.705 | 0.689 | **0.913** | 0.414 | 0.570 | 0.575 | **0.717** | **+0.196** |
 
 ### Key Conclusions From Locked Test Evaluation (Blocks 1 & 2)
 
@@ -447,6 +451,44 @@ Evaluated **once** on `test.fasta` + the held-out `15%` `16k` synthetic test spl
 3. **Resilience against realistic BLOSUM62 conservative evasion:**
    Where surface composition `LogReg` collapses to random chance (`0.517`) at `20%` **BLOSUM62** swaps (`80.1%` identity) and `0.357` at `50%`, and `1D-CNN` drops to `0.626 → 0.539`, **`ESM-2 MLP` holds `0.959` (`20%`) / `0.951` (`50%`) Adversarial** (`77.7%` and `71.1%` TPR at frozen `5%`-FPR threshold) and **`0.911` (`20%`) / `0.787` (`50%`) Symmetric** — because biochemically compatible swaps preserve natural protein fold physics on Real sequences while synthetic sequences lacked global evolutionary coherence to begin with.
 
+### Test Block 4 — Checkpoint Overfitting (`best` vs. `last`) & Temperature Shift (`t=1.0 → 1.3`, `data/processed/o3/test_block4_shifts.json`)
+
+**Why we ran this test:** Directly tests Person 1's handoff hypotheses from `notes/generator_a_run2.md`: (1) whether an overfitted epoch-30 checkpoint (`last.pt`) emits more obvious AI artifacts than a converged checkpoint (`best.pt`), and (2) whether a `t=1.0`-trained detector still detects noisier higher-temperature (`t=1.3`) generation. Because the `16k` detector suite was trained strictly on `seed=100`, all `seed=0` Stage 1 files (`filtered`, `50–499` aa) are completely unseen (`0` overlap verified across all 9 evaluation cells), paired `1:1` with `test.fasta` (`n = 3,850–3,902` pooled; `n = 1,862–1,988` per single architecture).
+
+#### Pooled `filtered` Summary (`src/11b_o3_block4_shifts.py`)
+
+| Model | Condition | `n_test` | AUROC [95% CI] | `Δ vs best@1.0` | `p-val` | Acc | ECE | TPR@5%FPR |
+|---|---|---:|---|---:|---:|---:|---:|---:|
+| LogReg `1+2-mer` | `best_t1.0` *(ref)* | 3,850 | 0.629 [0.611, 0.647] | — | — | 0.599 | 0.027 | 0.123 |
+| LogReg `1+2-mer` | `last_t1.0` *(overfit)* | 3,902 | 0.528 [0.511, 0.546] | **-0.101** | 0.0010 | 0.525 | 0.057 | 0.073 |
+| LogReg `1+2-mer` | `best_t1.3` *(noisier)* | 3,898 | **0.413** [0.395, 0.432] | **-0.217** | 0.0010 | 0.454 | 0.133 | 0.035 |
+| `1D-CNN (191K)` | `best_t1.0` *(ref)* | 3,850 | 0.665 [0.648, 0.681] | — | — | 0.619 | 0.038 | 0.153 |
+| `1D-CNN (191K)` | `last_t1.0` *(overfit)* | 3,902 | 0.581 [0.564, 0.599] | -0.083 | 0.0010 | 0.562 | 0.085 | 0.087 |
+| `1D-CNN (191K)` | `best_t1.3` *(noisier)* | 3,898 | 0.578 [0.561, 0.596] | -0.086 | 0.0010 | 0.544 | 0.095 | 0.051 |
+| `ESM-2` Linear | `best_t1.0` *(ref)* | 3,850 | 0.935 [0.927, 0.941] | — | — | 0.859 | 0.015 | 0.665 |
+| `ESM-2` Linear | `last_t1.0` *(overfit)* | 3,902 | 0.901 [0.892, 0.910] | -0.034 | 0.0010 | 0.816 | 0.044 | 0.521 |
+| `ESM-2` Linear | `best_t1.3` *(noisier)* | 3,898 | **0.928** [0.920, 0.936] | **-0.007** | **0.2168** | 0.849 | 0.011 | 0.619 |
+| **`ESM-2` MLP** | `best_t1.0` *(ref)* | 3,850 | **0.952** [0.945, 0.957] | — | — | **0.878** | **0.015** | **0.750** |
+| **`ESM-2` MLP** | `last_t1.0` *(overfit)* | 3,902 | **0.922** [0.914, 0.929] | -0.030 | 0.0010 | 0.829 | 0.060 | 0.621 |
+| **`ESM-2` MLP** | `best_t1.3` *(noisier)* | 3,898 | **0.937** [0.929, 0.944] | -0.015 | 0.0020 | 0.856 | 0.041 | 0.657 |
+
+#### Per-Architecture Breakdown (`Transformer` vs. `LSTM`, `filtered`)
+
+| Generator | Model | `best_t1.0` AUROC | `last_t1.0` AUROC (`Δ`, `p`) | `best_t1.3` AUROC (`Δ`, `p`) |
+|---|---|---:|---|---|
+| `transformer` | `1D-CNN (191K)` | 0.691 [0.667, 0.714] | 0.606 (`-0.085`, `0.0010`) | 0.598 (`-0.092`, `0.0010`) |
+| `transformer` | **`ESM-2` MLP** | **0.962** [0.954, 0.969] | **0.946** (`-0.016`, `0.0070`) | **0.943** (`-0.019`, `0.0030`) |
+| `lstm` | `1D-CNN (191K)` | 0.648 [0.623, 0.672] | 0.566 (`-0.082`, `0.0010`) | 0.567 (`-0.081`, `0.0010`) |
+| `lstm` | **`ESM-2` MLP** | **0.944** [0.934, 0.954] | **0.900** (`-0.044`, `0.0010`) | **0.933** (`-0.011`, `0.1518`) |
+
+#### Key Conclusions From Block 4 Shifts
+
+1. **Counter-intuitive finding — overfitted `last.pt` is *harder*, not easier, to detect (directly linking O2 memorisation to O3 detection):**
+   Contrary to the intuitive expectation in `generator_a_run2.md` that overfitted checkpoints emit stronger AI fingerprints, **every detector dropped significantly on `last.pt`** (`LogReg -0.101`, `1D-CNN -0.083`, `ESM-2 MLP -0.030`, all `p = 0.0010`). Crucially, the `ESM-2 MLP` drop was **nearly 3× larger on `LSTM` (`-0.044`: `0.944 → 0.900`, ep 6 → 30 heavy memorisation)** than on `Transformer` (`-0.016`: `0.962 → 0.946`, ep 14 → 30). Training past convergence causes the generator to closely mimic `train.fasta` patterns (increasing O2 memorisation risk) while subtly shifting its output distribution away from `best.pt` — hurting `t=1.0 best.pt`-trained detectors, though `ESM-2` still retains `0.900–0.946` detection.
+2. **`ESM-2` shrugs off `t=1.3` sampling shift (`0.937`), whereas composition `LogReg` inverts below random (`0.413`):**
+   At `t=1.3`, surface k-mer distributions flatten toward higher entropy (`med_len` drops `279 → 210` aa), causing `LogReg` to collapse and invert (`0.629 → 0.413`, `Δ=-0.217`, `p=0.0010`) and `1D-CNN` to drop `-0.086` (`0.665 → 0.578`). In stark contrast, **`ESM-2` stays rock-solid (`0.937` MLP `-0.015`; `0.928` Linear `-0.007`, statistically indistinguishable from `t=1.0` at `p = 0.2168`, and LSTM `ESM-2 MLP` `p = 0.1518`)** because higher temperature breaks fine-grained biophysical coherence rather than restoring it.
+3. **Cross-RNG seed reproducibility verified:** Evaluating `best@t1.0` (`seed=0` samples) reproduces Block 1 (`seed=100` samples) within `0.002` AUROC (`0.952` vs. `0.954` on `ESM-2 MLP`).
+
 ### Generated Report Figures (`notes/figures/`, `src/12_o3_figures.py`)
 - `fig1_model_ladder_test.png` — Block 1 Locked Test AUROC `[95% CI]` (`filtered` vs. `crop128`)
 - `fig2_roc_pr_and_scores.png` — ROC curves, Precision-Recall curves & `1D-CNN` vs. `ESM-2 MLP` score histograms
@@ -455,6 +497,7 @@ Evaluated **once** on `test.fasta` + the held-out `15%` `16k` synthetic test spl
 - `fig5_evasion_tpr_at_5fpr.png` — Adversarial TPR at frozen `5%`-FPR biosecurity cutoff across perturbation levels
 - `fig6_data_scaling_1k_vs_16k.png` — `1k` vs. `16k` data-scaling comparison on exact same val set
 - `fig7_length_trap_and_crossgen_val.png` — Length-trap control (`raw`/`filtered`/`crop128`) & `Trans ↔ LSTM` transfer
+- `fig9_block4_shifts.png` — Block 4 Overfitting (`best` vs. `last`) & Temperature Shift (`t=1.0 → 1.3`) breakdown
 
 ---
 
@@ -478,16 +521,18 @@ Evaluated **once** on `test.fasta` + the held-out `15%` `16k` synthetic test spl
 .\.venv\Scripts\python.exe src/o3_fast_generate.py --plan-only
 .\.venv\Scripts\python.exe src/10b_o3_scale16k.py --dry-run
 .\.venv\Scripts\python.exe src/11_o3_evaluate.py --dry-run
+.\.venv\Scripts\python.exe src/11b_o3_block4_shifts.py --dry-run
 
 # Google Colab GPU — 1D-CNN & Frozen ESM-2 (1k sets)
 python src/o3_models.py
 python src/09_o3_train_detector.py --run-suite --ckpt-root models/o3 --out-json data/processed/o3/cnn_val.json
 python src/10_o3_esm_probe.py --run-suite --ckpt-root models/o3 --out-json data/processed/o3/esm2_val.json
 
-# Google Colab GPU — Fast 16k+16k generation, data-scaling ablation & locked test Blocks 1-2
+# Google Colab GPU — Fast 16k+16k generation, data-scaling ablation & locked test Blocks 1, 2, 4
 python src/o3_fast_generate.py --arch both --out-dir /content/drive/MyDrive/SeqGuard_O3/samples_16k
 python src/10b_o3_scale16k.py --out-json data/processed/o3/scale16k_val.json
 python src/11_o3_evaluate.py --out-json data/processed/o3/test_blocks12.json
+python src/11b_o3_block4_shifts.py --out-json data/processed/o3/test_block4_shifts.json
 
 # Local (.venv) — Generate all 300-DPI report & presentation figures
 .\.venv\Scripts\python.exe src/12_o3_figures.py
