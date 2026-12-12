@@ -304,6 +304,7 @@ def _train_cnn_16k(
     seed: int,
     n_boot: int,
     device,
+    force: bool = False,
 ) -> dict:
     """Train, early-stop, and calibrate Option A MultiScale1DCNN on 16k+16k."""
     import torch
@@ -319,11 +320,6 @@ def _train_cnn_16k(
     t0 = time.perf_counter()
     seed_everything(seed)
     tok = Tokenizer("residue")
-    model = MultiScale1DCNN(vocab_size=len(tok), pad_id=tok.stoi[PAD]).to(device)
-    n_params = count_parameters(model)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, epochs), eta_min=1e-5)
-    criterion = nn.BCEWithLogitsLoss()
 
     def _predict_cnn_logits(m, seqs: list[str], bsz: int = 128) -> np.ndarray:
         m.eval()
@@ -333,6 +329,42 @@ def _train_cnn_16k(
                 ids = encode_sequences_batch(seqs[start : start + bsz], tok).to(device)
                 outs.append(m(ids).detach().cpu().numpy())
         return np.concatenate(outs, axis=0).astype(np.float64)
+
+    if ckpt_path.exists() and not force:
+        best_model, _, ckpt = load_detector(ckpt_path, map_location=str(device))
+        extra = ckpt.get("extra", {})
+        if extra.get("temperature") is not None:
+            best_model = best_model.to(device)
+            temp = float(extra["temperature"])
+            thr_fpr5 = float(extra.get("threshold_fpr5", 0.5))
+            raw_logits = _predict_cnn_logits(best_model, va_seqs)
+            raw_probs = sigmoid(raw_logits)
+            cal_probs = apply_temperature_scaling(raw_logits, temp)
+            history = list(extra.get("history", []))
+            print(
+                f"\n[pooled-16k | {length_mode}] [resume] loaded existing calibrated CNN from {ckpt_path} "
+                f"(best_ep={extra.get('best_epoch', -1)}, T={temp:.3f})",
+                flush=True,
+            )
+            return {
+                "n_params": int(count_parameters(best_model)),
+                "best_epoch": int(extra.get("best_epoch", -1)),
+                "epochs_run": len(history),
+                "temperature": temp,
+                "threshold_fpr5": thr_fpr5,
+                "elapsed_sec": round(time.perf_counter() - t0, 2),
+                "artifact": str(ckpt_path),
+                "val_probs": cal_probs,
+                "val_raw": _eval_with_ci(y_va, raw_probs, threshold=0.5, n_boot=n_boot, seed=seed),
+                "val_calibrated": _eval_with_ci(y_va, cal_probs, threshold=0.5, n_boot=n_boot, seed=seed),
+                "history": history,
+            }
+
+    model = MultiScale1DCNN(vocab_size=len(tok), pad_id=tok.stoi[PAD]).to(device)
+    n_params = count_parameters(model)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, epochs), eta_min=1e-5)
+    criterion = nn.BCEWithLogitsLoss()
 
     best_key = None
     best_epoch = -1
@@ -546,6 +578,7 @@ def run_scaling_suite(
     cnn_batch_size: int = 64,
     esm_batch_size: int = 64,
     n_boot: int = 1000,
+    force: bool = False,
 ) -> dict:
     """Run 16k+16k training + validation across pooled filtered and crop128."""
     import torch
@@ -633,6 +666,7 @@ def run_scaling_suite(
             seed=seed,
             n_boot=n_boot,
             device=device,
+            force=force,
         )
         cnn_probs = cnn_res.pop("val_probs")
 
@@ -738,7 +772,7 @@ def run_scaling_suite(
                     "orig_1k": f"{orig_1k:.3f}" if orig_1k is not None else "n/a",
                     "m1k_16val": _fmt_ci(m_1k_on_16["bootstrap_ci"]["auroc"]),
                     "m16k_16val": _fmt_ci(cal_16["bootstrap_ci"]["auroc"]),
-                    "delta": f"{paired['delta_auroc']:+.3f} [{paired['delta_ci_low']:+.3f}, {paired['delta_ci_high']:+.3f}]",
+                    "delta": f"{paired['delta_auroc']:+.3f} [{paired['delta_auroc_ci_low']:+.3f}, {paired['delta_auroc_ci_high']:+.3f}]",
                     "pval": f"{paired['auroc_p_value']:.4f}",
                 })
             else:
@@ -881,6 +915,17 @@ def _run_dry_run() -> None:
                 assert all(50 <= len(s) <= 499 for s in tr0["sequences"] + va0["sequences"])
 
     print("  [ok] load_pooled_16k_dataset verified (test guard, 1:1 ratio, epoch refresh, filtered & crop128)")
+
+    # 3. Check paired comparison + metric table key formatting cleanly
+    rng_syn = np.random.default_rng(0)
+    y_syn = np.array([0] * 40 + [1] * 40, dtype=np.int64)
+    p_a = np.clip(0.35 + 0.3 * y_syn + rng_syn.normal(0, 0.12, size=80), 0.01, 0.99)
+    p_b = np.clip(0.25 + 0.5 * y_syn + rng_syn.normal(0, 0.10, size=80), 0.01, 0.99)
+    ev = _eval_with_ci(y_syn, p_b, threshold=0.5, n_boot=20, seed=0)
+    pr = compare_models_paired(y_syn, p_a, p_b, n_boot=20, seed=0)
+    _ = f"{ev['tpr_at_target_fpr']:.3f} | {_fmt_ci(ev['bootstrap_ci']['auroc'])}"
+    _ = f"{pr['delta_auroc']:+.3f} [{pr['delta_auroc_ci_low']:+.3f}, {pr['delta_auroc_ci_high']:+.3f}] p={pr['auroc_p_value']:.4f}"
+    print("  [ok] paired comparison and summary table key formatting verified")
     print("\nall 10b_o3_scale16k dry-run tests passed")
 
 
@@ -896,6 +941,7 @@ def main() -> None:
     ap.add_argument("--cnn-batch-size", type=int, default=64)
     ap.add_argument("--esm-batch-size", type=int, default=64)
     ap.add_argument("--n-boot", type=int, default=1000)
+    ap.add_argument("--force", action="store_true", help="retrain CNN checkpoints even if already saved")
     ap.add_argument("--dry-run", action="store_true", help="run pure-Python self-tests without torch")
     args = ap.parse_args()
 
@@ -914,6 +960,7 @@ def main() -> None:
         cnn_batch_size=args.cnn_batch_size,
         esm_batch_size=args.esm_batch_size,
         n_boot=args.n_boot,
+        force=args.force,
     )
 
 
