@@ -95,6 +95,7 @@ here. Every other number is present.
 | `val.fasta` | 5,447 sequences. Used to decide when to stop training |
 | `test.fasta` | 5,627 sequences. Touched only at the very end |
 | `split_report.json` | the settings used, so the split can be rebuilt exactly |
+| `clusters.tsv` | which sequences are near-duplicates of each other: every sequence mapped to its cluster representative at 50% identity. The deduplication experiment cannot run without it, and it is not recoverable from the other files — the clustering was done on Colab (P1) |
 
 **Do not regenerate these.** Every trained model and every result refers to them.
 

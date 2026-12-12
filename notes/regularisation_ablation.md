@@ -280,10 +280,23 @@ leakage from 0.851 to 0.564.
 - **Deduplication is untested and is the most promising remaining defence** -
   removing near-duplicate training data is the strongest known intervention in
   the literature, and §5-§6 of `generator_b_o2.md` showed this corpus's
-  redundancy is exactly the kind that drives it. It is **blocked**: the
-  MMseqs2 `_cluster.tsv` mapping each sequence to its cluster was produced on
-  Colab when the splits were built and never committed, so sequence-to-cluster
-  is not recoverable from this repo. Re-running
-  `src/02_cluster_split_colab.ipynb` and committing the TSV unblocks it.
-  Note this is a *different* MMseqs2 job from the homology **search** that
-  would lift §8's exact-matching caveat on metric 1.
+  redundancy is exactly the kind that drives it. **No longer blocked as of
+  2026-12-13:** Person 1 pushed `data/processed/splits/clusters.tsv` to `main`
+  and it is now on this branch (`13e81da`). Verified before use - 56,535
+  members in 30,891 clusters, all 45,461 train accessions present, 24,712
+  clusters covering train, all matching `notes/data_card.md`, so it is the
+  original clustering and not a re-run with different settings.
+
+  **The arm, fully specified.** One sequence per cluster leaves **24,712** of
+  train's 45,461 (54%), removing 20,749 near-duplicates. The redundancy is
+  concentrated, not spread: 16,146 clusters are singletons, 916 hold six or
+  more, and the largest holds **109** near-identical versions of one protein.
+
+  **It needs a size-matched control and must not be run without one.** Dedup
+  also cuts data volume by 46%, and §0/§4 show less data means *more* leakage,
+  so the comparison is **24,712 deduplicated vs a random 24,712** - same size,
+  different redundancy. Without that control the arm confounds redundancy with
+  volume and says nothing.
+
+  Still a *different* MMseqs2 job from the homology **search** that would lift
+  §8's exact-matching caveat on metric 1; that remains unavailable locally.
