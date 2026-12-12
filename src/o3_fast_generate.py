@@ -237,19 +237,9 @@ def _step_logits_cached(model, arch: str, token_ids, step_i: int, state, cap: in
     raise ValueError(f"Unsupported architecture for fast sampling: {arch!r}")
 
 
-def verify_exact_equivalence(model, tokenizer: Tokenizer, device, steps: int = 25) -> float:
-    """Assert fast cached sampling logits match full-prefix `model(x)[:, -1, :]` within 1e-4."""
+def _run_equivalence_loop(model, arch: str, tokens, steps: int) -> float:
+    """Compare full-prefix `model(x)[:, -1, :]` against single-step cached forward pass."""
     import torch
-
-    model.eval()
-    model.to(device)
-    arch = getattr(model, "arch", "unknown")
-    bos_id = tokenizer.stoi[BOS]
-
-    torch.manual_seed(0)
-    residues = torch.randint(4, len(tokenizer), (4, steps - 1), device=device)
-    bos_col = torch.full((4, 1), bos_id, dtype=torch.long, device=device)
-    tokens = torch.cat([bos_col, residues], dim=1)  # (4, steps)
 
     max_diff = 0.0
     state = None
@@ -262,13 +252,56 @@ def verify_exact_equivalence(model, tokenizer: Tokenizer, device, steps: int = 2
             diff = float((ref_logits - fast_logits).abs().max().item())
             if diff > max_diff:
                 max_diff = diff
-
-    if max_diff >= 1e-4:
-        raise AssertionError(
-            f"{arch} fast cached sampler diverged from reference forward(): max_abs_diff={max_diff:.2e}"
-        )
-    print(f"  [ok] {arch} exact equivalence verified (steps={steps}, max_abs_diff={max_diff:.2e})", flush=True)
     return max_diff
+
+
+def verify_exact_equivalence(model, tokenizer: Tokenizer, device, steps: int = 25) -> float:
+    """Assert fast cached logits match full-prefix `model(x)[:, -1, :]` in strict fp32 and live GPU mode."""
+    import torch
+
+    model.eval()
+    model.to(device)
+    arch = getattr(model, "arch", "unknown")
+    bos_id = tokenizer.stoi[BOS]
+
+    torch.manual_seed(0)
+    residues = torch.randint(4, len(tokenizer), (4, steps - 1), device=device)
+    bos_col = torch.full((4, 1), bos_id, dtype=torch.long, device=device)
+    tokens = torch.cat([bos_col, residues], dim=1)  # (4, steps)
+
+    # 1. Strict IEEE fp32 check (disable TF32 & cuDNN fused RNN kernels that drift ~1e-3 by sequence length)
+    prev_matmul_tf32 = torch.backends.cuda.matmul.allow_tf32
+    prev_cudnn_tf32 = torch.backends.cudnn.allow_tf32
+    prev_cudnn_enabled = torch.backends.cudnn.enabled
+    try:
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        if arch == "lstm":
+            torch.backends.cudnn.enabled = False
+        strict_diff = _run_equivalence_loop(model, arch, tokens, steps)
+    finally:
+        torch.backends.cuda.matmul.allow_tf32 = prev_matmul_tf32
+        torch.backends.cudnn.allow_tf32 = prev_cudnn_tf32
+        torch.backends.cudnn.enabled = prev_cudnn_enabled
+
+    if strict_diff >= 1e-4:
+        raise AssertionError(
+            f"{arch} fast cached sampler diverged in strict fp32 check: max_abs_diff={strict_diff:.2e}"
+        )
+
+    # 2. Live runtime check (allows ~1e-3 cuDNN/TF32 GEMM rounding while catching real bugs)
+    live_diff = _run_equivalence_loop(model, arch, tokens, steps)
+    if live_diff >= 5e-3:
+        raise AssertionError(
+            f"{arch} fast cached sampler diverged in live runtime check: max_abs_diff={live_diff:.2e}"
+        )
+
+    print(
+        f"  [ok] {arch} exact equivalence verified "
+        f"(steps={steps}, strict_fp32_diff={strict_diff:.2e}, live_diff={live_diff:.2e})",
+        flush=True,
+    )
+    return strict_diff
 
 
 def sample_fast(
