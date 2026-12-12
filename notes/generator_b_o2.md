@@ -16,6 +16,11 @@ Results land in `notes/run_logs/overfit_gap.json`,
 `notes/run_logs/eos_decode_test.json`, `data/processed/o2/o2_k10.json` and
 `data/processed/o2/mia_*.json`.
 
+The regularisation ablation built on top of this metric is a separate note:
+`notes/regularisation_ablation.md`. Its headline is that B does not respond to
+any setting that moves A by 0.30, which is the strongest statement of §9.4's
+result.
+
 Part 1 (§1-§8) is the session of 2026-12-09 and covers **metric 1**, which asks
 what a model writes. Part 2 is the session of 2026-12-12 and covers **metric 2**,
 which asks what its weights know. Part 2 weakens the confound Part 1 could not

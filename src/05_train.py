@@ -221,6 +221,19 @@ def main():
     p.add_argument("--out", default=None,
                    help="checkpoint directory (default models/<arch>_seed<seed>)")
     p.add_argument("--resume", action="store_true", help="continue from <out>/last.pt")
+    p.add_argument("--train-frac", type=float, default=None,
+                   help="reduced-data arm: keep this fraction of train, drawn "
+                        "at random (not as a prefix). val is left whole. "
+                        "Mirrors 08_train_diffusion.py's flag of the same name "
+                        "so one ablation runner drives both generators.")
+    p.add_argument("--subset-indices", default=None,
+                   help="train on exactly the indices in this "
+                        "train_subset_indices.json instead of drawing them, "
+                        "for nesting one arm's subset inside another's. "
+                        "Mutually exclusive with --train-frac.")
+    p.add_argument("--subset-seed", type=int, default=0,
+                   help="seed for --train-frac's draw, separate from --seed so "
+                        "the subset is fixed while the init can vary")
     p.add_argument("--limit", type=int, default=None,
                    help="use only the first N sequences of each split (debugging)")
     p.add_argument("--max-batches", type=int, default=None,
@@ -242,6 +255,69 @@ def main():
     train_ds = SequenceDataset("train", tok, limit=args.limit)
     val_ds = SequenceDataset("val", tok, limit=args.limit)
     print(f"  {train_ds}\n  {val_ds}")
+
+    # --- reduced-data arms -------------------------------------------------
+    # A copy of 08_train_diffusion.py's block, so the regularisation ablation
+    # is one loop over flags across both generators rather than two code paths.
+    #
+    # The fraction is drawn at RANDOM, never as a prefix. train.fasta is in
+    # corpus order, and Swiss-Prot order tracks entry name, which tracks
+    # organism: measured on this corpus, the first 25% is 5% YEAST / 4% ECOLI
+    # against the full set's 7% / 6%, with mammals correspondingly over-
+    # represented. A prefix would therefore conflate "less data" with "less
+    # diverse data", and these arms exist to vary data volume alone. `--limit`
+    # is the prefix version and stays what it says it is: a debugging flag.
+    #
+    # val is left whole so every arm's numbers are measured against one set.
+    #
+    # Subsetting is done by replacing `items` rather than wrapping in a
+    # torch Subset, because `data.make_loader` reads `dataset.tok` to find the
+    # pad id and a Subset does not forward it. This keeps a SequenceDataset a
+    # SequenceDataset, so __len__, __getitem__ and token_count all still hold.
+    #
+    # The chosen indices are written to the run directory because O2 needs
+    # them: membership inference has to know exactly which sequences this arm
+    # saw, and that is not recoverable from the checkpoint.
+    if args.train_frac is not None and args.subset_indices:
+        raise SystemExit("--train-frac draws a subset and --subset-indices "
+                         "supplies one; give exactly one of them.")
+    if args.train_frac is not None or args.subset_indices:
+        full_n = len(train_ds)
+        if args.subset_indices:
+            given = json.loads(Path(args.subset_indices).read_text())["indices"]
+            bad = [i for i in given if not 0 <= i < full_n]
+            if bad:
+                raise SystemExit(
+                    f"--subset-indices holds {len(bad)} index/indices outside "
+                    f"0..{full_n - 1} (first: {bad[0]}). It does not describe "
+                    f"this train split.")
+            subset_indices = sorted(set(given))
+            args.train_frac = len(subset_indices) / full_n
+        else:
+            if not 0.0 < args.train_frac <= 1.0:
+                raise SystemExit("--train-frac must be in (0, 1]")
+            n_keep = max(1, round(full_n * args.train_frac))
+            subset_indices = sorted(
+                random.Random(args.subset_seed).sample(range(full_n), n_keep))
+        n_keep = len(subset_indices)
+        train_ds.items = [train_ds.items[i] for i in subset_indices]
+        idx_path = out_dir / "train_subset_indices.json"
+        idx_path.write_text(json.dumps({
+            "split": "train",
+            "full_n": full_n,
+            "train_frac": args.train_frac,
+            "subset_seed": None if args.subset_indices else args.subset_seed,
+            "source": (f"given: {args.subset_indices}" if args.subset_indices
+                       else f"random.Random({args.subset_seed}).sample"),
+            "n_keep": n_keep,
+            "note": "0-based indices into data/processed/splits/train.fasta "
+                    "in file order. O2 membership inference needs these.",
+            "indices": subset_indices,
+        }), encoding="utf-8")
+        how = (f"from {args.subset_indices}" if args.subset_indices
+               else f"random, subset seed {args.subset_seed}")
+        print(f"  reduced-data arm: {n_keep:,} of {full_n:,} train sequences "
+              f"({args.train_frac:.0%}), {how}\n  indices -> {idx_path}")
 
     # Shuffling train and not val is deliberate: a fixed val order makes the
     # per-epoch validation numbers comparable to each other.

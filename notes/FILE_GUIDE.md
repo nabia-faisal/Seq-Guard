@@ -195,6 +195,7 @@ One exception is kept on purpose:
 | `generator_b_plan.md` | the plan for generator B, written before building it (P2) |
 | `generator_b_run1.md` | generator B's training results (P2) |
 | `generator_b_o2.md` | **the memorisation audit write-up.** The main findings, and a section on what the numbers may *not* be used to claim (P2) |
+| `regularisation_ablation.md` | **which training settings reduce leakage.** Phase 5: dropout, weight decay and early stopping across both generators, measured with metric 2. Dropout works, weight decay does not, and B does not respond to either (P2) |
 | `generator_b_card.md` | generator B's summary sheet for Person 3 (P2) |
 | `handoff_h1_request.md` | what P2 asked P1 for at the end of stage 1 (P2) |
 
