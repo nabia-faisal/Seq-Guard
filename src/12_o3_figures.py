@@ -542,6 +542,89 @@ def make_fig9_block4_shifts(b4_data: dict, fig_dir: Path) -> Path:
     return _save_fig(fig, fig_dir / "fig9_block4_shifts.png")
 
 
+def _draw_auroc_heatmap(
+    ax: plt.Axes,
+    matrix: np.ndarray,
+    row_labels: list[str],
+    col_labels: list[str],
+    title: str,
+    vmin: float = 0.45,
+    vmax: float = 1.00,
+) -> matplotlib.image.AxesImage:
+    im = ax.imshow(matrix, cmap="YlGnBu", vmin=vmin, vmax=vmax, aspect="auto")
+    ax.grid(False)
+    for r in range(matrix.shape[0]):
+        for c in range(matrix.shape[1]):
+            val = float(matrix[r, c])
+            txt_color = "white" if val > 0.76 else "#111111"
+            ax.text(c, r, f"{val:.3f}", ha="center", va="center", color=txt_color, fontsize=11, fontweight="bold")
+    ax.set_xticks(np.arange(len(col_labels)))
+    ax.set_yticks(np.arange(len(row_labels)))
+    ax.set_xticklabels(col_labels, fontsize=9)
+    ax.set_yticklabels(row_labels, fontsize=9)
+    ax.set_title(title, fontsize=10, fontweight="bold")
+    return im
+
+
+def make_fig8_crossgen_heatmap(b3_data: dict, fig_dir: Path) -> Path:
+    """Fig 8: Block 3 Bidirectional Cross-Generator Transfer Heatmaps (`A <-> B` & `Trans <-> LSTM`)."""
+    sr = b3_data["seed_results"][next(iter(b3_data["seed_results"]))]
+    ab = sr["cross_family_ab"]
+    wa = sr["within_a_transfer"]
+    ftb = sr.get("finetuned_b")
+
+    models = ("logreg_1_2mer", "cnn_multiscale", "esm2_mlp")
+    fig, axes = plt.subplots(2, 3, figsize=(14.6, 7.6))
+    last_im = None
+
+    for col_idx, mk in enumerate(models):
+        # Top row: Cross-Family A <-> B (plus optional Fine-Tuned B column)
+        if ftb is not None:
+            mat_ab = np.array([
+                [
+                    ab["A_to_A"]["models"][mk]["metrics_at_05"]["auroc"],
+                    ab["A_to_B"]["models"][mk]["metrics_at_05"]["auroc"],
+                    ftb["A_to_FtB"]["models"][mk]["metrics_at_05"]["auroc"],
+                ],
+                [
+                    ab["B_to_A"]["models"][mk]["metrics_at_05"]["auroc"],
+                    ab["B_to_B"]["models"][mk]["metrics_at_05"]["auroc"],
+                    ftb["B_to_FtB"]["models"][mk]["metrics_at_05"]["auroc"],
+                ],
+            ], dtype=np.float64)
+            col_lbls = ["Test A", "Test B (Base)", "Test FtB"]
+        else:
+            mat_ab = np.array([
+                [ab["A_to_A"]["models"][mk]["metrics_at_05"]["auroc"], ab["A_to_B"]["models"][mk]["metrics_at_05"]["auroc"]],
+                [ab["B_to_A"]["models"][mk]["metrics_at_05"]["auroc"], ab["B_to_B"]["models"][mk]["metrics_at_05"]["auroc"]],
+            ], dtype=np.float64)
+            col_lbls = ["Test A", "Test B (Diffusion)"]
+        last_im = _draw_auroc_heatmap(
+            axes[0, col_idx], mat_ab, ["Train A", "Train B"], col_lbls,
+            title=f"{MODEL_LABELS[mk]}\nCross-Family (A <-> B)",
+        )
+
+        # Bottom row: Within-A Transformer <-> LSTM
+        mat_wa = np.array([
+            [wa["T_to_T"]["models"][mk]["metrics_at_05"]["auroc"], wa["T_to_L"]["models"][mk]["metrics_at_05"]["auroc"]],
+            [wa["L_to_T"]["models"][mk]["metrics_at_05"]["auroc"], wa["L_to_L"]["models"][mk]["metrics_at_05"]["auroc"]],
+        ], dtype=np.float64)
+        _draw_auroc_heatmap(
+            axes[1, col_idx], mat_wa, ["Train Trans", "Train LSTM"], ["Test Trans", "Test LSTM"],
+            title=f"Within-A (Trans <-> LSTM)",
+        )
+
+    cbar = fig.colorbar(last_im, ax=axes.ravel().tolist(), shrink=0.82, pad=0.025)
+    cbar.set_label("Locked Test AUROC (Filtered)", fontsize=10.5)
+    fig.suptitle(
+        "Block 3 Bidirectional Cross-Generator Generalization (Autoregressive <-> Diffusion & Trans <-> LSTM)",
+        fontsize=13,
+        fontweight="bold",
+        y=0.99,
+    )
+    return _save_fig(fig, fig_dir / "fig8_crossgen_heatmap.png")
+
+
 def generate_all_figures(o3_dir: Path = DEFAULT_O3_DIR, fig_dir: Path = DEFAULT_FIG_DIR) -> list[Path]:
     generated: list[Path] = []
 
@@ -574,6 +657,12 @@ def generate_all_figures(o3_dir: Path = DEFAULT_O3_DIR, fig_dir: Path = DEFAULT_
         generated.append(make_fig9_block4_shifts(b4_data, fig_dir))
     else:
         print(f"  [skip] {o3_dir / 'test_block4_shifts.json'} not found yet (fig9 skipped)")
+
+    b3_data = _load_json(o3_dir / "test_block3_crossgen.json")
+    if b3_data is not None:
+        generated.append(make_fig8_crossgen_heatmap(b3_data, fig_dir))
+    else:
+        print(f"  [skip] {o3_dir / 'test_block3_crossgen.json'} not found yet (fig8 skipped)")
 
     print(f"\nGenerated {len(generated)} figure(s) in {fig_dir}:")
     for p in generated:
