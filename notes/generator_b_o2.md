@@ -9,9 +9,19 @@ Everything here is reproducible from the repo:
     python src/09_eos_decode_test.py --checkpoint models/diffusion_seed0/best.pt --n 1000
     python src/11_o2_metrics.py --selftest
     python src/11_o2_metrics.py --raw --explain 30
+    python src/13_membership_inference.py --selftest
+    python src/13_membership_inference.py --checkpoint models/lstm_seed0/last.pt
 
 Results land in `notes/run_logs/overfit_gap.json`,
-`notes/run_logs/eos_decode_test.json` and `data/processed/o2/o2_k10.json`.
+`notes/run_logs/eos_decode_test.json`, `data/processed/o2/o2_k10.json` and
+`data/processed/o2/mia_*.json`.
+
+Part 1 (§1-§8) is the session of 2026-12-09 and covers **metric 1**, which asks
+what a model writes. Part 2 is the session of 2026-12-12 and covers **metric 2**,
+which asks what its weights know. Part 2 weakens the confound Part 1 could not
+settle (§7) without fully closing it, so **§4's A-vs-B comparison is no longer
+provisional in the way §7 says it is** - read §7 together with §9.2, which is
+careful about exactly how much it closes.
 
 ---
 
@@ -319,15 +329,270 @@ cannot.
   not as a rate.
 - **B's t1.0 comparison is like-for-like; a t0.7 one does not exist yet.**
 
+---
+
+# Part 2 - metric 2: membership inference
+
+Session of 2026-12-12. Person 2. Unblocked by generator A's checkpoints
+arriving: everything in Part 1 used A's *sample sets*, which were already in
+the repo, but metric 2 needs the weights.
+
+Harness is `src/13_membership_inference.py`; results in
+`data/processed/o2/mia_*.json`, one file per checkpoint, nothing summarised
+away.
+
+## 9.1 What metric 2 asks, and why metric 1 could not ask it
+
+Metric 1 asks a question about **output**: does what the model writes contain
+its training data? Metric 2 asks a question about **weights**: given a
+sequence, can you tell from the model whether it was trained on it?
+
+These are not the same question, and the second is the stronger privacy claim,
+because a model can leak membership without ever emitting a copy. The attack is
+the standard loss threshold (Yeom et al.; Carlini et al. for the low-FPR
+reading): score every sequence under the model and call the low-loss ones
+members.
+
+Two numbers, and the second is the one a privacy claim rests on:
+
+- **AUROC** - the average case. 0.5 is no leakage.
+- **TPR at low FPR** - the worst case. A model can sit at AUROC 0.52 and still
+  expose a handful of sequences near-certainly, and the average hides exactly
+  that. Reported at FPR 1% and 0.1%.
+
+First, the capacity confound from the H1 ask list is now **closed from the
+actual weights**, which matters because a memorisation comparison between
+models of different size is not a comparison of architectures: A-transformer
+**4,879,125**, A-LSTM **4,963,965**, B **4,945,558**. B is within +1.4% of
+both.
+
+## 9.2 The metric has a validated positive control, and it is a diffusion model
+
+**This is the result that matters most in Part 2**, because it is what §7 said
+the project did not have.
+
+`models/diffusion_overfit200/last.pt` is the control §7 ruled out for metric 1:
+it memorised (content gap **+2.251**) but its samples are 99.5% malformed, so
+it could not demonstrate anything about *output*. Metric 2 is a
+**likelihood-level** attack, so that degeneracy is irrelevant to it - and the
+control works:
+
+| pool | AUROC | 95% CI | length-stratified | TPR@1% |
+|---|---|---|---|---|
+| vs unseen train (clean) | **0.7485** | [0.7003, 0.7895] | 0.7239 | **0.1500** |
+| vs val | 0.7594 | [0.7106, 0.8062] | 0.7438 | 0.1250 |
+
+Far from 0.5, CI nowhere near it, and it survives length stratification. 15% of
+members recovered at a 1% false-positive rate, 15x the rate a useless attack
+gets.
+
+**What this buys, specifically: a memorising diffusion model, detected.** §7's
+live confound was that no diffusion model in this project had been shown to
+leak its training data *even when it provably memorised*, so B's zero could not
+be attributed to B rather than to the method. At likelihood level that is now
+settled - masked diffusion memorisation **is** detectable, by this harness, on
+this corpus. B's null is therefore a property of B.
+
+**How much of §7 this closes, precisely**, because the temptation is to
+overclaim it. §7's worry had two halves:
+
+- *Did B memorise at all?* **Answered: no**, by an independent method that does
+  not involve sampling. §9.4's weights-level null and §9.3's dose-response
+  curve together say there is very little memorisation in B for sampling to
+  hide. §4's zero is therefore explained by B rather than by the sampler, which
+  is what "provisional" was about - so §4 may now be reported as a result, with
+  §9.4 cited beside it.
+- *Would ELBO-faithful sampling reveal memorisation if it were there?*
+  **Still untested.** That needs a diffusion model that memorised *and* can
+  generate, which this project does not have: `overfit200` cannot generate and
+  `frac25` did not memorise. It is Open work item 2.
+
+So the honest form is: two independent methods agree that B memorised little,
+and the residual question is about the sampler's sensitivity, not about B.
+Note also §9.6 - metric 2's own null is a floor, so "no membership signal" means
+"none this attack can see at 32 draws".
+
+## 9.3 The dose-response curve, which is what the 50% arm was for
+
+AUROC tracks actual memorisation monotonically across four diffusion models
+trained with identical code at four data budgets:
+
+| model | data seen | content gap | metric 2 AUROC (clean control) |
+|---|---|---|---|
+| `diffusion_overfit200` | 200 seqs, 215 ep | **+2.251** | **0.7485** |
+| `diffusion_frac01` | 455 seqs, 300 ep | +0.420 | 0.5336 |
+| `diffusion_frac25` | 11,365 seqs, 60 ep | -0.031 | 0.5082, CI [0.4896, **0.5267**] |
+| `diffusion_seed0` | 45,461 seqs, 30 ep | +0.077 | 0.5102, CI [0.4921, **0.5282**] (vs val) |
+
+The bottom two rows are both at chance and their CIs both contain 0.5, so they
+are not ordered with respect to each other - `frac25`'s -0.031 and the full
+run's +0.077 are the same measurement of nothing. The curve is monotone where
+it has signal to be monotone about.
+
+**This is the ladder the 25% / 50% arms were built to supply, and it came out
+along the memorisation axis instead of the data axis** - which is the more
+direct form of the same argument, since the data fraction was only ever a
+proxy for how much a model memorises. A detector whose reading rises with
+independently-measured memorisation, and sits at chance when that measure is
+zero, is a detector that works.
+
+Consequence: **the 50% arm is redundant and is not being rerun.** It stopped at
+epoch 4 of 60 (see Open work), and its purpose was the middle rung of this
+ladder. Both its neighbours are nulls, the curve it was meant to establish
+exists, and ~5-8 h of GPU buys a third zero. Recorded as a decision, not an
+omission.
+
+## 9.4 A leaks membership. B does not.
+
+Per-token loss attack, 2000 members vs 2000 non-members, `best.pt` and
+`last.pt` for every arm:
+
+| model | checkpoint | AUROC | 95% CI | len-strat | TPR@1% | TPR@0.1% |
+|---|---|---|---|---|---|---|
+| A LSTM | last | **0.8106** | [0.7979, 0.8242] | 0.8160 | 0.2195 | **0.1265** |
+| A transformer | last | **0.7524** | [0.7378, 0.7673] | 0.7559 | 0.1445 | 0.0890 |
+| A transformer | best | 0.6190 | [0.6022, 0.6359] | 0.6215 | 0.0655 | 0.0325 |
+| A LSTM | best | 0.6101 | [0.5932, 0.6276] | 0.6132 | 0.0650 | 0.0390 |
+| **B diffusion** | best | **0.5102** | [0.4921, **0.5282**] | 0.5102 | 0.0160 | 0.0025 |
+| **B diffusion** | last | **0.5095** | [0.4913, **0.5274**] | 0.5093 | 0.0175 | 0.0030 |
+
+Three things to read off it:
+
+- **B is at chance, and its confidence intervals contain 0.5.** Both
+  checkpoints. Not "lower than A" - statistically indistinguishable from no
+  leakage at all.
+- **A leaks, and the worst case is much worse than the average.** The LSTM's
+  `last.pt` recovers **12.65% of members at a 0.1% false-positive rate**, i.e.
+  127x the rate chance gives. That is the number that belongs in a privacy
+  claim, not the AUROC.
+- **The metric responds to overfitting in the predicted direction**, for both A
+  arms: 0.619 to 0.752 for the transformer, 0.610 to 0.811 for the LSTM. Metric
+  1 found the same ordering from samples alone (§4). **Two independent methods,
+  one looking at output and one at weights, agree on which models memorise** -
+  which is the strongest validation either of them gets.
+
+This is also B's cross-generator result at the weights level, where the
+comparison is fair in a way the loss bounds never were: an AUROC is a
+probability, not a likelihood in B's 22-way units, so unlike B's 17.275 against
+A's 16.52 it goes in a table column beside A's without a caveat sentence.
+
+## 9.5 The confounds, and which ones are handled
+
+Three ways to manufacture an AUROC on a model that memorised nothing. All three
+are measured rather than argued away.
+
+**Length - handled, and it bit.** Total NLL grows with length, so a member pool
+that is longer than the non-member pool makes the attack read length. Not
+hypothetical: on `overfit200` the raw `nll_total` attack scored **0.392**,
+*below* chance, because that control was trained on the **first** 200 sequences
+of `train.fasta` and they happen to be long (median 373 vs 295). Length pushed
+the answer backwards. Stratifying by length recovered 0.6735, and the per-token
+score - the one reported everywhere above - was 0.7485 and unaffected. Hence:
+**per-token is primary, and every figure is quoted with its length-stratified
+twin.** Where the two agree, as they do throughout §9.4, the result is not
+length.
+
+**Difficulty - handled.** Low-complexity sequences get a low loss from any
+model. The zlib-calibrated variant divides by a model-free compressibility
+proxy; it is in every `mia_*.json` and is reported alongside, never instead.
+It moves nothing in §9.4's ordering.
+
+**Family shift - NOT fixable for the full runs, and this is the live caveat.**
+The splits are clustered at 50% identity, so val holds no close relatives of
+train, and a model that learned protein families and memorised nothing still
+scores better on train. **Every figure in §9.4 is therefore an UPPER BOUND on
+membership leakage, not a measurement of it.** The clean control is a
+non-member pool from the same pool as the members - unseen train - which
+exists only for the arms, where `--subset-indices` supplies it, and there the
+two agree closely (`overfit200` 0.7485 clean vs 0.7594 against val).
+
+What rescues the A-vs-B comparison is that **the confound is shared**: A and B
+both trained on all of train and are both scored against the same val pool with
+the same n, so the *difference* between their AUROCs is interpretable even
+though neither absolute figure is clean. State it that way or not at all.
+
+## 9.6 B's score is an estimate, and that is a limit on the claim
+
+A's per-sequence NLL is exact. B's is a Monte-Carlo ELBO estimate, and noise in
+a score attenuates AUROC toward 0.5 regardless of what the weights hold - so
+estimation noise could in principle manufacture B's null. Two things bound
+that, and neither fully removes it:
+
+- **t is stratified, not drawn.** Draw d uses t = (d + 0.5)/draws, so every
+  sequence in both pools is scored on an identical ladder of mask rates. Random
+  t is noisier for no gain, and the noise is a direct AUROC penalty.
+- **`--draws-sweep` measures the convergence, and it has not converged.** On
+  `overfit200`: 0.7017 at 8 draws, 0.7485 at 32, 0.7685 at 64, still climbing.
+  On `frac01`: 0.5193 at 2 up to 0.5568 at 64, non-monotone within a bootstrap
+  CI width.
+
+So **every B figure in Part 2 is a floor, not a point estimate**, and must be
+reported as "at least this detectable". What keeps B's 0.5102 meaningful anyway
+is that the same 32 draws on the same architecture found 0.7485 on a model that
+memorised - the sensitivity at 32 draws is demonstrably enough to see
+memorisation of that size. It is not enough to rule out leakage *smaller* than
+frac01's, which at 455 sequences and 300 epochs the harness could only resolve
+to [0.4976, 0.5705].
+
+## 9.7 What metric 2 may not be used to say
+
+- **Not "B does not leak membership".** Say: B's membership leakage is
+  indistinguishable from chance under a loss-threshold attack at 32 ELBO draws,
+  with the figure a floor (§9.6) and an upper bound on the confound side (§9.5).
+- **Not a comparison of A's exact score with B's estimated one as like-for-
+  like.** The quantities differ in kind; §9.6 is the sentence that has to travel
+  with any A-vs-B AUROC.
+- **One seed.** B has seed 0 only, by decision, and A's figures here are
+  seed 0 only because that is what arrived. No AUROC here carries a
+  seed-to-seed interval.
+- **The loss-threshold attack is the weakest of the standard attacks.** A
+  reference-model (LiRA) attack trains shadow models and is strictly stronger;
+  it is not run here. A null from a weak attack is weaker evidence than a null
+  from a strong one, so B's result is "not detectable by this attack", and the
+  zlib calibration is a cheap stand-in for the reference model, not a
+  substitute.
+- **Metric 1's exact-matching caveat still applies to metric 1** (§8). It does
+  not apply to metric 2, which never matches strings - a point in metric 2's
+  favour, since it means MMseqs2's absence does not weaken the weights-level
+  null the way it weakens the output-level one.
+
 ## Open work after this session
 
-1. **Reduced-data arms** - 25% and 50%, running as of 2026-12-09 18:35, 60
-   epochs each (`models/diffusion_frac25`, `models/diffusion_frac50`). 60
-   rather than 30 so the validation curve has room to turn over, since that
-   turnover is the thing being measured. Note the earlier 2.3 h/arm estimate
-   was wrong: a 25% arm has 4x fewer steps per epoch, so 60 epochs is ~70 min.
+*Updated 2026-12-12. Items 1, 2 and 4 of the 2026-12-09 list are now closed;
+what they resolved to is recorded here rather than deleted.*
 
-   Two choices in these arms to defend rather than discover in a viva:
+0. **CLOSED - the reduced-data arms, and what they found.** `frac01` (455 seqs,
+   300 ep) and `frac25` (11,365 seqs, 60 ep) finished; **`frac50` stopped at
+   epoch 4 of 60** and is not a 50% arm in any reportable sense - do not read
+   `models/diffusion_frac50/last.pt` as one. It is **not being rerun**, for the
+   reason in §9.3: its job was the middle rung of a dose-response ladder that
+   §9.3 now establishes along the memorisation axis instead, and both its
+   neighbours are nulls.
+
+   The finding: **B does not memorise even at a quarter of the data.** `frac25`
+   has a content gap of **-0.031** against unseen train, and its validation
+   curve never turned over - epoch 60 was its best, so it was still
+   generalising better when it stopped. That is an independent witness to the
+   same conclusion, and it is the answer to "your detector must be broken if
+   the arm that was supposed to memorise did not": the val curve is a separate
+   signal and it agrees. Metric 2 is now a third: `frac25` scores **0.5082**,
+   CI [0.4896, 0.5267], at chance against its own unseen-train pool. Only
+   `frac01`, at 455 sequences, finally produced a gap (+0.420). B's resistance
+   to memorising is much stronger than the plan predicted, which is now the
+   third time that prediction has been wrong in a measured way (see
+   `generator_b_run1.md`).
+
+1. **CLOSED - metric 2, membership inference.** Part 2. A's checkpoints
+   arrived, the metric is built, self-tested, validated against a positive
+   control and run over both generators. §9.4 is the result.
+
+   Still open inside it: a **reference-model (LiRA) attack**, which is strictly
+   stronger than the loss threshold and is what would turn B's "not detectable"
+   into something nearer a measurement (§9.7). Costs shadow models, so it is a
+   real GPU decision, not a tidy-up.
+
+   Two choices in these arms to defend rather than discover in a viva, both
+   still worth knowing even though item 0 closes the arms:
 
    - **Epochs are held constant at 60, not optimisation steps.** So the 25%
      arm takes ~42,600 steps and the 50% arm ~85,000. That is deliberate:
@@ -360,30 +625,51 @@ cannot.
    the difference between them is itself a measurement. Check the sample set's
    `malformed_frac` before reading any O2 number from it - §7 is what happens
    when that step is skipped.
-2. **A sample-level positive control**, which §7 shows the project does not
-   yet have. The confidence-commit test is done and ruled the sampler out, so
-   this now rests entirely on scoring the reduced-data arms. Retrain a small
-   control with dropout and far fewer epochs only if a sharp small-data control
-   is still wanted after that.
-   **§4's A-vs-B comparison is provisional until one of these lands.**
+2. **A sample-level positive control - still open, and narrower than it was.**
+   §9.2 supplies a *likelihood-level* positive control from a real diffusion
+   model, which is what makes **§4's comparison no longer provisional** and
+   what retires the part of §7 that threatened it. What remains untested is
+   §7's narrow question: whether a memorising diffusion model reproduces
+   training data in its **samples** under ELBO-faithful sampling. The arms
+   cannot answer it - `frac25` did not memorise and `frac01` barely did - so
+   this now needs a *new* control: 200-2000 sequences with dropout left on and
+   far fewer epochs, trained to memorise without destroying its ability to
+   generate. `overfit200` failed on the second half of that.
 3. **The 9-set sweep**, S x T, plus a confidence-commit set. Supplies B's t0.7.
    Before it: the sampler's `--batch-size` default of 32 took ~55 min for 1000
    sequences at 256 steps against the run note's 15.3 min. Worth measuring
    before committing ~5 h of GPU to the sweep.
-4. **Score the reduced-data arms** with `--subset-indices`, which scores an arm
-   against the sequences it actually saw and keeps the unseen remainder of
-   train as a second control.
+4. **CLOSED - scoring the arms** with `--subset-indices`, at both the
+   likelihood level (`notes/run_logs/overfit_gap_frac*.json`) and now metric 2
+   (`data/processed/o2/mia_*.json`). The arms were never sampled from, because
+   item 0 made their sample sets pointless to draw: a model with no gap has
+   nothing for metric 1 to find.
 5. **MMseqs2 under WSL**, for the alignment pass that lifts the §6 caveat.
+   Note §9.7: this weakens metric 1's null and **not** metric 2's, so it is no
+   longer a caveat on the whole audit.
 6. **`notes/generator_b_card.md`** - the Phase 4 / H2 deliverable.
 7. **Push this branch.** Still local; still waiting on Person 1's
    branch-naming convention.
 
 ## Still needed from Person 1
 
-Unchanged from `generator_b_run1.md`: the four A `.pt` files for membership
-inference on A; sign-off on the additive edits to `src/output_space.py` and
-`src/generators.py`; the instructor's approval of the n-gram 18.00 baseline.
+**Received 2026-12-12: the four A `.pt` files.** All six A checkpoints load
+through `load_generator` and their parameter counts are confirmed from the
+weights (§9.1), which closes H1 asks #1 and #2. Metric 2 is what they
+unblocked, and it is done.
 
-One addition: §4 and §5 use A's **sample sets**, which are already in the repo,
-so none of it was blocked. The A checkpoints are needed for likelihood-based
-membership inference on A, not for anything above.
+Still outstanding:
+
+- Sign-off on the additive edits to `src/output_space.py` and
+  `src/generators.py`.
+- The instructor's approval of the n-gram 18.00 baseline.
+- **Seeds for A.** What arrived is seed 0 only, of the three seeds H1 asked
+  for. Every A figure in §9.4 is therefore single-seed, and so is B's by
+  decision - no AUROC in this note carries a seed-to-seed interval (§9.7).
+  If A's other seeds exist, metric 2 is cheap to rerun on them: A scoring is
+  ~5 s per checkpoint.
+- `models/lstm_seed0/best.pt` is **epoch 6 of 10** and `transformer_seed0/best.pt`
+  is epoch 14 of 30, while both `last.pt` are epoch 30. That is the
+  generalising-vs-overfitted bracket §9.4 relies on, so it is useful rather
+  than a problem - but it means "best" and "last" differ in training length as
+  well as in selection, and the §9.4 ordering should be described that way.

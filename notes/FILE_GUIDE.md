@@ -74,6 +74,7 @@ here. Every other number is present.
 | `10_overfit_gap.py` | **does a model score its own training data better than unseen data?** The core memorisation test |
 | `11_o2_metrics.py` | **does a model's output copy its training data?** Compares every generated sequence against training and against held-out data. `--selftest` proves it works |
 | `12_fix_arm_config.py` | repair tool. Fixes checkpoints saved during a window when a bug made them unloadable. Keep it: the fix is not obvious if it happens again |
+| `13_membership_inference.py` | **can you tell from the model whether a given sequence was in its training set?** The audit's second metric. `11_o2_metrics.py` asks what a model *writes*; this asks what its *weights* know, which a model can leak without ever writing a copy. `--selftest` proves it works |
 
 ---
 
@@ -166,6 +167,7 @@ training curves.
 | `o2_overfit200_k10.json` | the same, for the deliberately broken control |
 | `o2_selftest_k10.json` | proof the tool works: known copies planted on purpose, and found |
 | `selftest.fasta` | the planted sequences used for that proof |
+| `mia_*.json` | metric 2, one file per checkpoint: every sequence's score plus the attack summary. `mia_diffusion_overfit200_last.json` is the one that proves the metric works — a diffusion model that provably memorised, and the attack finds it |
 
 ---
 

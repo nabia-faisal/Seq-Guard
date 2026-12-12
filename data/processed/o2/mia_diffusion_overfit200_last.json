@@ -1,0 +1,6111 @@
+{
+  "metric": "O2 metric 2: membership inference",
+  "checkpoint": "models/diffusion_overfit200/last.pt",
+  "arch": "diffusion",
+  "epoch": 215,
+  "n_per_pool": 200,
+  "seed": 0,
+  "draws": 32,
+  "t_sampling": "stratified",
+  "score_is_exact": false,
+  "subset_indices": "models/diffusion_overfit200/train_subset_indices.json",
+  "pools": {
+    "member": 200,
+    "nonmember_train_unseen": 200,
+    "nonmember_val": 200
+  },
+  "per_sequence": {
+    "member": [
+      {
+        "length": 311,
+        "nll_total": 921.8378295898438,
+        "n_tokens": 312,
+        "nll_per_token": 2.954608428172576,
+        "nll_canvas_total": 937.299560546875,
+        "nll_canvas_per_token": 1.8671305986989541,
+        "zlib_bits": 1552
+      },
+      {
+        "length": 316,
+        "nll_total": 874.3734130859375,
+        "n_tokens": 317,
+        "nll_per_token": 2.7582757510597395,
+        "nll_canvas_total": 885.0421752929688,
+        "nll_canvas_per_token": 1.763032221699141,
+        "zlib_bits": 1584
+      },
+      {
+        "length": 312,
+        "nll_total": 898.6014404296875,
+        "n_tokens": 313,
+        "nll_per_token": 2.870931119583666,
+        "nll_canvas_total": 922.50537109375,
+        "nll_canvas_per_token": 1.8376601017803784,
+        "zlib_bits": 1552
+      },
+      {
+        "length": 368,
+        "nll_total": 1054.9927978515625,
+        "n_tokens": 369,
+        "nll_per_token": 2.859059072768462,
+        "nll_canvas_total": 1072.7581787109375,
+        "nll_canvas_per_token": 2.1369684834879235,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 215,
+        "nll_total": 652.6766967773438,
+        "n_tokens": 216,
+        "nll_per_token": 3.021651373969184,
+        "nll_canvas_total": 659.051513671875,
+        "nll_canvas_per_token": 1.3128516208603087,
+        "zlib_bits": 1144
+      },
+      {
+        "length": 460,
+        "nll_total": 1322.5712890625,
+        "n_tokens": 461,
+        "nll_per_token": 2.8689181975325377,
+        "nll_canvas_total": 1327.3388671875,
+        "nll_canvas_per_token": 2.644101329058765,
+        "zlib_bits": 2232
+      },
+      {
+        "length": 495,
+        "nll_total": 1433.9266357421875,
+        "n_tokens": 496,
+        "nll_per_token": 2.8909811204479587,
+        "nll_canvas_total": 1436.50634765625,
+        "nll_canvas_per_token": 2.8615664295941237,
+        "zlib_bits": 2384
+      },
+      {
+        "length": 488,
+        "nll_total": 1407.7021484375,
+        "n_tokens": 489,
+        "nll_per_token": 2.878736499872188,
+        "nll_canvas_total": 1410.9886474609375,
+        "nll_canvas_per_token": 2.8107343574919073,
+        "zlib_bits": 2360
+      },
+      {
+        "length": 496,
+        "nll_total": 1484.239013671875,
+        "n_tokens": 497,
+        "nll_per_token": 2.9863964057784207,
+        "nll_canvas_total": 1486.1480712890625,
+        "nll_canvas_per_token": 2.960454325277017,
+        "zlib_bits": 2400
+      },
+      {
+        "length": 474,
+        "nll_total": 1351.3251953125,
+        "n_tokens": 475,
+        "nll_per_token": 2.844895148026316,
+        "nll_canvas_total": 1356.1024169921875,
+        "nll_canvas_per_token": 2.70139923703623,
+        "zlib_bits": 2304
+      },
+      {
+        "length": 470,
+        "nll_total": 1308.357421875,
+        "n_tokens": 471,
+        "nll_per_token": 2.777828921178344,
+        "nll_canvas_total": 1312.674560546875,
+        "nll_canvas_per_token": 2.6148895628423805,
+        "zlib_bits": 2288
+      },
+      {
+        "length": 495,
+        "nll_total": 1470.9296875,
+        "n_tokens": 496,
+        "nll_per_token": 2.9655840473790325,
+        "nll_canvas_total": 1473.469970703125,
+        "nll_canvas_per_token": 2.9351991448269423,
+        "zlib_bits": 2392
+      },
+      {
+        "length": 447,
+        "nll_total": 1334.410400390625,
+        "n_tokens": 448,
+        "nll_per_token": 2.978594643729074,
+        "nll_canvas_total": 1339.0799560546875,
+        "nll_canvas_per_token": 2.6674899523001745,
+        "zlib_bits": 2176
+      },
+      {
+        "length": 469,
+        "nll_total": 1358.2982177734375,
+        "n_tokens": 470,
+        "nll_per_token": 2.8899962080285904,
+        "nll_canvas_total": 1363.6077880859375,
+        "nll_canvas_per_token": 2.716350175469995,
+        "zlib_bits": 2288
+      },
+      {
+        "length": 470,
+        "nll_total": 1333.7386474609375,
+        "n_tokens": 471,
+        "nll_per_token": 2.831716873590101,
+        "nll_canvas_total": 1337.38671875,
+        "nll_canvas_per_token": 2.664116969621514,
+        "zlib_bits": 2280
+      },
+      {
+        "length": 495,
+        "nll_total": 1477.7667236328125,
+        "n_tokens": 496,
+        "nll_per_token": 2.9793683944209928,
+        "nll_canvas_total": 1480.854248046875,
+        "nll_canvas_per_token": 2.949908860651145,
+        "zlib_bits": 2384
+      },
+      {
+        "length": 486,
+        "nll_total": 1373.3187255859375,
+        "n_tokens": 487,
+        "nll_per_token": 2.819956315371535,
+        "nll_canvas_total": 1377.95361328125,
+        "nll_canvas_per_token": 2.744927516496514,
+        "zlib_bits": 2320
+      },
+      {
+        "length": 486,
+        "nll_total": 1383.356201171875,
+        "n_tokens": 487,
+        "nll_per_token": 2.8405671481968686,
+        "nll_canvas_total": 1386.7576904296875,
+        "nll_canvas_per_token": 2.762465518784238,
+        "zlib_bits": 2328
+      },
+      {
+        "length": 499,
+        "nll_total": 1463.9703369140625,
+        "n_tokens": 500,
+        "nll_per_token": 2.927940673828125,
+        "nll_canvas_total": 1467.584228515625,
+        "nll_canvas_per_token": 2.9234745587960655,
+        "zlib_bits": 2392
+      },
+      {
+        "length": 497,
+        "nll_total": 1407.7750244140625,
+        "n_tokens": 498,
+        "nll_per_token": 2.8268574787430976,
+        "nll_canvas_total": 1409.2337646484375,
+        "nll_canvas_per_token": 2.8072385749968873,
+        "zlib_bits": 2408
+      },
+      {
+        "length": 497,
+        "nll_total": 1410.2374267578125,
+        "n_tokens": 498,
+        "nll_per_token": 2.8318020617626756,
+        "nll_canvas_total": 1412.6575927734375,
+        "nll_canvas_per_token": 2.8140589497478836,
+        "zlib_bits": 2400
+      },
+      {
+        "length": 497,
+        "nll_total": 1414.2843017578125,
+        "n_tokens": 498,
+        "nll_per_token": 2.839928316782756,
+        "nll_canvas_total": 1415.7073974609375,
+        "nll_canvas_per_token": 2.820134257890314,
+        "zlib_bits": 2408
+      },
+      {
+        "length": 477,
+        "nll_total": 1360.584716796875,
+        "n_tokens": 478,
+        "nll_per_token": 2.8464115414160567,
+        "nll_canvas_total": 1364.2459716796875,
+        "nll_canvas_per_token": 2.717621457529258,
+        "zlib_bits": 2320
+      },
+      {
+        "length": 497,
+        "nll_total": 1484.292236328125,
+        "n_tokens": 498,
+        "nll_per_token": 2.9805064986508536,
+        "nll_canvas_total": 1486.00439453125,
+        "nll_canvas_per_token": 2.9601681165961153,
+        "zlib_bits": 2392
+      },
+      {
+        "length": 467,
+        "nll_total": 1363.6688232421875,
+        "n_tokens": 468,
+        "nll_per_token": 2.913822271885016,
+        "nll_canvas_total": 1368.337646484375,
+        "nll_canvas_per_token": 2.7257722041521415,
+        "zlib_bits": 2248
+      },
+      {
+        "length": 467,
+        "nll_total": 1353.944091796875,
+        "n_tokens": 468,
+        "nll_per_token": 2.8930429311899037,
+        "nll_canvas_total": 1356.173828125,
+        "nll_canvas_per_token": 2.701541490288845,
+        "zlib_bits": 2248
+      },
+      {
+        "length": 500,
+        "nll_total": 1459.4256591796875,
+        "n_tokens": 501,
+        "nll_per_token": 2.9130252678237274,
+        "nll_canvas_total": 1460.742431640625,
+        "nll_canvas_per_token": 2.9098454813558265,
+        "zlib_bits": 2384
+      },
+      {
+        "length": 492,
+        "nll_total": 1406.05859375,
+        "n_tokens": 493,
+        "nll_per_token": 2.8520458291075053,
+        "nll_canvas_total": 1413.9029541015625,
+        "nll_canvas_per_token": 2.8165397492063,
+        "zlib_bits": 2368
+      },
+      {
+        "length": 378,
+        "nll_total": 1091.606201171875,
+        "n_tokens": 379,
+        "nll_per_token": 2.8802274437252637,
+        "nll_canvas_total": 1097.140869140625,
+        "nll_canvas_per_token": 2.1855395799614046,
+        "zlib_bits": 1856
+      },
+      {
+        "length": 404,
+        "nll_total": 1200.3768310546875,
+        "n_tokens": 405,
+        "nll_per_token": 2.963893410011574,
+        "nll_canvas_total": 1220.347412109375,
+        "nll_canvas_per_token": 2.4309709404569224,
+        "zlib_bits": 1968
+      },
+      {
+        "length": 164,
+        "nll_total": 464.5847473144531,
+        "n_tokens": 165,
+        "nll_per_token": 2.8156651352391098,
+        "nll_canvas_total": 464.89788818359375,
+        "nll_canvas_per_token": 0.9260914107242904,
+        "zlib_bits": 920
+      },
+      {
+        "length": 170,
+        "nll_total": 529.4258422851562,
+        "n_tokens": 171,
+        "nll_per_token": 3.096057557223136,
+        "nll_canvas_total": 530.6358642578125,
+        "nll_canvas_per_token": 1.0570435542984313,
+        "zlib_bits": 952
+      },
+      {
+        "length": 164,
+        "nll_total": 537.1178588867188,
+        "n_tokens": 165,
+        "nll_per_token": 3.2552597508285985,
+        "nll_canvas_total": 555.0349731445312,
+        "nll_canvas_per_token": 1.105647356861616,
+        "zlib_bits": 928
+      },
+      {
+        "length": 166,
+        "nll_total": 515.259033203125,
+        "n_tokens": 167,
+        "nll_per_token": 3.085383432354042,
+        "nll_canvas_total": 519.9508666992188,
+        "nll_canvas_per_token": 1.0357586986040215,
+        "zlib_bits": 952
+      },
+      {
+        "length": 165,
+        "nll_total": 505.76531982421875,
+        "n_tokens": 166,
+        "nll_per_token": 3.046779035085655,
+        "nll_canvas_total": 515.6944580078125,
+        "nll_canvas_per_token": 1.0272797968283118,
+        "zlib_bits": 952
+      },
+      {
+        "length": 469,
+        "nll_total": 1326.2891845703125,
+        "n_tokens": 470,
+        "nll_per_token": 2.8218918820644947,
+        "nll_canvas_total": 1328.75537109375,
+        "nll_canvas_per_token": 2.64692304998755,
+        "zlib_bits": 2264
+      },
+      {
+        "length": 465,
+        "nll_total": 1401.491455078125,
+        "n_tokens": 466,
+        "nll_per_token": 3.0074923928715127,
+        "nll_canvas_total": 1409.6324462890625,
+        "nll_canvas_per_token": 2.808032761531997,
+        "zlib_bits": 2256
+      },
+      {
+        "length": 373,
+        "nll_total": 818.760986328125,
+        "n_tokens": 374,
+        "nll_per_token": 2.189200498203543,
+        "nll_canvas_total": 823.5818481445312,
+        "nll_canvas_per_token": 1.6406012911245642,
+        "zlib_bits": 1848
+      },
+      {
+        "length": 373,
+        "nll_total": 728.4852905273438,
+        "n_tokens": 374,
+        "nll_per_token": 1.9478216324260529,
+        "nll_canvas_total": 737.6973876953125,
+        "nll_canvas_per_token": 1.4695167085563994,
+        "zlib_bits": 1872
+      },
+      {
+        "length": 373,
+        "nll_total": 735.361328125,
+        "n_tokens": 374,
+        "nll_per_token": 1.9662067596925135,
+        "nll_canvas_total": 736.3593139648438,
+        "nll_canvas_per_token": 1.4668512230375375,
+        "zlib_bits": 1864
+      },
+      {
+        "length": 372,
+        "nll_total": 1077.5198974609375,
+        "n_tokens": 373,
+        "nll_per_token": 2.888793290779993,
+        "nll_canvas_total": 1093.0223388671875,
+        "nll_canvas_per_token": 2.1773353363888197,
+        "zlib_bits": 1832
+      },
+      {
+        "length": 373,
+        "nll_total": 763.5076904296875,
+        "n_tokens": 374,
+        "nll_per_token": 2.041464412913603,
+        "nll_canvas_total": 764.1110229492188,
+        "nll_canvas_per_token": 1.5221335118510333,
+        "zlib_bits": 1864
+      },
+      {
+        "length": 373,
+        "nll_total": 726.083984375,
+        "n_tokens": 374,
+        "nll_per_token": 1.9414010277406417,
+        "nll_canvas_total": 727.0457763671875,
+        "nll_canvas_per_token": 1.4482983592971863,
+        "zlib_bits": 1872
+      },
+      {
+        "length": 373,
+        "nll_total": 769.678955078125,
+        "n_tokens": 374,
+        "nll_per_token": 2.057965120529746,
+        "nll_canvas_total": 778.934814453125,
+        "nll_canvas_per_token": 1.551662976998257,
+        "zlib_bits": 1864
+      },
+      {
+        "length": 373,
+        "nll_total": 785.3897705078125,
+        "n_tokens": 374,
+        "nll_per_token": 2.099972648416611,
+        "nll_canvas_total": 789.4746704101562,
+        "nll_canvas_per_token": 1.5726587059963273,
+        "zlib_bits": 1856
+      },
+      {
+        "length": 373,
+        "nll_total": 701.93359375,
+        "n_tokens": 374,
+        "nll_per_token": 1.876827790775401,
+        "nll_canvas_total": 703.0875244140625,
+        "nll_canvas_per_token": 1.4005727577969374,
+        "zlib_bits": 1864
+      },
+      {
+        "length": 373,
+        "nll_total": 762.4228515625,
+        "n_tokens": 374,
+        "nll_per_token": 2.0385637742312834,
+        "nll_canvas_total": 769.9556884765625,
+        "nll_canvas_per_token": 1.5337762718656625,
+        "zlib_bits": 1856
+      },
+      {
+        "length": 373,
+        "nll_total": 796.5978393554688,
+        "n_tokens": 374,
+        "nll_per_token": 2.129940746939756,
+        "nll_canvas_total": 798.2344970703125,
+        "nll_canvas_per_token": 1.590108559901021,
+        "zlib_bits": 1864
+      },
+      {
+        "length": 373,
+        "nll_total": 757.96728515625,
+        "n_tokens": 374,
+        "nll_per_token": 2.026650495070187,
+        "nll_canvas_total": 758.845458984375,
+        "nll_canvas_per_token": 1.5116443406063247,
+        "zlib_bits": 1864
+      },
+      {
+        "length": 477,
+        "nll_total": 1366.453369140625,
+        "n_tokens": 478,
+        "nll_per_token": 2.8586890567795504,
+        "nll_canvas_total": 1372.031494140625,
+        "nll_canvas_per_token": 2.7331304664155875,
+        "zlib_bits": 2280
+      },
+      {
+        "length": 393,
+        "nll_total": 1138.5877685546875,
+        "n_tokens": 394,
+        "nll_per_token": 2.8898166714585978,
+        "nll_canvas_total": 1144.870849609375,
+        "nll_canvas_per_token": 2.2806192223294324,
+        "zlib_bits": 1880
+      },
+      {
+        "length": 392,
+        "nll_total": 1119.419677734375,
+        "n_tokens": 393,
+        "nll_per_token": 2.8483961265505724,
+        "nll_canvas_total": 1130.1981201171875,
+        "nll_canvas_per_token": 2.251390677524278,
+        "zlib_bits": 1880
+      },
+      {
+        "length": 455,
+        "nll_total": 1280.6324462890625,
+        "n_tokens": 456,
+        "nll_per_token": 2.808404487476014,
+        "nll_canvas_total": 1284.799560546875,
+        "nll_canvas_per_token": 2.559361674396165,
+        "zlib_bits": 2144
+      },
+      {
+        "length": 463,
+        "nll_total": 1320.83154296875,
+        "n_tokens": 464,
+        "nll_per_token": 2.8466197046740302,
+        "nll_canvas_total": 1325.203857421875,
+        "nll_canvas_per_token": 2.63984832155752,
+        "zlib_bits": 2208
+      },
+      {
+        "length": 457,
+        "nll_total": 1267.9339599609375,
+        "n_tokens": 458,
+        "nll_per_token": 2.7684147597400384,
+        "nll_canvas_total": 1271.3165283203125,
+        "nll_canvas_per_token": 2.532503044462774,
+        "zlib_bits": 2160
+      },
+      {
+        "length": 281,
+        "nll_total": 819.858154296875,
+        "n_tokens": 282,
+        "nll_per_token": 2.9072984194924647,
+        "nll_canvas_total": 825.094970703125,
+        "nll_canvas_per_token": 1.643615479488297,
+        "zlib_bits": 1448
+      },
+      {
+        "length": 177,
+        "nll_total": 548.18017578125,
+        "n_tokens": 178,
+        "nll_per_token": 3.079663908883427,
+        "nll_canvas_total": 549.984130859375,
+        "nll_canvas_per_token": 1.0955859180465637,
+        "zlib_bits": 992
+      },
+      {
+        "length": 299,
+        "nll_total": 897.8821411132812,
+        "n_tokens": 300,
+        "nll_per_token": 2.9929404703776044,
+        "nll_canvas_total": 900.4578857421875,
+        "nll_canvas_per_token": 1.7937408082513695,
+        "zlib_bits": 1488
+      },
+      {
+        "length": 318,
+        "nll_total": 918.5684814453125,
+        "n_tokens": 319,
+        "nll_per_token": 2.8795250202047415,
+        "nll_canvas_total": 927.9472045898438,
+        "nll_canvas_per_token": 1.8485004075494895,
+        "zlib_bits": 1584
+      },
+      {
+        "length": 299,
+        "nll_total": 887.893310546875,
+        "n_tokens": 300,
+        "nll_per_token": 2.9596443684895832,
+        "nll_canvas_total": 891.0270385742188,
+        "nll_canvas_per_token": 1.7749542601080055,
+        "zlib_bits": 1504
+      },
+      {
+        "length": 324,
+        "nll_total": 940.6025390625,
+        "n_tokens": 325,
+        "nll_per_token": 2.894161658653846,
+        "nll_canvas_total": 950.3682250976562,
+        "nll_canvas_per_token": 1.8931637950152516,
+        "zlib_bits": 1624
+      },
+      {
+        "length": 336,
+        "nll_total": 996.94384765625,
+        "n_tokens": 337,
+        "nll_per_token": 2.958290349128338,
+        "nll_canvas_total": 1007.0470581054688,
+        "nll_canvas_per_token": 2.0060698368634835,
+        "zlib_bits": 1672
+      },
+      {
+        "length": 335,
+        "nll_total": 972.7221069335938,
+        "n_tokens": 336,
+        "nll_per_token": 2.8950062706356956,
+        "nll_canvas_total": 980.795166015625,
+        "nll_canvas_per_token": 1.9537752311068226,
+        "zlib_bits": 1680
+      },
+      {
+        "length": 335,
+        "nll_total": 984.9575805664062,
+        "n_tokens": 336,
+        "nll_per_token": 2.931421370733352,
+        "nll_canvas_total": 991.0776977539062,
+        "nll_canvas_per_token": 1.9742583620595742,
+        "zlib_bits": 1664
+      },
+      {
+        "length": 187,
+        "nll_total": 547.5843505859375,
+        "n_tokens": 188,
+        "nll_per_token": 2.9126827158826463,
+        "nll_canvas_total": 552.7728881835938,
+        "nll_canvas_per_token": 1.101141211521103,
+        "zlib_bits": 1048
+      },
+      {
+        "length": 282,
+        "nll_total": 838.2485961914062,
+        "n_tokens": 283,
+        "nll_per_token": 2.9620091738212233,
+        "nll_canvas_total": 855.5587768554688,
+        "nll_canvas_per_token": 1.7043003523017306,
+        "zlib_bits": 1432
+      },
+      {
+        "length": 303,
+        "nll_total": 929.5906372070312,
+        "n_tokens": 304,
+        "nll_per_token": 3.0578639381810238,
+        "nll_canvas_total": 933.8081665039062,
+        "nll_canvas_per_token": 1.860175630485869,
+        "zlib_bits": 1552
+      },
+      {
+        "length": 196,
+        "nll_total": 603.7169799804688,
+        "n_tokens": 197,
+        "nll_per_token": 3.0645531978703997,
+        "nll_canvas_total": 622.2055053710938,
+        "nll_canvas_per_token": 1.239453197950386,
+        "zlib_bits": 1072
+      },
+      {
+        "length": 298,
+        "nll_total": 903.9118041992188,
+        "n_tokens": 299,
+        "nll_per_token": 3.023116402004076,
+        "nll_canvas_total": 908.5556640625,
+        "nll_canvas_per_token": 1.8098718407619523,
+        "zlib_bits": 1488
+      },
+      {
+        "length": 333,
+        "nll_total": 947.898193359375,
+        "n_tokens": 334,
+        "nll_per_token": 2.8380185429921405,
+        "nll_canvas_total": 959.7532958984375,
+        "nll_canvas_per_token": 1.9118591551761703,
+        "zlib_bits": 1656
+      },
+      {
+        "length": 384,
+        "nll_total": 1160.54833984375,
+        "n_tokens": 385,
+        "nll_per_token": 3.0144112723214285,
+        "nll_canvas_total": 1164.166748046875,
+        "nll_canvas_per_token": 2.3190572670256473,
+        "zlib_bits": 1888
+      },
+      {
+        "length": 433,
+        "nll_total": 1260.072265625,
+        "n_tokens": 434,
+        "nll_per_token": 2.903392317108295,
+        "nll_canvas_total": 1268.2099609375,
+        "nll_canvas_per_token": 2.5263146632221116,
+        "zlib_bits": 2104
+      },
+      {
+        "length": 112,
+        "nll_total": 365.2129211425781,
+        "n_tokens": 113,
+        "nll_per_token": 3.2319727534741425,
+        "nll_canvas_total": 372.10595703125,
+        "nll_canvas_per_token": 0.7412469263570717,
+        "zlib_bits": 704
+      },
+      {
+        "length": 118,
+        "nll_total": 336.8794250488281,
+        "n_tokens": 119,
+        "nll_per_token": 2.8309195382254466,
+        "nll_canvas_total": 337.2027282714844,
+        "nll_canvas_per_token": 0.6717185822141123,
+        "zlib_bits": 720
+      },
+      {
+        "length": 117,
+        "nll_total": 349.5657958984375,
+        "n_tokens": 118,
+        "nll_per_token": 2.962421999139301,
+        "nll_canvas_total": 350.37200927734375,
+        "nll_canvas_per_token": 0.6979522097158242,
+        "zlib_bits": 720
+      },
+      {
+        "length": 117,
+        "nll_total": 341.6238098144531,
+        "n_tokens": 118,
+        "nll_per_token": 2.895117032325874,
+        "nll_canvas_total": 352.8427734375,
+        "nll_canvas_per_token": 0.7028740506723108,
+        "zlib_bits": 704
+      },
+      {
+        "length": 120,
+        "nll_total": 353.0498962402344,
+        "n_tokens": 121,
+        "nll_per_token": 2.917767737522598,
+        "nll_canvas_total": 353.1871032714844,
+        "nll_canvas_per_token": 0.7035599666762637,
+        "zlib_bits": 744
+      },
+      {
+        "length": 120,
+        "nll_total": 365.29522705078125,
+        "n_tokens": 121,
+        "nll_per_token": 3.018968818601498,
+        "nll_canvas_total": 378.785888671875,
+        "nll_canvas_per_token": 0.7545535630913844,
+        "zlib_bits": 752
+      },
+      {
+        "length": 100,
+        "nll_total": 317.1354064941406,
+        "n_tokens": 101,
+        "nll_per_token": 3.1399545197439664,
+        "nll_canvas_total": 318.677978515625,
+        "nll_canvas_per_token": 0.6348166902701693,
+        "zlib_bits": 648
+      },
+      {
+        "length": 101,
+        "nll_total": 315.2742614746094,
+        "n_tokens": 102,
+        "nll_per_token": 3.0909241321040133,
+        "nll_canvas_total": 321.3044128417969,
+        "nll_canvas_per_token": 0.6400486311589579,
+        "zlib_bits": 656
+      },
+      {
+        "length": 117,
+        "nll_total": 357.3172607421875,
+        "n_tokens": 118,
+        "nll_per_token": 3.0281123791710804,
+        "nll_canvas_total": 357.5852966308594,
+        "nll_canvas_per_token": 0.7123213080296004,
+        "zlib_bits": 720
+      },
+      {
+        "length": 247,
+        "nll_total": 736.7431640625,
+        "n_tokens": 248,
+        "nll_per_token": 2.970738564768145,
+        "nll_canvas_total": 753.576416015625,
+        "nll_canvas_per_token": 1.5011482390749502,
+        "zlib_bits": 1248
+      },
+      {
+        "length": 62,
+        "nll_total": 180.05523681640625,
+        "n_tokens": 63,
+        "nll_per_token": 2.8580196320064486,
+        "nll_canvas_total": 187.27406311035156,
+        "nll_canvas_per_token": 0.37305590261026206,
+        "zlib_bits": 472
+      },
+      {
+        "length": 172,
+        "nll_total": 520.0673217773438,
+        "n_tokens": 173,
+        "nll_per_token": 3.0061694900424496,
+        "nll_canvas_total": 530.4991455078125,
+        "nll_canvas_per_token": 1.0567712061908616,
+        "zlib_bits": 968
+      },
+      {
+        "length": 354,
+        "nll_total": 1028.8538818359375,
+        "n_tokens": 355,
+        "nll_per_token": 2.8981799488336266,
+        "nll_canvas_total": 1042.3865966796875,
+        "nll_canvas_per_token": 2.0764673240631226,
+        "zlib_bits": 1760
+      },
+      {
+        "length": 277,
+        "nll_total": 825.9827880859375,
+        "n_tokens": 278,
+        "nll_per_token": 2.971161108222797,
+        "nll_canvas_total": 828.4221801757812,
+        "nll_canvas_per_token": 1.6502433868043451,
+        "zlib_bits": 1408
+      },
+      {
+        "length": 182,
+        "nll_total": 572.1664428710938,
+        "n_tokens": 183,
+        "nll_per_token": 3.126592583995048,
+        "nll_canvas_total": 574.3919677734375,
+        "nll_canvas_per_token": 1.1442071071184015,
+        "zlib_bits": 1016
+      },
+      {
+        "length": 422,
+        "nll_total": 1224.394287109375,
+        "n_tokens": 423,
+        "nll_per_token": 2.8945491421025413,
+        "nll_canvas_total": 1233.9930419921875,
+        "nll_canvas_per_token": 2.458153470103959,
+        "zlib_bits": 2064
+      },
+      {
+        "length": 421,
+        "nll_total": 1166.740478515625,
+        "n_tokens": 422,
+        "nll_per_token": 2.764787863781102,
+        "nll_canvas_total": 1177.513427734375,
+        "nll_canvas_per_token": 2.3456442783553286,
+        "zlib_bits": 2064
+      },
+      {
+        "length": 422,
+        "nll_total": 1243.7740478515625,
+        "n_tokens": 423,
+        "nll_per_token": 2.940364179318115,
+        "nll_canvas_total": 1252.522705078125,
+        "nll_canvas_per_token": 2.495065149558018,
+        "zlib_bits": 2072
+      },
+      {
+        "length": 390,
+        "nll_total": 1123.7529296875,
+        "n_tokens": 391,
+        "nll_per_token": 2.8740484135230178,
+        "nll_canvas_total": 1136.6959228515625,
+        "nll_canvas_per_token": 2.264334507672435,
+        "zlib_bits": 1920
+      },
+      {
+        "length": 386,
+        "nll_total": 1126.68212890625,
+        "n_tokens": 387,
+        "nll_per_token": 2.911323330507106,
+        "nll_canvas_total": 1131.557373046875,
+        "nll_canvas_per_token": 2.254098352683018,
+        "zlib_bits": 1896
+      },
+      {
+        "length": 386,
+        "nll_total": 1111.3690185546875,
+        "n_tokens": 387,
+        "nll_per_token": 2.871754569908753,
+        "nll_canvas_total": 1124.067626953125,
+        "nll_canvas_per_token": 2.239178539747261,
+        "zlib_bits": 1896
+      },
+      {
+        "length": 377,
+        "nll_total": 1090.0584716796875,
+        "n_tokens": 378,
+        "nll_per_token": 2.883752570581184,
+        "nll_canvas_total": 1093.257568359375,
+        "nll_canvas_per_token": 2.1778039210346116,
+        "zlib_bits": 1840
+      },
+      {
+        "length": 374,
+        "nll_total": 1038.2298583984375,
+        "n_tokens": 375,
+        "nll_per_token": 2.7686129557291665,
+        "nll_canvas_total": 1040.962646484375,
+        "nll_canvas_per_token": 2.0736307698891934,
+        "zlib_bits": 1840
+      },
+      {
+        "length": 374,
+        "nll_total": 1032.3436279296875,
+        "n_tokens": 375,
+        "nll_per_token": 2.7529163411458333,
+        "nll_canvas_total": 1034.137939453125,
+        "nll_canvas_per_token": 2.0600357359624004,
+        "zlib_bits": 1832
+      },
+      {
+        "length": 365,
+        "nll_total": 1071.4228515625,
+        "n_tokens": 366,
+        "nll_per_token": 2.9273848403346996,
+        "nll_canvas_total": 1077.11572265625,
+        "nll_canvas_per_token": 2.1456488499128485,
+        "zlib_bits": 1808
+      },
+      {
+        "length": 366,
+        "nll_total": 1063.728271484375,
+        "n_tokens": 367,
+        "nll_per_token": 2.898442156633174,
+        "nll_canvas_total": 1073.400634765625,
+        "nll_canvas_per_token": 2.1382482764255477,
+        "zlib_bits": 1808
+      },
+      {
+        "length": 366,
+        "nll_total": 1050.826904296875,
+        "n_tokens": 367,
+        "nll_per_token": 2.863288567566417,
+        "nll_canvas_total": 1056.41943359375,
+        "nll_canvas_per_token": 2.1044211824576693,
+        "zlib_bits": 1808
+      },
+      {
+        "length": 366,
+        "nll_total": 1076.522216796875,
+        "n_tokens": 367,
+        "nll_per_token": 2.933303043043256,
+        "nll_canvas_total": 1087.7596435546875,
+        "nll_canvas_per_token": 2.166851879591011,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 471,
+        "nll_total": 1348.180908203125,
+        "n_tokens": 472,
+        "nll_per_token": 2.8563154834811972,
+        "nll_canvas_total": 1349.615966796875,
+        "nll_canvas_per_token": 2.688478021507719,
+        "zlib_bits": 2272
+      },
+      {
+        "length": 471,
+        "nll_total": 1331.9031982421875,
+        "n_tokens": 472,
+        "nll_per_token": 2.821828809835143,
+        "nll_canvas_total": 1333.7335205078125,
+        "nll_canvas_per_token": 2.656839682286479,
+        "zlib_bits": 2280
+      },
+      {
+        "length": 471,
+        "nll_total": 1318.6239013671875,
+        "n_tokens": 472,
+        "nll_per_token": 2.793694706286414,
+        "nll_canvas_total": 1325.4996337890625,
+        "nll_canvas_per_token": 2.6404375175080927,
+        "zlib_bits": 2272
+      },
+      {
+        "length": 481,
+        "nll_total": 1393.4974365234375,
+        "n_tokens": 482,
+        "nll_per_token": 2.891073519758169,
+        "nll_canvas_total": 1395.2142333984375,
+        "nll_canvas_per_token": 2.779311221909238,
+        "zlib_bits": 2320
+      },
+      {
+        "length": 479,
+        "nll_total": 1357.8511962890625,
+        "n_tokens": 480,
+        "nll_per_token": 2.828856658935547,
+        "nll_canvas_total": 1363.9866943359375,
+        "nll_canvas_per_token": 2.717104968796688,
+        "zlib_bits": 2312
+      },
+      {
+        "length": 479,
+        "nll_total": 1365.79052734375,
+        "n_tokens": 480,
+        "nll_per_token": 2.8453969319661456,
+        "nll_canvas_total": 1373.5523681640625,
+        "nll_canvas_per_token": 2.7361600959443475,
+        "zlib_bits": 2312
+      },
+      {
+        "length": 458,
+        "nll_total": 1270.8165283203125,
+        "n_tokens": 459,
+        "nll_per_token": 2.7686634603928377,
+        "nll_canvas_total": 1272.708740234375,
+        "nll_canvas_per_token": 2.5352763749688747,
+        "zlib_bits": 2224
+      },
+      {
+        "length": 459,
+        "nll_total": 1275.8924560546875,
+        "n_tokens": 460,
+        "nll_per_token": 2.773679252292799,
+        "nll_canvas_total": 1280.369140625,
+        "nll_canvas_per_token": 2.550536136703187,
+        "zlib_bits": 2232
+      },
+      {
+        "length": 460,
+        "nll_total": 1315.8214111328125,
+        "n_tokens": 461,
+        "nll_per_token": 2.854276379897641,
+        "nll_canvas_total": 1322.4920654296875,
+        "nll_canvas_per_token": 2.634446345477465,
+        "zlib_bits": 2224
+      },
+      {
+        "length": 441,
+        "nll_total": 1263.05517578125,
+        "n_tokens": 442,
+        "nll_per_token": 2.8575908954326925,
+        "nll_canvas_total": 1271.7674560546875,
+        "nll_canvas_per_token": 2.5334013068818475,
+        "zlib_bits": 2144
+      },
+      {
+        "length": 437,
+        "nll_total": 1268.89794921875,
+        "n_tokens": 438,
+        "nll_per_token": 2.897027281321347,
+        "nll_canvas_total": 1282.328857421875,
+        "nll_canvas_per_token": 2.554439955023655,
+        "zlib_bits": 2136
+      },
+      {
+        "length": 437,
+        "nll_total": 1286.2344970703125,
+        "n_tokens": 438,
+        "nll_per_token": 2.9366084407998003,
+        "nll_canvas_total": 1297.6732177734375,
+        "nll_canvas_per_token": 2.585006409907246,
+        "zlib_bits": 2144
+      },
+      {
+        "length": 447,
+        "nll_total": 1289.69677734375,
+        "n_tokens": 448,
+        "nll_per_token": 2.8787874494280135,
+        "nll_canvas_total": 1294.178955078125,
+        "nll_canvas_per_token": 2.578045727247261,
+        "zlib_bits": 2184
+      },
+      {
+        "length": 454,
+        "nll_total": 1340.8648681640625,
+        "n_tokens": 455,
+        "nll_per_token": 2.946955754206731,
+        "nll_canvas_total": 1348.28173828125,
+        "nll_canvas_per_token": 2.6858201957793826,
+        "zlib_bits": 2224
+      },
+      {
+        "length": 456,
+        "nll_total": 1333.042236328125,
+        "n_tokens": 457,
+        "nll_per_token": 2.9169414361665753,
+        "nll_canvas_total": 1338.758056640625,
+        "nll_canvas_per_token": 2.6668487184076195,
+        "zlib_bits": 2232
+      },
+      {
+        "length": 388,
+        "nll_total": 1131.7908935546875,
+        "n_tokens": 389,
+        "nll_per_token": 2.909488158238271,
+        "nll_canvas_total": 1134.99072265625,
+        "nll_canvas_per_token": 2.2609376945343627,
+        "zlib_bits": 1936
+      },
+      {
+        "length": 388,
+        "nll_total": 1163.6258544921875,
+        "n_tokens": 389,
+        "nll_per_token": 2.991326104093027,
+        "nll_canvas_total": 1165.4691162109375,
+        "nll_canvas_per_token": 2.3216516259182023,
+        "zlib_bits": 1928
+      },
+      {
+        "length": 406,
+        "nll_total": 1230.4803466796875,
+        "n_tokens": 407,
+        "nll_per_token": 3.023293235085227,
+        "nll_canvas_total": 1244.899658203125,
+        "nll_canvas_per_token": 2.4798797972173805,
+        "zlib_bits": 2000
+      },
+      {
+        "length": 357,
+        "nll_total": 1027.1162109375,
+        "n_tokens": 358,
+        "nll_per_token": 2.8690396953561454,
+        "nll_canvas_total": 1029.9949951171875,
+        "nll_canvas_per_token": 2.051782858799178,
+        "zlib_bits": 1784
+      },
+      {
+        "length": 357,
+        "nll_total": 968.1329345703125,
+        "n_tokens": 358,
+        "nll_per_token": 2.704281940140538,
+        "nll_canvas_total": 973.485595703125,
+        "nll_canvas_per_token": 1.9392143340699701,
+        "zlib_bits": 1768
+      },
+      {
+        "length": 357,
+        "nll_total": 1005.9490966796875,
+        "n_tokens": 358,
+        "nll_per_token": 2.809913677876222,
+        "nll_canvas_total": 1008.42626953125,
+        "nll_canvas_per_token": 2.0088172699825697,
+        "zlib_bits": 1752
+      },
+      {
+        "length": 370,
+        "nll_total": 1036.716064453125,
+        "n_tokens": 371,
+        "nll_per_token": 2.794382923054245,
+        "nll_canvas_total": 1043.223388671875,
+        "nll_canvas_per_token": 2.078134240382221,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 370,
+        "nll_total": 1008.4264526367188,
+        "n_tokens": 371,
+        "nll_per_token": 2.7181306000989722,
+        "nll_canvas_total": 1018.8905029296875,
+        "nll_canvas_per_token": 2.0296623564336405,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 440,
+        "nll_total": 1226.2996826171875,
+        "n_tokens": 441,
+        "nll_per_token": 2.7807249038938493,
+        "nll_canvas_total": 1231.85888671875,
+        "nll_canvas_per_token": 2.4539021647783863,
+        "zlib_bits": 2088
+      },
+      {
+        "length": 440,
+        "nll_total": 1227.771240234375,
+        "n_tokens": 441,
+        "nll_per_token": 2.7840617692389458,
+        "nll_canvas_total": 1237.59033203125,
+        "nll_canvas_per_token": 2.4653193865164345,
+        "zlib_bits": 2096
+      },
+      {
+        "length": 436,
+        "nll_total": 1268.974609375,
+        "n_tokens": 437,
+        "nll_per_token": 2.9038320580663615,
+        "nll_canvas_total": 1273.9456787109375,
+        "nll_canvas_per_token": 2.537740395838521,
+        "zlib_bits": 2072
+      },
+      {
+        "length": 479,
+        "nll_total": 1376.3983154296875,
+        "n_tokens": 480,
+        "nll_per_token": 2.8674964904785156,
+        "nll_canvas_total": 1379.7095947265625,
+        "nll_canvas_per_token": 2.7484254875031127,
+        "zlib_bits": 2328
+      },
+      {
+        "length": 448,
+        "nll_total": 1266.7879638671875,
+        "n_tokens": 449,
+        "nll_per_token": 2.821354039793291,
+        "nll_canvas_total": 1267.699462890625,
+        "nll_canvas_per_token": 2.5252977348418826,
+        "zlib_bits": 2200
+      },
+      {
+        "length": 448,
+        "nll_total": 1260.6251220703125,
+        "n_tokens": 449,
+        "nll_per_token": 2.8076283342323216,
+        "nll_canvas_total": 1267.21728515625,
+        "nll_canvas_per_token": 2.524337221426793,
+        "zlib_bits": 2200
+      },
+      {
+        "length": 449,
+        "nll_total": 1303.0169677734375,
+        "n_tokens": 450,
+        "nll_per_token": 2.89559326171875,
+        "nll_canvas_total": 1304.3604736328125,
+        "nll_canvas_per_token": 2.59832763671875,
+        "zlib_bits": 2176
+      },
+      {
+        "length": 360,
+        "nll_total": 1023.7381591796875,
+        "n_tokens": 361,
+        "nll_per_token": 2.835839776121018,
+        "nll_canvas_total": 1030.25244140625,
+        "nll_canvas_per_token": 2.05229570001245,
+        "zlib_bits": 1792
+      },
+      {
+        "length": 421,
+        "nll_total": 1220.0648193359375,
+        "n_tokens": 422,
+        "nll_per_token": 2.8911488609856337,
+        "nll_canvas_total": 1222.114501953125,
+        "nll_canvas_per_token": 2.434491039747261,
+        "zlib_bits": 2024
+      },
+      {
+        "length": 419,
+        "nll_total": 1173.8426513671875,
+        "n_tokens": 420,
+        "nll_per_token": 2.7948634556361607,
+        "nll_canvas_total": 1178.2750244140625,
+        "nll_canvas_per_token": 2.347161403215264,
+        "zlib_bits": 2024
+      },
+      {
+        "length": 419,
+        "nll_total": 1150.7847900390625,
+        "n_tokens": 420,
+        "nll_per_token": 2.7399637858072916,
+        "nll_canvas_total": 1153.9320068359375,
+        "nll_canvas_per_token": 2.2986693363265687,
+        "zlib_bits": 2016
+      },
+      {
+        "length": 419,
+        "nll_total": 1182.0389404296875,
+        "n_tokens": 420,
+        "nll_per_token": 2.8143784295944942,
+        "nll_canvas_total": 1189.8143310546875,
+        "nll_canvas_per_token": 2.370148069830055,
+        "zlib_bits": 2016
+      },
+      {
+        "length": 419,
+        "nll_total": 1203.25537109375,
+        "n_tokens": 420,
+        "nll_per_token": 2.864893740699405,
+        "nll_canvas_total": 1216.2733154296875,
+        "nll_canvas_per_token": 2.4228552100192977,
+        "zlib_bits": 2016
+      },
+      {
+        "length": 418,
+        "nll_total": 1188.2054443359375,
+        "n_tokens": 419,
+        "nll_per_token": 2.8358125163148866,
+        "nll_canvas_total": 1193.751953125,
+        "nll_canvas_per_token": 2.3779919384960158,
+        "zlib_bits": 2016
+      },
+      {
+        "length": 419,
+        "nll_total": 1210.924072265625,
+        "n_tokens": 420,
+        "nll_per_token": 2.883152553013393,
+        "nll_canvas_total": 1212.518310546875,
+        "nll_canvas_per_token": 2.415375120611305,
+        "zlib_bits": 2024
+      },
+      {
+        "length": 368,
+        "nll_total": 1079.8026123046875,
+        "n_tokens": 369,
+        "nll_per_token": 2.926294342289126,
+        "nll_canvas_total": 1085.14013671875,
+        "nll_canvas_per_token": 2.1616337384835655,
+        "zlib_bits": 1840
+      },
+      {
+        "length": 365,
+        "nll_total": 1049.2457275390625,
+        "n_tokens": 366,
+        "nll_per_token": 2.866791605297985,
+        "nll_canvas_total": 1061.579833984375,
+        "nll_canvas_per_token": 2.114700864510707,
+        "zlib_bits": 1808
+      },
+      {
+        "length": 336,
+        "nll_total": 960.3096313476562,
+        "n_tokens": 337,
+        "nll_per_token": 2.849583475809069,
+        "nll_canvas_total": 971.5798950195312,
+        "nll_canvas_per_token": 1.9354181175687875,
+        "zlib_bits": 1680
+      },
+      {
+        "length": 331,
+        "nll_total": 985.637939453125,
+        "n_tokens": 332,
+        "nll_per_token": 2.9687889742564004,
+        "nll_canvas_total": 1001.8529052734375,
+        "nll_canvas_per_token": 1.9957229188713894,
+        "zlib_bits": 1656
+      },
+      {
+        "length": 319,
+        "nll_total": 906.9098510742188,
+        "n_tokens": 320,
+        "nll_per_token": 2.8340932846069338,
+        "nll_canvas_total": 923.1052856445312,
+        "nll_canvas_per_token": 1.8388551506863173,
+        "zlib_bits": 1600
+      },
+      {
+        "length": 300,
+        "nll_total": 864.5034790039062,
+        "n_tokens": 301,
+        "nll_per_token": 2.8721045814083266,
+        "nll_canvas_total": 887.6052856445312,
+        "nll_canvas_per_token": 1.7681380192122136,
+        "zlib_bits": 1528
+      },
+      {
+        "length": 300,
+        "nll_total": 875.1373901367188,
+        "n_tokens": 301,
+        "nll_per_token": 2.907433189822986,
+        "nll_canvas_total": 880.1040649414062,
+        "nll_canvas_per_token": 1.7531953484888572,
+        "zlib_bits": 1528
+      },
+      {
+        "length": 300,
+        "nll_total": 853.1473388671875,
+        "n_tokens": 301,
+        "nll_per_token": 2.8343765410870017,
+        "nll_canvas_total": 867.8723754882812,
+        "nll_canvas_per_token": 1.728829433243588,
+        "zlib_bits": 1528
+      },
+      {
+        "length": 376,
+        "nll_total": 1101.5943603515625,
+        "n_tokens": 377,
+        "nll_per_token": 2.9220009558396884,
+        "nll_canvas_total": 1107.6341552734375,
+        "nll_canvas_per_token": 2.206442540385334,
+        "zlib_bits": 1856
+      },
+      {
+        "length": 286,
+        "nll_total": 882.83984375,
+        "n_tokens": 287,
+        "nll_per_token": 3.0760970165505226,
+        "nll_canvas_total": 903.7717895507812,
+        "nll_canvas_per_token": 1.8003422102605204,
+        "zlib_bits": 1464
+      },
+      {
+        "length": 455,
+        "nll_total": 1355.2528076171875,
+        "n_tokens": 456,
+        "nll_per_token": 2.972045630739446,
+        "nll_canvas_total": 1358.472412109375,
+        "nll_canvas_per_token": 2.7061203428473606,
+        "zlib_bits": 2216
+      },
+      {
+        "length": 397,
+        "nll_total": 1167.1143798828125,
+        "n_tokens": 398,
+        "nll_per_token": 2.932448190660333,
+        "nll_canvas_total": 1180.3271484375,
+        "nll_canvas_per_token": 2.351249299676295,
+        "zlib_bits": 1936
+      },
+      {
+        "length": 268,
+        "nll_total": 781.3192138671875,
+        "n_tokens": 269,
+        "nll_per_token": 2.904532393558318,
+        "nll_canvas_total": 786.9212646484375,
+        "nll_canvas_per_token": 1.5675722403355328,
+        "zlib_bits": 1352
+      },
+      {
+        "length": 259,
+        "nll_total": 759.5062866210938,
+        "n_tokens": 260,
+        "nll_per_token": 2.9211780254657453,
+        "nll_canvas_total": 761.5458984375,
+        "nll_canvas_per_token": 1.517023702066733,
+        "zlib_bits": 1360
+      },
+      {
+        "length": 325,
+        "nll_total": 959.687255859375,
+        "n_tokens": 326,
+        "nll_per_token": 2.9438259382189416,
+        "nll_canvas_total": 968.6553955078125,
+        "nll_canvas_per_token": 1.9295924213303037,
+        "zlib_bits": 1616
+      },
+      {
+        "length": 261,
+        "nll_total": 766.3121948242188,
+        "n_tokens": 262,
+        "nll_per_token": 2.9248557054359496,
+        "nll_canvas_total": 770.55419921875,
+        "nll_canvas_per_token": 1.5349685243401394,
+        "zlib_bits": 1360
+      },
+      {
+        "length": 252,
+        "nll_total": 715.5120849609375,
+        "n_tokens": 253,
+        "nll_per_token": 2.828111007750741,
+        "nll_canvas_total": 728.8325805664062,
+        "nll_canvas_per_token": 1.4518577302119646,
+        "zlib_bits": 1320
+      },
+      {
+        "length": 269,
+        "nll_total": 768.8482055664062,
+        "n_tokens": 270,
+        "nll_per_token": 2.8475859465422455,
+        "nll_canvas_total": 776.2003784179688,
+        "nll_canvas_per_token": 1.546215893262886,
+        "zlib_bits": 1392
+      },
+      {
+        "length": 331,
+        "nll_total": 992.4539184570312,
+        "n_tokens": 332,
+        "nll_per_token": 2.989319031497082,
+        "nll_canvas_total": 1001.7747192382812,
+        "nll_canvas_per_token": 1.995567169797373,
+        "zlib_bits": 1664
+      },
+      {
+        "length": 258,
+        "nll_total": 734.281005859375,
+        "n_tokens": 259,
+        "nll_per_token": 2.8350617986848454,
+        "nll_canvas_total": 749.8463134765625,
+        "nll_canvas_per_token": 1.4937177559294075,
+        "zlib_bits": 1320
+      },
+      {
+        "length": 257,
+        "nll_total": 691.4031982421875,
+        "n_tokens": 258,
+        "nll_per_token": 2.6798573575278586,
+        "nll_canvas_total": 698.8323364257812,
+        "nll_canvas_per_token": 1.3920962877007594,
+        "zlib_bits": 1304
+      },
+      {
+        "length": 257,
+        "nll_total": 711.7660522460938,
+        "n_tokens": 258,
+        "nll_per_token": 2.7587831482406733,
+        "nll_canvas_total": 716.7781982421875,
+        "nll_canvas_per_token": 1.4278450164187002,
+        "zlib_bits": 1304
+      },
+      {
+        "length": 276,
+        "nll_total": 833.7008666992188,
+        "n_tokens": 277,
+        "nll_per_token": 3.0097504212968187,
+        "nll_canvas_total": 843.7066650390625,
+        "nll_canvas_per_token": 1.6806905678068975,
+        "zlib_bits": 1424
+      },
+      {
+        "length": 212,
+        "nll_total": 633.0551147460938,
+        "n_tokens": 213,
+        "nll_per_token": 2.9720897405919895,
+        "nll_canvas_total": 633.8778076171875,
+        "nll_canvas_per_token": 1.2627047960501743,
+        "zlib_bits": 1152
+      },
+      {
+        "length": 212,
+        "nll_total": 601.195068359375,
+        "n_tokens": 213,
+        "nll_per_token": 2.8225120580252345,
+        "nll_canvas_total": 613.5510864257812,
+        "nll_canvas_per_token": 1.2222133195732694,
+        "zlib_bits": 1144
+      },
+      {
+        "length": 210,
+        "nll_total": 626.71875,
+        "n_tokens": 211,
+        "nll_per_token": 2.9702310426540284,
+        "nll_canvas_total": 632.4556884765625,
+        "nll_canvas_per_token": 1.2598718893955427,
+        "zlib_bits": 1136
+      },
+      {
+        "length": 156,
+        "nll_total": 483.8023986816406,
+        "n_tokens": 157,
+        "nll_per_token": 3.0815439406473923,
+        "nll_canvas_total": 487.6195068359375,
+        "nll_canvas_per_token": 0.9713535992747759,
+        "zlib_bits": 904
+      },
+      {
+        "length": 156,
+        "nll_total": 428.13323974609375,
+        "n_tokens": 157,
+        "nll_per_token": 2.7269633104846736,
+        "nll_canvas_total": 432.2247619628906,
+        "nll_canvas_per_token": 0.8610055019181088,
+        "zlib_bits": 904
+      },
+      {
+        "length": 156,
+        "nll_total": 463.7454528808594,
+        "n_tokens": 157,
+        "nll_per_token": 2.9537926935086585,
+        "nll_canvas_total": 478.4916687011719,
+        "nll_canvas_per_token": 0.953170654783211,
+        "zlib_bits": 896
+      },
+      {
+        "length": 156,
+        "nll_total": 473.9662170410156,
+        "n_tokens": 157,
+        "nll_per_token": 3.018893102172074,
+        "nll_canvas_total": 485.8040771484375,
+        "nll_canvas_per_token": 0.9677372054749751,
+        "zlib_bits": 888
+      },
+      {
+        "length": 324,
+        "nll_total": 925.2568359375,
+        "n_tokens": 325,
+        "nll_per_token": 2.846944110576923,
+        "nll_canvas_total": 932.5624389648438,
+        "nll_canvas_per_token": 1.857694101523593,
+        "zlib_bits": 1648
+      },
+      {
+        "length": 324,
+        "nll_total": 939.4652099609375,
+        "n_tokens": 325,
+        "nll_per_token": 2.8906621844951923,
+        "nll_canvas_total": 955.2791137695312,
+        "nll_canvas_per_token": 1.9029464417719746,
+        "zlib_bits": 1632
+      },
+      {
+        "length": 201,
+        "nll_total": 563.0776977539062,
+        "n_tokens": 202,
+        "nll_per_token": 2.787513355217358,
+        "nll_canvas_total": 566.9310913085938,
+        "nll_canvas_per_token": 1.1293448034035731,
+        "zlib_bits": 1080
+      },
+      {
+        "length": 207,
+        "nll_total": 580.5828857421875,
+        "n_tokens": 208,
+        "nll_per_token": 2.7912638737605167,
+        "nll_canvas_total": 584.2706909179688,
+        "nll_canvas_per_token": 1.1638858384820094,
+        "zlib_bits": 1136
+      },
+      {
+        "length": 201,
+        "nll_total": 570.8580932617188,
+        "n_tokens": 202,
+        "nll_per_token": 2.826030164661974,
+        "nll_canvas_total": 579.3807983398438,
+        "nll_canvas_per_token": 1.1541450166132345,
+        "zlib_bits": 1096
+      },
+      {
+        "length": 207,
+        "nll_total": 577.8484497070312,
+        "n_tokens": 208,
+        "nll_per_token": 2.7781175466684194,
+        "nll_canvas_total": 580.6389770507812,
+        "nll_canvas_per_token": 1.1566513487067356,
+        "zlib_bits": 1128
+      },
+      {
+        "length": 206,
+        "nll_total": 602.432373046875,
+        "n_tokens": 207,
+        "nll_per_token": 2.910301319067029,
+        "nll_canvas_total": 622.5294799804688,
+        "nll_canvas_per_token": 1.240098565698145,
+        "zlib_bits": 1136
+      },
+      {
+        "length": 205,
+        "nll_total": 568.8853149414062,
+        "n_tokens": 206,
+        "nll_per_token": 2.7615791987446907,
+        "nll_canvas_total": 574.8925170898438,
+        "nll_canvas_per_token": 1.1452042173104457,
+        "zlib_bits": 1112
+      },
+      {
+        "length": 413,
+        "nll_total": 1182.240966796875,
+        "n_tokens": 414,
+        "nll_per_token": 2.855654509171196,
+        "nll_canvas_total": 1185.7288818359375,
+        "nll_canvas_per_token": 2.362009724772784,
+        "zlib_bits": 2000
+      },
+      {
+        "length": 413,
+        "nll_total": 1155.069580078125,
+        "n_tokens": 414,
+        "nll_per_token": 2.790023140285326,
+        "nll_canvas_total": 1159.7274169921875,
+        "nll_canvas_per_token": 2.3102139780720865,
+        "zlib_bits": 2000
+      },
+      {
+        "length": 412,
+        "nll_total": 1121.7650146484375,
+        "n_tokens": 413,
+        "nll_per_token": 2.716138049996217,
+        "nll_canvas_total": 1124.8160400390625,
+        "nll_canvas_per_token": 2.240669402468252,
+        "zlib_bits": 2008
+      },
+      {
+        "length": 413,
+        "nll_total": 1117.79541015625,
+        "n_tokens": 414,
+        "nll_per_token": 2.699988913420894,
+        "nll_canvas_total": 1126.068115234375,
+        "nll_canvas_per_token": 2.243163576164094,
+        "zlib_bits": 2008
+      },
+      {
+        "length": 413,
+        "nll_total": 1124.893798828125,
+        "n_tokens": 414,
+        "nll_per_token": 2.7171347797780796,
+        "nll_canvas_total": 1129.16259765625,
+        "nll_canvas_per_token": 2.2493278837773905,
+        "zlib_bits": 2000
+      },
+      {
+        "length": 421,
+        "nll_total": 1191.2490234375,
+        "n_tokens": 422,
+        "nll_per_token": 2.822864984449052,
+        "nll_canvas_total": 1203.1981201171875,
+        "nll_canvas_per_token": 2.396809004217505,
+        "zlib_bits": 2040
+      },
+      {
+        "length": 418,
+        "nll_total": 1190.66455078125,
+        "n_tokens": 419,
+        "nll_per_token": 2.8416815054445106,
+        "nll_canvas_total": 1196.6500244140625,
+        "nll_canvas_per_token": 2.3837649888726347,
+        "zlib_bits": 2024
+      },
+      {
+        "length": 411,
+        "nll_total": 1129.673828125,
+        "n_tokens": 412,
+        "nll_per_token": 2.7419267672936893,
+        "nll_canvas_total": 1140.6591796875,
+        "nll_canvas_per_token": 2.2722294416085655,
+        "zlib_bits": 2000
+      },
+      {
+        "length": 495,
+        "nll_total": 1473.9912109375,
+        "n_tokens": 496,
+        "nll_per_token": 2.9717564736643145,
+        "nll_canvas_total": 1477.051025390625,
+        "nll_canvas_per_token": 2.9423327199016436,
+        "zlib_bits": 2344
+      },
+      {
+        "length": 263,
+        "nll_total": 790.2359008789062,
+        "n_tokens": 264,
+        "nll_per_token": 2.993317806359493,
+        "nll_canvas_total": 793.0258178710938,
+        "nll_canvas_per_token": 1.5797327049224974,
+        "zlib_bits": 1328
+      },
+      {
+        "length": 165,
+        "nll_total": 492.2907409667969,
+        "n_tokens": 166,
+        "nll_per_token": 2.965606873293957,
+        "nll_canvas_total": 504.2989501953125,
+        "nll_canvas_per_token": 1.0045795820623755,
+        "zlib_bits": 928
+      },
+      {
+        "length": 119,
+        "nll_total": 341.6847839355469,
+        "n_tokens": 120,
+        "nll_per_token": 2.847373199462891,
+        "nll_canvas_total": 342.1326599121094,
+        "nll_canvas_per_token": 0.6815391631715326,
+        "zlib_bits": 728
+      },
+      {
+        "length": 234,
+        "nll_total": 755.4592895507812,
+        "n_tokens": 235,
+        "nll_per_token": 3.214720381067154,
+        "nll_canvas_total": 764.9718017578125,
+        "nll_canvas_per_token": 1.5238482106729332,
+        "zlib_bits": 1248
+      },
+      {
+        "length": 491,
+        "nll_total": 1350.0672607421875,
+        "n_tokens": 492,
+        "nll_per_token": 2.7440391478499744,
+        "nll_canvas_total": 1353.1279296875,
+        "nll_canvas_per_token": 2.695473963520916,
+        "zlib_bits": 2336
+      },
+      {
+        "length": 491,
+        "nll_total": 1376.9278564453125,
+        "n_tokens": 492,
+        "nll_per_token": 2.798633854563643,
+        "nll_canvas_total": 1381.0965576171875,
+        "nll_canvas_per_token": 2.751188361787226,
+        "zlib_bits": 2352
+      },
+      {
+        "length": 258,
+        "nll_total": 767.4452514648438,
+        "n_tokens": 259,
+        "nll_per_token": 2.9631090790148407,
+        "nll_canvas_total": 770.8580322265625,
+        "nll_canvas_per_token": 1.5355737693756224,
+        "zlib_bits": 1336
+      },
+      {
+        "length": 340,
+        "nll_total": 1036.2454833984375,
+        "n_tokens": 341,
+        "nll_per_token": 3.038843059819465,
+        "nll_canvas_total": 1059.0135498046875,
+        "nll_canvas_per_token": 2.1095887446308517,
+        "zlib_bits": 1680
+      },
+      {
+        "length": 370,
+        "nll_total": 1078.811279296875,
+        "n_tokens": 371,
+        "nll_per_token": 2.9078471140077493,
+        "nll_canvas_total": 1092.458251953125,
+        "nll_canvas_per_token": 2.1762116572771415,
+        "zlib_bits": 1856
+      },
+      {
+        "length": 339,
+        "nll_total": 991.2216796875,
+        "n_tokens": 340,
+        "nll_per_token": 2.9153578814338235,
+        "nll_canvas_total": 996.6946411132812,
+        "nll_canvas_per_token": 1.9854474922575325,
+        "zlib_bits": 1696
+      },
+      {
+        "length": 129,
+        "nll_total": 403.7208251953125,
+        "n_tokens": 130,
+        "nll_per_token": 3.1055448091947113,
+        "nll_canvas_total": 404.0812072753906,
+        "nll_canvas_per_token": 0.8049426439748817,
+        "zlib_bits": 768
+      },
+      {
+        "length": 353,
+        "nll_total": 1065.76953125,
+        "n_tokens": 354,
+        "nll_per_token": 3.0106483933615817,
+        "nll_canvas_total": 1085.770263671875,
+        "nll_canvas_per_token": 2.1628889714579183,
+        "zlib_bits": 1760
+      },
+      {
+        "length": 359,
+        "nll_total": 1046.71240234375,
+        "n_tokens": 360,
+        "nll_per_token": 2.907534450954861,
+        "nll_canvas_total": 1051.0745849609375,
+        "nll_canvas_per_token": 2.0937740736273653,
+        "zlib_bits": 1800
+      },
+      {
+        "length": 360,
+        "nll_total": 1091.712158203125,
+        "n_tokens": 361,
+        "nll_per_token": 3.024133402224723,
+        "nll_canvas_total": 1097.40673828125,
+        "nll_canvas_per_token": 2.186069199763446,
+        "zlib_bits": 1808
+      },
+      {
+        "length": 340,
+        "nll_total": 990.73779296875,
+        "n_tokens": 341,
+        "nll_per_token": 2.9053894221957477,
+        "nll_canvas_total": 1000.5852661132812,
+        "nll_canvas_per_token": 1.9931977412615165,
+        "zlib_bits": 1712
+      }
+    ],
+    "nonmember_train_unseen": [
+      {
+        "length": 391,
+        "nll_total": 1128.1650390625,
+        "n_tokens": 392,
+        "nll_per_token": 2.877972038424745,
+        "nll_canvas_total": 1133.618896484375,
+        "nll_canvas_per_token": 2.2582049730764444,
+        "zlib_bits": 1896
+      },
+      {
+        "length": 236,
+        "nll_total": 781.2260131835938,
+        "n_tokens": 237,
+        "nll_per_token": 3.296312291913898,
+        "nll_canvas_total": 791.2877197265625,
+        "nll_canvas_per_token": 1.5762703580210409,
+        "zlib_bits": 1264
+      },
+      {
+        "length": 336,
+        "nll_total": 975.1004028320312,
+        "n_tokens": 337,
+        "nll_per_token": 2.8934730054362947,
+        "nll_canvas_total": 986.4530639648438,
+        "nll_canvas_per_token": 1.9650459441530752,
+        "zlib_bits": 1696
+      },
+      {
+        "length": 384,
+        "nll_total": 1120.61181640625,
+        "n_tokens": 385,
+        "nll_per_token": 2.9106800426136363,
+        "nll_canvas_total": 1129.044921875,
+        "nll_canvas_per_token": 2.249093469870518,
+        "zlib_bits": 1904
+      },
+      {
+        "length": 58,
+        "nll_total": 176.57864379882812,
+        "n_tokens": 59,
+        "nll_per_token": 2.992858369471663,
+        "nll_canvas_total": 194.8008575439453,
+        "nll_canvas_per_token": 0.3880495170198114,
+        "zlib_bits": 432
+      },
+      {
+        "length": 323,
+        "nll_total": 923.9703369140625,
+        "n_tokens": 324,
+        "nll_per_token": 2.8517602991174766,
+        "nll_canvas_total": 944.0573120117188,
+        "nll_canvas_per_token": 1.8805922550034238,
+        "zlib_bits": 1640
+      },
+      {
+        "length": 500,
+        "nll_total": 1493.79248046875,
+        "n_tokens": 501,
+        "nll_per_token": 2.981621717502495,
+        "nll_canvas_total": 1496.128173828125,
+        "nll_canvas_per_token": 2.980335007625747,
+        "zlib_bits": 2408
+      },
+      {
+        "length": 228,
+        "nll_total": 693.1426391601562,
+        "n_tokens": 229,
+        "nll_per_token": 3.0268237517910754,
+        "nll_canvas_total": 710.6754150390625,
+        "nll_canvas_per_token": 1.4156880777670569,
+        "zlib_bits": 1200
+      },
+      {
+        "length": 323,
+        "nll_total": 975.7534790039062,
+        "n_tokens": 324,
+        "nll_per_token": 3.0115848117404513,
+        "nll_canvas_total": 984.7802124023438,
+        "nll_canvas_per_token": 1.9617135705225972,
+        "zlib_bits": 1608
+      },
+      {
+        "length": 437,
+        "nll_total": 1318.8265380859375,
+        "n_tokens": 438,
+        "nll_per_token": 3.0110194933468892,
+        "nll_canvas_total": 1321.8916015625,
+        "nll_canvas_per_token": 2.633250202315737,
+        "zlib_bits": 2096
+      },
+      {
+        "length": 359,
+        "nll_total": 1077.16064453125,
+        "n_tokens": 360,
+        "nll_per_token": 2.9921129014756946,
+        "nll_canvas_total": 1083.6185302734375,
+        "nll_canvas_per_token": 2.1586026499470865,
+        "zlib_bits": 1784
+      },
+      {
+        "length": 292,
+        "nll_total": 829.563232421875,
+        "n_tokens": 293,
+        "nll_per_token": 2.8312738307913823,
+        "nll_canvas_total": 842.2100219726562,
+        "nll_canvas_per_token": 1.6777092071168451,
+        "zlib_bits": 1488
+      },
+      {
+        "length": 496,
+        "nll_total": 1537.79052734375,
+        "n_tokens": 497,
+        "nll_per_token": 3.0941459302691148,
+        "nll_canvas_total": 1539.8056640625,
+        "nll_canvas_per_token": 3.0673419602838647,
+        "zlib_bits": 2408
+      },
+      {
+        "length": 370,
+        "nll_total": 1076.54833984375,
+        "n_tokens": 371,
+        "nll_per_token": 2.9017475467486524,
+        "nll_canvas_total": 1092.3466796875,
+        "nll_canvas_per_token": 2.175989401767928,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 186,
+        "nll_total": 593.3956909179688,
+        "n_tokens": 187,
+        "nll_per_token": 3.173238988866143,
+        "nll_canvas_total": 594.296142578125,
+        "nll_canvas_per_token": 1.1838568577253485,
+        "zlib_bits": 1032
+      },
+      {
+        "length": 427,
+        "nll_total": 1288.542236328125,
+        "n_tokens": 428,
+        "nll_per_token": 3.0106127017012265,
+        "nll_canvas_total": 1290.72119140625,
+        "nll_canvas_per_token": 2.571157751805279,
+        "zlib_bits": 2064
+      },
+      {
+        "length": 164,
+        "nll_total": 496.3060302734375,
+        "n_tokens": 165,
+        "nll_per_token": 3.00791533499053,
+        "nll_canvas_total": 497.66888427734375,
+        "nll_canvas_per_token": 0.9913722794369397,
+        "zlib_bits": 928
+      },
+      {
+        "length": 308,
+        "nll_total": 912.5953979492188,
+        "n_tokens": 309,
+        "nll_per_token": 2.9533831648842033,
+        "nll_canvas_total": 928.3167724609375,
+        "nll_canvas_per_token": 1.849236598527764,
+        "zlib_bits": 1552
+      },
+      {
+        "length": 467,
+        "nll_total": 1332.6094970703125,
+        "n_tokens": 468,
+        "nll_per_token": 2.8474561903211804,
+        "nll_canvas_total": 1336.799560546875,
+        "nll_canvas_per_token": 2.6629473317666834,
+        "zlib_bits": 2264
+      },
+      {
+        "length": 253,
+        "nll_total": 729.7837524414062,
+        "n_tokens": 254,
+        "nll_per_token": 2.873164379690576,
+        "nll_canvas_total": 742.3760375976562,
+        "nll_canvas_per_token": 1.4788367282821837,
+        "zlib_bits": 1320
+      },
+      {
+        "length": 138,
+        "nll_total": 501.3671875,
+        "n_tokens": 139,
+        "nll_per_token": 3.6069581834532376,
+        "nll_canvas_total": 507.56390380859375,
+        "nll_canvas_per_token": 1.0110834737222982,
+        "zlib_bits": 816
+      },
+      {
+        "length": 286,
+        "nll_total": 856.156982421875,
+        "n_tokens": 287,
+        "nll_per_token": 2.9831253742922472,
+        "nll_canvas_total": 877.5665893554688,
+        "nll_canvas_per_token": 1.7481406162459536,
+        "zlib_bits": 1480
+      },
+      {
+        "length": 179,
+        "nll_total": 569.9246215820312,
+        "n_tokens": 180,
+        "nll_per_token": 3.1662478976779513,
+        "nll_canvas_total": 574.531005859375,
+        "nll_canvas_per_token": 1.1444840754170817,
+        "zlib_bits": 992
+      },
+      {
+        "length": 160,
+        "nll_total": 505.87518310546875,
+        "n_tokens": 161,
+        "nll_per_token": 3.142081882642663,
+        "nll_canvas_total": 507.2767639160156,
+        "nll_canvas_per_token": 1.0105114819044136,
+        "zlib_bits": 888
+      },
+      {
+        "length": 263,
+        "nll_total": 759.6273193359375,
+        "n_tokens": 264,
+        "nll_per_token": 2.8773762096058237,
+        "nll_canvas_total": 767.0234375,
+        "nll_canvas_per_token": 1.5279351344621515,
+        "zlib_bits": 1352
+      },
+      {
+        "length": 222,
+        "nll_total": 680.988525390625,
+        "n_tokens": 223,
+        "nll_per_token": 3.0537602035454037,
+        "nll_canvas_total": 684.8042602539062,
+        "nll_canvas_per_token": 1.364151912856387,
+        "zlib_bits": 1144
+      },
+      {
+        "length": 233,
+        "nll_total": 757.6793823242188,
+        "n_tokens": 234,
+        "nll_per_token": 3.237946078308627,
+        "nll_canvas_total": 771.7281494140625,
+        "nll_canvas_per_token": 1.5373070705459413,
+        "zlib_bits": 1248
+      },
+      {
+        "length": 236,
+        "nll_total": 688.4091796875,
+        "n_tokens": 237,
+        "nll_per_token": 2.9046800830696204,
+        "nll_canvas_total": 698.21337890625,
+        "nll_canvas_per_token": 1.3908633045941234,
+        "zlib_bits": 1232
+      },
+      {
+        "length": 373,
+        "nll_total": 1096.6298828125,
+        "n_tokens": 374,
+        "nll_per_token": 2.932165462065508,
+        "nll_canvas_total": 1100.172119140625,
+        "nll_canvas_per_token": 2.19157792657495,
+        "zlib_bits": 1856
+      },
+      {
+        "length": 451,
+        "nll_total": 1375.072021484375,
+        "n_tokens": 452,
+        "nll_per_token": 3.0421947377972898,
+        "nll_canvas_total": 1379.913330078125,
+        "nll_canvas_per_token": 2.748831334816982,
+        "zlib_bits": 2192
+      },
+      {
+        "length": 233,
+        "nll_total": 713.786865234375,
+        "n_tokens": 234,
+        "nll_per_token": 3.0503712189503207,
+        "nll_canvas_total": 722.1278076171875,
+        "nll_canvas_per_token": 1.4385016087991782,
+        "zlib_bits": 1248
+      },
+      {
+        "length": 222,
+        "nll_total": 667.3773193359375,
+        "n_tokens": 223,
+        "nll_per_token": 2.9927234050938902,
+        "nll_canvas_total": 692.6195068359375,
+        "nll_canvas_per_token": 1.3797201331393176,
+        "zlib_bits": 1176
+      },
+      {
+        "length": 174,
+        "nll_total": 558.7034912109375,
+        "n_tokens": 175,
+        "nll_per_token": 3.1925913783482143,
+        "nll_canvas_total": 562.6912231445312,
+        "nll_canvas_per_token": 1.1208988508855204,
+        "zlib_bits": 968
+      },
+      {
+        "length": 67,
+        "nll_total": 191.8988494873047,
+        "n_tokens": 68,
+        "nll_per_token": 2.822041904225069,
+        "nll_canvas_total": 211.72923278808594,
+        "nll_canvas_per_token": 0.4217713800559481,
+        "zlib_bits": 504
+      },
+      {
+        "length": 273,
+        "nll_total": 787.461669921875,
+        "n_tokens": 274,
+        "nll_per_token": 2.8739477004447993,
+        "nll_canvas_total": 799.9457397460938,
+        "nll_canvas_per_token": 1.5935174098527765,
+        "zlib_bits": 1384
+      },
+      {
+        "length": 247,
+        "nll_total": 719.097412109375,
+        "n_tokens": 248,
+        "nll_per_token": 2.8995863391507055,
+        "nll_canvas_total": 735.3512573242188,
+        "nll_canvas_per_token": 1.4648431420801171,
+        "zlib_bits": 1288
+      },
+      {
+        "length": 335,
+        "nll_total": 993.2670288085938,
+        "n_tokens": 336,
+        "nll_per_token": 2.956151871454148,
+        "nll_canvas_total": 1011.1898193359375,
+        "nll_canvas_per_token": 2.0143223492747757,
+        "zlib_bits": 1680
+      },
+      {
+        "length": 80,
+        "nll_total": 273.9376220703125,
+        "n_tokens": 81,
+        "nll_per_token": 3.3819459514853394,
+        "nll_canvas_total": 304.0105285644531,
+        "nll_canvas_per_token": 0.6055986624789903,
+        "zlib_bits": 544
+      },
+      {
+        "length": 183,
+        "nll_total": 563.193603515625,
+        "n_tokens": 184,
+        "nll_per_token": 3.060834801715353,
+        "nll_canvas_total": 567.7456665039062,
+        "nll_canvas_per_token": 1.1309674631551918,
+        "zlib_bits": 1016
+      },
+      {
+        "length": 463,
+        "nll_total": 1381.04541015625,
+        "n_tokens": 464,
+        "nll_per_token": 2.976390970164332,
+        "nll_canvas_total": 1383.4176025390625,
+        "nll_canvas_per_token": 2.7558119572491284,
+        "zlib_bits": 2224
+      },
+      {
+        "length": 342,
+        "nll_total": 999.9798583984375,
+        "n_tokens": 343,
+        "nll_per_token": 2.915393173173287,
+        "nll_canvas_total": 1006.5086669921875,
+        "nll_canvas_per_token": 2.0049973446059512,
+        "zlib_bits": 1696
+      },
+      {
+        "length": 475,
+        "nll_total": 1433.6361083984375,
+        "n_tokens": 476,
+        "nll_per_token": 3.011840563862264,
+        "nll_canvas_total": 1437.6817626953125,
+        "nll_canvas_per_token": 2.8639078938153637,
+        "zlib_bits": 2296
+      },
+      {
+        "length": 373,
+        "nll_total": 1077.6812744140625,
+        "n_tokens": 374,
+        "nll_per_token": 2.8815007337274396,
+        "nll_canvas_total": 1081.047119140625,
+        "nll_canvas_per_token": 2.153480317013197,
+        "zlib_bits": 1840
+      },
+      {
+        "length": 204,
+        "nll_total": 622.1666259765625,
+        "n_tokens": 205,
+        "nll_per_token": 3.0349591511051828,
+        "nll_canvas_total": 649.485595703125,
+        "nll_canvas_per_token": 1.293796007376743,
+        "zlib_bits": 1112
+      },
+      {
+        "length": 368,
+        "nll_total": 1044.63427734375,
+        "n_tokens": 369,
+        "nll_per_token": 2.8309872014735773,
+        "nll_canvas_total": 1050.7720947265625,
+        "nll_canvas_per_token": 2.0931715034393674,
+        "zlib_bits": 1776
+      },
+      {
+        "length": 378,
+        "nll_total": 1109.8865966796875,
+        "n_tokens": 379,
+        "nll_per_token": 2.9284606772551123,
+        "nll_canvas_total": 1118.868408203125,
+        "nll_canvas_per_token": 2.2288215302851095,
+        "zlib_bits": 1880
+      },
+      {
+        "length": 434,
+        "nll_total": 1296.5048828125,
+        "n_tokens": 435,
+        "nll_per_token": 2.9804709949712644,
+        "nll_canvas_total": 1302.4632568359375,
+        "nll_canvas_per_token": 2.594548320390314,
+        "zlib_bits": 2120
+      },
+      {
+        "length": 280,
+        "nll_total": 831.6233520507812,
+        "n_tokens": 281,
+        "nll_per_token": 2.9595137083657694,
+        "nll_canvas_total": 835.3082885742188,
+        "nll_canvas_per_token": 1.6639607342115912,
+        "zlib_bits": 1448
+      },
+      {
+        "length": 211,
+        "nll_total": 643.3839111328125,
+        "n_tokens": 212,
+        "nll_per_token": 3.0348297694943986,
+        "nll_canvas_total": 645.86962890625,
+        "nll_canvas_per_token": 1.2865928862674303,
+        "zlib_bits": 1144
+      },
+      {
+        "length": 223,
+        "nll_total": 707.696044921875,
+        "n_tokens": 224,
+        "nll_per_token": 3.159357343401228,
+        "nll_canvas_total": 715.5208740234375,
+        "nll_canvas_per_token": 1.4253403865008716,
+        "zlib_bits": 1192
+      },
+      {
+        "length": 413,
+        "nll_total": 1259.2611083984375,
+        "n_tokens": 414,
+        "nll_per_token": 3.0416934985469504,
+        "nll_canvas_total": 1267.8555908203125,
+        "nll_canvas_per_token": 2.525608746654009,
+        "zlib_bits": 1992
+      },
+      {
+        "length": 399,
+        "nll_total": 1160.776611328125,
+        "n_tokens": 400,
+        "nll_per_token": 2.9019415283203127,
+        "nll_canvas_total": 1167.3531494140625,
+        "nll_canvas_per_token": 2.3254046801076944,
+        "zlib_bits": 1936
+      },
+      {
+        "length": 371,
+        "nll_total": 1059.1298828125,
+        "n_tokens": 372,
+        "nll_per_token": 2.847123340893817,
+        "nll_canvas_total": 1075.83544921875,
+        "nll_canvas_per_token": 2.1430985044198207,
+        "zlib_bits": 1832
+      },
+      {
+        "length": 347,
+        "nll_total": 1015.4539184570312,
+        "n_tokens": 348,
+        "nll_per_token": 2.9179710300489403,
+        "nll_canvas_total": 1032.3385009765625,
+        "nll_canvas_per_token": 2.056451197164467,
+        "zlib_bits": 1712
+      },
+      {
+        "length": 77,
+        "nll_total": 241.24281311035156,
+        "n_tokens": 78,
+        "nll_per_token": 3.0928565783378406,
+        "nll_canvas_total": 268.5945739746094,
+        "nll_canvas_per_token": 0.5350489521406562,
+        "zlib_bits": 536
+      },
+      {
+        "length": 84,
+        "nll_total": 270.6684875488281,
+        "n_tokens": 85,
+        "nll_per_token": 3.184335147633272,
+        "nll_canvas_total": 291.84637451171875,
+        "nll_canvas_per_token": 0.5813672799038222,
+        "zlib_bits": 584
+      },
+      {
+        "length": 345,
+        "nll_total": 1047.1014404296875,
+        "n_tokens": 346,
+        "nll_per_token": 3.0263047411262645,
+        "nll_canvas_total": 1056.3089599609375,
+        "nll_canvas_per_token": 2.104201115460035,
+        "zlib_bits": 1720
+      },
+      {
+        "length": 213,
+        "nll_total": 664.263427734375,
+        "n_tokens": 214,
+        "nll_per_token": 3.1040347090391354,
+        "nll_canvas_total": 666.138427734375,
+        "nll_canvas_per_token": 1.3269689795505477,
+        "zlib_bits": 1152
+      },
+      {
+        "length": 356,
+        "nll_total": 1059.4716796875,
+        "n_tokens": 357,
+        "nll_per_token": 2.9677077862394956,
+        "nll_canvas_total": 1068.551513671875,
+        "nll_canvas_per_token": 2.1285886726531373,
+        "zlib_bits": 1768
+      },
+      {
+        "length": 130,
+        "nll_total": 418.4375305175781,
+        "n_tokens": 131,
+        "nll_per_token": 3.1941796222715886,
+        "nll_canvas_total": 429.5447998046875,
+        "nll_canvas_per_token": 0.8556669318818476,
+        "zlib_bits": 776
+      },
+      {
+        "length": 201,
+        "nll_total": 594.82763671875,
+        "n_tokens": 202,
+        "nll_per_token": 2.944691270884901,
+        "nll_canvas_total": 606.8634033203125,
+        "nll_canvas_per_token": 1.2088912416739293,
+        "zlib_bits": 1096
+      },
+      {
+        "length": 369,
+        "nll_total": 1075.7650146484375,
+        "n_tokens": 370,
+        "nll_per_token": 2.9074730125633446,
+        "nll_canvas_total": 1091.0355224609375,
+        "nll_canvas_per_token": 2.173377534782744,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 239,
+        "nll_total": 725.826171875,
+        "n_tokens": 240,
+        "nll_per_token": 3.024275716145833,
+        "nll_canvas_total": 742.6238403320312,
+        "nll_canvas_per_token": 1.4793303592271538,
+        "zlib_bits": 1256
+      },
+      {
+        "length": 128,
+        "nll_total": 396.4986572265625,
+        "n_tokens": 129,
+        "nll_per_token": 3.0736330017562983,
+        "nll_canvas_total": 405.9112243652344,
+        "nll_canvas_per_token": 0.8085880963450884,
+        "zlib_bits": 752
+      },
+      {
+        "length": 138,
+        "nll_total": 485.7115783691406,
+        "n_tokens": 139,
+        "nll_per_token": 3.4943279019362636,
+        "nll_canvas_total": 490.51092529296875,
+        "nll_canvas_per_token": 0.9771133969979457,
+        "zlib_bits": 792
+      },
+      {
+        "length": 357,
+        "nll_total": 1032.404541015625,
+        "n_tokens": 358,
+        "nll_per_token": 2.8838115670827515,
+        "nll_canvas_total": 1044.5115966796875,
+        "nll_canvas_per_token": 2.080700391792206,
+        "zlib_bits": 1784
+      },
+      {
+        "length": 289,
+        "nll_total": 832.4403686523438,
+        "n_tokens": 290,
+        "nll_per_token": 2.870484029835668,
+        "nll_canvas_total": 842.8515014648438,
+        "nll_canvas_per_token": 1.678987054710844,
+        "zlib_bits": 1480
+      },
+      {
+        "length": 117,
+        "nll_total": 355.14422607421875,
+        "n_tokens": 118,
+        "nll_per_token": 3.0096968311374472,
+        "nll_canvas_total": 364.91351318359375,
+        "nll_canvas_per_token": 0.7269193489713023,
+        "zlib_bits": 720
+      },
+      {
+        "length": 383,
+        "nll_total": 1166.3955078125,
+        "n_tokens": 384,
+        "nll_per_token": 3.0374883015950522,
+        "nll_canvas_total": 1176.0633544921875,
+        "nll_canvas_per_token": 2.342755686239417,
+        "zlib_bits": 1880
+      },
+      {
+        "length": 491,
+        "nll_total": 1446.8038330078125,
+        "n_tokens": 492,
+        "nll_per_token": 2.9406581971703507,
+        "nll_canvas_total": 1452.447509765625,
+        "nll_canvas_per_token": 2.8933217326008465,
+        "zlib_bits": 2352
+      },
+      {
+        "length": 274,
+        "nll_total": 798.9002685546875,
+        "n_tokens": 275,
+        "nll_per_token": 2.905091885653409,
+        "nll_canvas_total": 803.264404296875,
+        "nll_canvas_per_token": 1.6001282954121017,
+        "zlib_bits": 1408
+      },
+      {
+        "length": 197,
+        "nll_total": 609.4234619140625,
+        "n_tokens": 198,
+        "nll_per_token": 3.077896272293245,
+        "nll_canvas_total": 623.7123413085938,
+        "nll_canvas_per_token": 1.2424548631645294,
+        "zlib_bits": 1080
+      },
+      {
+        "length": 189,
+        "nll_total": 555.970458984375,
+        "n_tokens": 190,
+        "nll_per_token": 2.9261603104440788,
+        "nll_canvas_total": 564.9283447265625,
+        "nll_canvas_per_token": 1.1253552683796066,
+        "zlib_bits": 1048
+      },
+      {
+        "length": 417,
+        "nll_total": 1251.505615234375,
+        "n_tokens": 418,
+        "nll_per_token": 2.9940325723310406,
+        "nll_canvas_total": 1262.281494140625,
+        "nll_canvas_per_token": 2.5145049684076195,
+        "zlib_bits": 2040
+      },
+      {
+        "length": 185,
+        "nll_total": 569.872314453125,
+        "n_tokens": 186,
+        "nll_per_token": 3.063829647597446,
+        "nll_canvas_total": 572.5653076171875,
+        "nll_canvas_per_token": 1.1405683418669075,
+        "zlib_bits": 1008
+      },
+      {
+        "length": 105,
+        "nll_total": 374.9197082519531,
+        "n_tokens": 106,
+        "nll_per_token": 3.5369783797354066,
+        "nll_canvas_total": 375.91693115234375,
+        "nll_canvas_per_token": 0.7488385082716011,
+        "zlib_bits": 664
+      },
+      {
+        "length": 264,
+        "nll_total": 788.6283569335938,
+        "n_tokens": 265,
+        "nll_per_token": 2.975956063900354,
+        "nll_canvas_total": 790.7948608398438,
+        "nll_canvas_per_token": 1.5752885674100474,
+        "zlib_bits": 1320
+      },
+      {
+        "length": 362,
+        "nll_total": 1032.799560546875,
+        "n_tokens": 363,
+        "nll_per_token": 2.845177852746212,
+        "nll_canvas_total": 1046.3048095703125,
+        "nll_canvas_per_token": 2.0842725290245268,
+        "zlib_bits": 1744
+      },
+      {
+        "length": 288,
+        "nll_total": 1000.8243408203125,
+        "n_tokens": 289,
+        "nll_per_token": 3.4630600028384517,
+        "nll_canvas_total": 1007.3983154296875,
+        "nll_canvas_per_token": 2.00676955264878,
+        "zlib_bits": 728
+      },
+      {
+        "length": 364,
+        "nll_total": 1097.990234375,
+        "n_tokens": 365,
+        "nll_per_token": 3.0081924229452053,
+        "nll_canvas_total": 1106.2186279296875,
+        "nll_canvas_per_token": 2.2036227648001745,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 101,
+        "nll_total": 298.40435791015625,
+        "n_tokens": 102,
+        "nll_per_token": 2.9255329206878065,
+        "nll_canvas_total": 306.14306640625,
+        "nll_canvas_per_token": 0.6098467458291833,
+        "zlib_bits": 624
+      },
+      {
+        "length": 455,
+        "nll_total": 1326.8253173828125,
+        "n_tokens": 456,
+        "nll_per_token": 2.909704643383361,
+        "nll_canvas_total": 1331.6168212890625,
+        "nll_canvas_per_token": 2.6526231499782122,
+        "zlib_bits": 2208
+      },
+      {
+        "length": 481,
+        "nll_total": 1451.4119873046875,
+        "n_tokens": 482,
+        "nll_per_token": 3.011228189428812,
+        "nll_canvas_total": 1453.2672119140625,
+        "nll_canvas_per_token": 2.894954605406499,
+        "zlib_bits": 2296
+      },
+      {
+        "length": 171,
+        "nll_total": 551.4146118164062,
+        "n_tokens": 172,
+        "nll_per_token": 3.2058989059093386,
+        "nll_canvas_total": 552.3253173828125,
+        "nll_canvas_per_token": 1.1002496362207421,
+        "zlib_bits": 968
+      },
+      {
+        "length": 206,
+        "nll_total": 609.4116821289062,
+        "n_tokens": 207,
+        "nll_per_token": 2.944017788062349,
+        "nll_canvas_total": 611.1295166015625,
+        "nll_canvas_per_token": 1.2173894753019174,
+        "zlib_bits": 1112
+      },
+      {
+        "length": 467,
+        "nll_total": 1362.0732421875,
+        "n_tokens": 468,
+        "nll_per_token": 2.910412910657051,
+        "nll_canvas_total": 1365.6107177734375,
+        "nll_canvas_per_token": 2.7203400752458915,
+        "zlib_bits": 2256
+      },
+      {
+        "length": 252,
+        "nll_total": 746.7941284179688,
+        "n_tokens": 253,
+        "nll_per_token": 2.9517554482923667,
+        "nll_canvas_total": 759.1298828125,
+        "nll_canvas_per_token": 1.512210921937251,
+        "zlib_bits": 1304
+      },
+      {
+        "length": 450,
+        "nll_total": 1338.98681640625,
+        "n_tokens": 451,
+        "nll_per_token": 2.968928639481707,
+        "nll_canvas_total": 1345.5428466796875,
+        "nll_canvas_per_token": 2.68036423641372,
+        "zlib_bits": 2152
+      },
+      {
+        "length": 361,
+        "nll_total": 1120.2906494140625,
+        "n_tokens": 362,
+        "nll_per_token": 3.094725550867576,
+        "nll_canvas_total": 1122.331787109375,
+        "nll_canvas_per_token": 2.235720691452938,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 323,
+        "nll_total": 950.552978515625,
+        "n_tokens": 324,
+        "nll_per_token": 2.9338054892457563,
+        "nll_canvas_total": 957.9580688476562,
+        "nll_canvas_per_token": 1.908283005672622,
+        "zlib_bits": 1640
+      },
+      {
+        "length": 334,
+        "nll_total": 1000.2073974609375,
+        "n_tokens": 335,
+        "nll_per_token": 2.9856937237639927,
+        "nll_canvas_total": 1013.5372924804688,
+        "nll_canvas_per_token": 2.0189985905985433,
+        "zlib_bits": 1696
+      },
+      {
+        "length": 368,
+        "nll_total": 1074.9111328125,
+        "n_tokens": 369,
+        "nll_per_token": 2.913038300304878,
+        "nll_canvas_total": 1086.9442138671875,
+        "nll_canvas_per_token": 2.16522751766372,
+        "zlib_bits": 1832
+      },
+      {
+        "length": 250,
+        "nll_total": 751.820068359375,
+        "n_tokens": 251,
+        "nll_per_token": 2.9952990771289842,
+        "nll_canvas_total": 763.1659545898438,
+        "nll_canvas_per_token": 1.5202509055574576,
+        "zlib_bits": 1304
+      },
+      {
+        "length": 223,
+        "nll_total": 721.5122680664062,
+        "n_tokens": 224,
+        "nll_per_token": 3.221036911010742,
+        "nll_canvas_total": 735.6150512695312,
+        "nll_canvas_per_token": 1.4653686280269547,
+        "zlib_bits": 1192
+      },
+      {
+        "length": 414,
+        "nll_total": 1253.7940673828125,
+        "n_tokens": 415,
+        "nll_per_token": 3.021190523814006,
+        "nll_canvas_total": 1255.501220703125,
+        "nll_canvas_per_token": 2.5009984476157867,
+        "zlib_bits": 2048
+      },
+      {
+        "length": 299,
+        "nll_total": 916.88232421875,
+        "n_tokens": 300,
+        "nll_per_token": 3.0562744140625,
+        "nll_canvas_total": 918.8878173828125,
+        "nll_canvas_per_token": 1.8304538194876743,
+        "zlib_bits": 1528
+      },
+      {
+        "length": 373,
+        "nll_total": 1110.7745361328125,
+        "n_tokens": 374,
+        "nll_per_token": 2.969985390729445,
+        "nll_canvas_total": 1113.546630859375,
+        "nll_canvas_per_token": 2.218220380197958,
+        "zlib_bits": 1824
+      },
+      {
+        "length": 340,
+        "nll_total": 1019.2984008789062,
+        "n_tokens": 341,
+        "nll_per_token": 2.9891448706126282,
+        "nll_canvas_total": 1031.4307861328125,
+        "nll_canvas_per_token": 2.0546430002645666,
+        "zlib_bits": 1656
+      },
+      {
+        "length": 153,
+        "nll_total": 521.1797485351562,
+        "n_tokens": 154,
+        "nll_per_token": 3.3842840813971184,
+        "nll_canvas_total": 542.933349609375,
+        "nll_canvas_per_token": 1.081540537070468,
+        "zlib_bits": 888
+      },
+      {
+        "length": 318,
+        "nll_total": 914.3864135742188,
+        "n_tokens": 319,
+        "nll_per_token": 2.8664150895743536,
+        "nll_canvas_total": 922.4276733398438,
+        "nll_canvas_per_token": 1.8375053253781748,
+        "zlib_bits": 1600
+      },
+      {
+        "length": 294,
+        "nll_total": 877.5250854492188,
+        "n_tokens": 295,
+        "nll_per_token": 2.9746613066075214,
+        "nll_canvas_total": 889.8994140625,
+        "nll_canvas_per_token": 1.7727079961404382,
+        "zlib_bits": 1480
+      },
+      {
+        "length": 396,
+        "nll_total": 1165.097900390625,
+        "n_tokens": 397,
+        "nll_per_token": 2.9347554166010705,
+        "nll_canvas_total": 1182.0216064453125,
+        "nll_canvas_per_token": 2.354624714034487,
+        "zlib_bits": 1944
+      },
+      {
+        "length": 420,
+        "nll_total": 1256.570068359375,
+        "n_tokens": 421,
+        "nll_per_token": 2.9847270032289193,
+        "nll_canvas_total": 1260.15087890625,
+        "nll_canvas_per_token": 2.510260714952689,
+        "zlib_bits": 2072
+      },
+      {
+        "length": 383,
+        "nll_total": 1120.379150390625,
+        "n_tokens": 384,
+        "nll_per_token": 2.917654037475586,
+        "nll_canvas_total": 1131.216796875,
+        "nll_canvas_per_token": 2.2534199140936253,
+        "zlib_bits": 1888
+      },
+      {
+        "length": 346,
+        "nll_total": 1068.41748046875,
+        "n_tokens": 347,
+        "nll_per_token": 3.0790129120136887,
+        "nll_canvas_total": 1078.2501220703125,
+        "nll_canvas_per_token": 2.1479086097018176,
+        "zlib_bits": 1744
+      },
+      {
+        "length": 388,
+        "nll_total": 1149.6617431640625,
+        "n_tokens": 389,
+        "nll_per_token": 2.9554286456659704,
+        "nll_canvas_total": 1155.791015625,
+        "nll_canvas_per_token": 2.3023725410856573,
+        "zlib_bits": 1872
+      },
+      {
+        "length": 351,
+        "nll_total": 1025.4969482421875,
+        "n_tokens": 352,
+        "nll_per_token": 2.91334360296076,
+        "nll_canvas_total": 1045.063232421875,
+        "nll_canvas_per_token": 2.0817992677726593,
+        "zlib_bits": 1760
+      },
+      {
+        "length": 372,
+        "nll_total": 1072.025390625,
+        "n_tokens": 373,
+        "nll_per_token": 2.8740627094504023,
+        "nll_canvas_total": 1082.9024658203125,
+        "nll_canvas_per_token": 2.1571762267336902,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 99,
+        "nll_total": 311.7713317871094,
+        "n_tokens": 100,
+        "nll_per_token": 3.1177133178710936,
+        "nll_canvas_total": 313.2995300292969,
+        "nll_canvas_per_token": 0.6241026494607508,
+        "zlib_bits": 656
+      },
+      {
+        "length": 320,
+        "nll_total": 963.3391723632812,
+        "n_tokens": 321,
+        "nll_per_token": 3.0010566117236177,
+        "nll_canvas_total": 979.575439453125,
+        "nll_canvas_per_token": 1.9513454969185757,
+        "zlib_bits": 1608
+      },
+      {
+        "length": 377,
+        "nll_total": 1068.351806640625,
+        "n_tokens": 378,
+        "nll_per_token": 2.826327530795304,
+        "nll_canvas_total": 1071.593017578125,
+        "nll_canvas_per_token": 2.134647445374751,
+        "zlib_bits": 1864
+      },
+      {
+        "length": 195,
+        "nll_total": 565.2733154296875,
+        "n_tokens": 196,
+        "nll_per_token": 2.8840475277024873,
+        "nll_canvas_total": 577.6373901367188,
+        "nll_canvas_per_token": 1.1506720919058142,
+        "zlib_bits": 1048
+      },
+      {
+        "length": 257,
+        "nll_total": 726.883056640625,
+        "n_tokens": 258,
+        "nll_per_token": 2.817376188529554,
+        "nll_canvas_total": 762.7927856445312,
+        "nll_canvas_per_token": 1.5195075411245642,
+        "zlib_bits": 1336
+      },
+      {
+        "length": 432,
+        "nll_total": 1245.229248046875,
+        "n_tokens": 433,
+        "nll_per_token": 2.8758181248195727,
+        "nll_canvas_total": 1248.325439453125,
+        "nll_canvas_per_token": 2.4867040626556274,
+        "zlib_bits": 2112
+      },
+      {
+        "length": 247,
+        "nll_total": 744.1587524414062,
+        "n_tokens": 248,
+        "nll_per_token": 3.0006401308121218,
+        "nll_canvas_total": 754.6649780273438,
+        "nll_canvas_per_token": 1.5033166892974974,
+        "zlib_bits": 1264
+      },
+      {
+        "length": 437,
+        "nll_total": 1312.7191162109375,
+        "n_tokens": 438,
+        "nll_per_token": 2.9970756077875285,
+        "nll_canvas_total": 1326.30517578125,
+        "nll_canvas_per_token": 2.642042182831175,
+        "zlib_bits": 2128
+      },
+      {
+        "length": 371,
+        "nll_total": 1094.9400634765625,
+        "n_tokens": 372,
+        "nll_per_token": 2.943387267410114,
+        "nll_canvas_total": 1101.8419189453125,
+        "nll_canvas_per_token": 2.1949042210065985,
+        "zlib_bits": 1824
+      },
+      {
+        "length": 464,
+        "nll_total": 1387.128662109375,
+        "n_tokens": 465,
+        "nll_per_token": 2.9830723916330646,
+        "nll_canvas_total": 1394.2041015625,
+        "nll_canvas_per_token": 2.7772990070966137,
+        "zlib_bits": 2248
+      },
+      {
+        "length": 205,
+        "nll_total": 640.5747680664062,
+        "n_tokens": 206,
+        "nll_per_token": 3.109586252749545,
+        "nll_canvas_total": 646.6649780273438,
+        "nll_canvas_per_token": 1.288177247066422,
+        "zlib_bits": 1120
+      },
+      {
+        "length": 210,
+        "nll_total": 615.6600341796875,
+        "n_tokens": 211,
+        "nll_per_token": 2.9178200672023102,
+        "nll_canvas_total": 624.8887329101562,
+        "nll_canvas_per_token": 1.244798272729395,
+        "zlib_bits": 1128
+      },
+      {
+        "length": 339,
+        "nll_total": 1003.4835815429688,
+        "n_tokens": 340,
+        "nll_per_token": 2.9514222986557903,
+        "nll_canvas_total": 1009.5543823242188,
+        "nll_canvas_per_token": 2.01106450662195,
+        "zlib_bits": 1664
+      },
+      {
+        "length": 280,
+        "nll_total": 816.8643798828125,
+        "n_tokens": 281,
+        "nll_per_token": 2.906990675739546,
+        "nll_canvas_total": 822.7936401367188,
+        "nll_canvas_per_token": 1.6390311556508341,
+        "zlib_bits": 1440
+      },
+      {
+        "length": 208,
+        "nll_total": 608.0178833007812,
+        "n_tokens": 209,
+        "nll_per_token": 2.9091764751233553,
+        "nll_canvas_total": 621.6761474609375,
+        "nll_canvas_per_token": 1.2383987001213894,
+        "zlib_bits": 1104
+      },
+      {
+        "length": 435,
+        "nll_total": 1298.163818359375,
+        "n_tokens": 436,
+        "nll_per_token": 2.977439950365539,
+        "nll_canvas_total": 1304.359619140625,
+        "nll_canvas_per_token": 2.5983259345430776,
+        "zlib_bits": 2112
+      },
+      {
+        "length": 195,
+        "nll_total": 606.7388305664062,
+        "n_tokens": 196,
+        "nll_per_token": 3.095606278400032,
+        "nll_canvas_total": 609.6222534179688,
+        "nll_canvas_per_token": 1.2143869589999376,
+        "zlib_bits": 1040
+      },
+      {
+        "length": 303,
+        "nll_total": 927.1241455078125,
+        "n_tokens": 304,
+        "nll_per_token": 3.04975047864412,
+        "nll_canvas_total": 928.77783203125,
+        "nll_canvas_per_token": 1.8501550438869523,
+        "zlib_bits": 1520
+      },
+      {
+        "length": 209,
+        "nll_total": 597.7081298828125,
+        "n_tokens": 210,
+        "nll_per_token": 2.8462291899181547,
+        "nll_canvas_total": 599.6434326171875,
+        "nll_canvas_per_token": 1.1945088299147162,
+        "zlib_bits": 1128
+      },
+      {
+        "length": 184,
+        "nll_total": 532.4830932617188,
+        "n_tokens": 185,
+        "nll_per_token": 2.8782869906038853,
+        "nll_canvas_total": 536.38232421875,
+        "nll_canvas_per_token": 1.0684906856947212,
+        "zlib_bits": 1024
+      },
+      {
+        "length": 238,
+        "nll_total": 729.7177734375,
+        "n_tokens": 239,
+        "nll_per_token": 3.053212441161088,
+        "nll_canvas_total": 756.3848876953125,
+        "nll_canvas_per_token": 1.5067428041739293,
+        "zlib_bits": 1240
+      },
+      {
+        "length": 180,
+        "nll_total": 535.4328002929688,
+        "n_tokens": 181,
+        "nll_per_token": 2.958192266811982,
+        "nll_canvas_total": 537.0052490234375,
+        "nll_canvas_per_token": 1.0697315717598357,
+        "zlib_bits": 1000
+      },
+      {
+        "length": 364,
+        "nll_total": 1081.20654296875,
+        "n_tokens": 365,
+        "nll_per_token": 2.9622097067636988,
+        "nll_canvas_total": 1086.7593994140625,
+        "nll_canvas_per_token": 2.164859361382595,
+        "zlib_bits": 1776
+      },
+      {
+        "length": 460,
+        "nll_total": 1363.7208251953125,
+        "n_tokens": 461,
+        "nll_per_token": 2.9581796641980747,
+        "nll_canvas_total": 1371.209228515625,
+        "nll_canvas_per_token": 2.7314924870829183,
+        "zlib_bits": 2200
+      },
+      {
+        "length": 138,
+        "nll_total": 468.6272888183594,
+        "n_tokens": 139,
+        "nll_per_token": 3.371419344016974,
+        "nll_canvas_total": 479.4931945800781,
+        "nll_canvas_per_token": 0.9551657262551357,
+        "zlib_bits": 808
+      },
+      {
+        "length": 145,
+        "nll_total": 508.65704345703125,
+        "n_tokens": 146,
+        "nll_per_token": 3.4839523524454195,
+        "nll_canvas_total": 517.42431640625,
+        "nll_canvas_per_token": 1.0307257298929282,
+        "zlib_bits": 832
+      },
+      {
+        "length": 376,
+        "nll_total": 1080.351806640625,
+        "n_tokens": 377,
+        "nll_per_token": 2.8656546595242043,
+        "nll_canvas_total": 1090.822265625,
+        "nll_canvas_per_token": 2.1729527203685257,
+        "zlib_bits": 1704
+      },
+      {
+        "length": 244,
+        "nll_total": 751.0848388671875,
+        "n_tokens": 245,
+        "nll_per_token": 3.065652403539541,
+        "nll_canvas_total": 767.1578979492188,
+        "nll_canvas_per_token": 1.5282029839625872,
+        "zlib_bits": 1256
+      },
+      {
+        "length": 153,
+        "nll_total": 460.265380859375,
+        "n_tokens": 154,
+        "nll_per_token": 2.988736239346591,
+        "nll_canvas_total": 471.73223876953125,
+        "nll_canvas_per_token": 0.939705654919385,
+        "zlib_bits": 880
+      },
+      {
+        "length": 417,
+        "nll_total": 1220.22705078125,
+        "n_tokens": 418,
+        "nll_per_token": 2.9192034707685406,
+        "nll_canvas_total": 1226.58642578125,
+        "nll_canvas_per_token": 2.443399254544323,
+        "zlib_bits": 1968
+      },
+      {
+        "length": 372,
+        "nll_total": 1084.1822509765625,
+        "n_tokens": 373,
+        "nll_per_token": 2.9066548283553955,
+        "nll_canvas_total": 1093.550048828125,
+        "nll_canvas_per_token": 2.178386551450448,
+        "zlib_bits": 1808
+      },
+      {
+        "length": 451,
+        "nll_total": 1306.3968505859375,
+        "n_tokens": 452,
+        "nll_per_token": 2.890258518995437,
+        "nll_canvas_total": 1317.7578125,
+        "nll_canvas_per_token": 2.625015562749004,
+        "zlib_bits": 2184
+      },
+      {
+        "length": 255,
+        "nll_total": 725.6826782226562,
+        "n_tokens": 256,
+        "nll_per_token": 2.834697961807251,
+        "nll_canvas_total": 731.5431518554688,
+        "nll_canvas_per_token": 1.4572572746124874,
+        "zlib_bits": 1336
+      },
+      {
+        "length": 423,
+        "nll_total": 1223.5731201171875,
+        "n_tokens": 424,
+        "nll_per_token": 2.885785660653744,
+        "nll_canvas_total": 1233.704833984375,
+        "nll_canvas_per_token": 2.4575793505664842,
+        "zlib_bits": 2048
+      },
+      {
+        "length": 455,
+        "nll_total": 1318.6478271484375,
+        "n_tokens": 456,
+        "nll_per_token": 2.8917715507641173,
+        "nll_canvas_total": 1323.78515625,
+        "nll_canvas_per_token": 2.6370222236055776,
+        "zlib_bits": 2216
+      },
+      {
+        "length": 295,
+        "nll_total": 828.7703247070312,
+        "n_tokens": 296,
+        "nll_per_token": 2.7998997456318624,
+        "nll_canvas_total": 859.0933837890625,
+        "nll_canvas_per_token": 1.711341401970244,
+        "zlib_bits": 1496
+      },
+      {
+        "length": 392,
+        "nll_total": 1167.759033203125,
+        "n_tokens": 393,
+        "nll_per_token": 2.971397031051209,
+        "nll_canvas_total": 1177.8597412109375,
+        "nll_canvas_per_token": 2.346334145838521,
+        "zlib_bits": 1888
+      },
+      {
+        "length": 354,
+        "nll_total": 1083.998046875,
+        "n_tokens": 355,
+        "nll_per_token": 3.053515625,
+        "nll_canvas_total": 1093.32275390625,
+        "nll_canvas_per_token": 2.1779337727216137,
+        "zlib_bits": 1752
+      },
+      {
+        "length": 381,
+        "nll_total": 1136.934326171875,
+        "n_tokens": 382,
+        "nll_per_token": 2.9762678695598823,
+        "nll_canvas_total": 1142.8763427734375,
+        "nll_canvas_per_token": 2.2766461011423056,
+        "zlib_bits": 1864
+      },
+      {
+        "length": 380,
+        "nll_total": 1132.8336181640625,
+        "n_tokens": 381,
+        "nll_per_token": 2.9733165831077755,
+        "nll_canvas_total": 1150.3897705078125,
+        "nll_canvas_per_token": 2.291613088660981,
+        "zlib_bits": 1896
+      },
+      {
+        "length": 342,
+        "nll_total": 1020.9107055664062,
+        "n_tokens": 343,
+        "nll_per_token": 2.9764160512140125,
+        "nll_canvas_total": 1022.7179565429688,
+        "nll_canvas_per_token": 2.03728676602185,
+        "zlib_bits": 1720
+      },
+      {
+        "length": 280,
+        "nll_total": 829.2117309570312,
+        "n_tokens": 281,
+        "nll_per_token": 2.9509314268933498,
+        "nll_canvas_total": 836.29541015625,
+        "nll_canvas_per_token": 1.6659271118650398,
+        "zlib_bits": 1416
+      },
+      {
+        "length": 258,
+        "nll_total": 738.3584594726562,
+        "n_tokens": 259,
+        "nll_per_token": 2.8508048628287885,
+        "nll_canvas_total": 741.728515625,
+        "nll_canvas_per_token": 1.477546843874502,
+        "zlib_bits": 1336
+      },
+      {
+        "length": 349,
+        "nll_total": 1012.3682250976562,
+        "n_tokens": 350,
+        "nll_per_token": 2.8924806431361607,
+        "nll_canvas_total": 1027.1922607421875,
+        "nll_canvas_per_token": 2.046199722593999,
+        "zlib_bits": 1728
+      },
+      {
+        "length": 484,
+        "nll_total": 1396.60498046875,
+        "n_tokens": 485,
+        "nll_per_token": 2.8795978978737113,
+        "nll_canvas_total": 1401.6444091796875,
+        "nll_canvas_per_token": 2.7921203370113297,
+        "zlib_bits": 2304
+      },
+      {
+        "length": 223,
+        "nll_total": 675.3467407226562,
+        "n_tokens": 224,
+        "nll_per_token": 3.0149408067975725,
+        "nll_canvas_total": 703.4935302734375,
+        "nll_canvas_per_token": 1.401381534409238,
+        "zlib_bits": 1152
+      },
+      {
+        "length": 154,
+        "nll_total": 464.0414123535156,
+        "n_tokens": 155,
+        "nll_per_token": 2.9938155635710686,
+        "nll_canvas_total": 473.5060119628906,
+        "nll_canvas_per_token": 0.9432390676551606,
+        "zlib_bits": 880
+      },
+      {
+        "length": 128,
+        "nll_total": 442.1695556640625,
+        "n_tokens": 129,
+        "nll_per_token": 3.4276709741400193,
+        "nll_canvas_total": 450.3475646972656,
+        "nll_canvas_per_token": 0.8971067025841944,
+        "zlib_bits": 776
+      },
+      {
+        "length": 236,
+        "nll_total": 700.7747192382812,
+        "n_tokens": 237,
+        "nll_per_token": 2.9568553554357857,
+        "nll_canvas_total": 709.4880981445312,
+        "nll_canvas_per_token": 1.413322904670381,
+        "zlib_bits": 1232
+      },
+      {
+        "length": 105,
+        "nll_total": 343.2325439453125,
+        "n_tokens": 106,
+        "nll_per_token": 3.2380428674086086,
+        "nll_canvas_total": 346.7590637207031,
+        "nll_canvas_per_token": 0.6907551070133529,
+        "zlib_bits": 672
+      },
+      {
+        "length": 290,
+        "nll_total": 897.2098388671875,
+        "n_tokens": 291,
+        "nll_per_token": 3.0831953225676547,
+        "nll_canvas_total": 905.4068603515625,
+        "nll_canvas_per_token": 1.8035993234094871,
+        "zlib_bits": 1480
+      },
+      {
+        "length": 318,
+        "nll_total": 885.3900756835938,
+        "n_tokens": 319,
+        "nll_per_token": 2.775517478631955,
+        "nll_canvas_total": 890.14111328125,
+        "nll_canvas_per_token": 1.773189468687749,
+        "zlib_bits": 1616
+      },
+      {
+        "length": 343,
+        "nll_total": 1010.311767578125,
+        "n_tokens": 344,
+        "nll_per_token": 2.9369528127271076,
+        "nll_canvas_total": 1024.817138671875,
+        "nll_canvas_per_token": 2.041468403728835,
+        "zlib_bits": 1712
+      },
+      {
+        "length": 261,
+        "nll_total": 754.3505859375,
+        "n_tokens": 262,
+        "nll_per_token": 2.8792007096851147,
+        "nll_canvas_total": 757.7396850585938,
+        "nll_canvas_per_token": 1.509441603702378,
+        "zlib_bits": 1304
+      },
+      {
+        "length": 340,
+        "nll_total": 973.7406005859375,
+        "n_tokens": 341,
+        "nll_per_token": 2.8555442832432183,
+        "nll_canvas_total": 983.0386962890625,
+        "nll_canvas_per_token": 1.9582444149184512,
+        "zlib_bits": 1672
+      },
+      {
+        "length": 407,
+        "nll_total": 1245.2452392578125,
+        "n_tokens": 408,
+        "nll_per_token": 3.05207166484758,
+        "nll_canvas_total": 1255.505615234375,
+        "nll_canvas_per_token": 2.5010072016621017,
+        "zlib_bits": 1992
+      },
+      {
+        "length": 299,
+        "nll_total": 876.2523193359375,
+        "n_tokens": 300,
+        "nll_per_token": 2.920841064453125,
+        "nll_canvas_total": 889.32373046875,
+        "nll_canvas_per_token": 1.7715612160732073,
+        "zlib_bits": 1520
+      },
+      {
+        "length": 439,
+        "nll_total": 1279.8338623046875,
+        "n_tokens": 440,
+        "nll_per_token": 2.9087133234197444,
+        "nll_canvas_total": 1286.45361328125,
+        "nll_canvas_per_token": 2.5626566001618527,
+        "zlib_bits": 2136
+      },
+      {
+        "length": 450,
+        "nll_total": 1333.1165771484375,
+        "n_tokens": 451,
+        "nll_per_token": 2.955912587912278,
+        "nll_canvas_total": 1341.127197265625,
+        "nll_canvas_per_token": 2.6715681220430776,
+        "zlib_bits": 2200
+      },
+      {
+        "length": 474,
+        "nll_total": 1383.111328125,
+        "n_tokens": 475,
+        "nll_per_token": 2.911813322368421,
+        "nll_canvas_total": 1383.8695068359375,
+        "nll_canvas_per_token": 2.7567121650118276,
+        "zlib_bits": 2256
+      },
+      {
+        "length": 151,
+        "nll_total": 517.4567260742188,
+        "n_tokens": 152,
+        "nll_per_token": 3.404320566277755,
+        "nll_canvas_total": 557.9855346679688,
+        "nll_canvas_per_token": 1.111524969458105,
+        "zlib_bits": 864
+      },
+      {
+        "length": 417,
+        "nll_total": 1231.766357421875,
+        "n_tokens": 418,
+        "nll_per_token": 2.9468094675164473,
+        "nll_canvas_total": 1235.4808349609375,
+        "nll_canvas_per_token": 2.461117201117405,
+        "zlib_bits": 2048
+      },
+      {
+        "length": 444,
+        "nll_total": 1298.3946533203125,
+        "n_tokens": 445,
+        "nll_per_token": 2.9177407939782305,
+        "nll_canvas_total": 1306.906982421875,
+        "nll_canvas_per_token": 2.603400363390189,
+        "zlib_bits": 2160
+      },
+      {
+        "length": 157,
+        "nll_total": 445.5174560546875,
+        "n_tokens": 158,
+        "nll_per_token": 2.8197307345233384,
+        "nll_canvas_total": 452.6430358886719,
+        "nll_canvas_per_token": 0.9016793543599041,
+        "zlib_bits": 912
+      },
+      {
+        "length": 205,
+        "nll_total": 571.7257690429688,
+        "n_tokens": 206,
+        "nll_per_token": 2.7753678108881976,
+        "nll_canvas_total": 574.7080688476562,
+        "nll_canvas_per_token": 1.1448367905331798,
+        "zlib_bits": 1104
+      },
+      {
+        "length": 320,
+        "nll_total": 900.1241455078125,
+        "n_tokens": 321,
+        "nll_per_token": 2.8041250638872666,
+        "nll_canvas_total": 904.3927612304688,
+        "nll_canvas_per_token": 1.801579205638384,
+        "zlib_bits": 1552
+      },
+      {
+        "length": 135,
+        "nll_total": 490.30096435546875,
+        "n_tokens": 136,
+        "nll_per_token": 3.6051541496725643,
+        "nll_canvas_total": 497.44140625,
+        "nll_canvas_per_token": 0.9909191359561753,
+        "zlib_bits": 800
+      },
+      {
+        "length": 244,
+        "nll_total": 743.12158203125,
+        "n_tokens": 245,
+        "nll_per_token": 3.0331493144132655,
+        "nll_canvas_total": 755.6179809570312,
+        "nll_canvas_per_token": 1.5052151015080304,
+        "zlib_bits": 1256
+      },
+      {
+        "length": 218,
+        "nll_total": 666.517578125,
+        "n_tokens": 219,
+        "nll_per_token": 3.043459260844749,
+        "nll_canvas_total": 673.7874145507812,
+        "nll_canvas_per_token": 1.3422060050812374,
+        "zlib_bits": 1136
+      },
+      {
+        "length": 149,
+        "nll_total": 532.1060791015625,
+        "n_tokens": 150,
+        "nll_per_token": 3.5473738606770833,
+        "nll_canvas_total": 541.6593627929688,
+        "nll_canvas_per_token": 1.0790027147270294,
+        "zlib_bits": 872
+      },
+      {
+        "length": 422,
+        "nll_total": 1291.0107421875,
+        "n_tokens": 423,
+        "nll_per_token": 3.0520348515070923,
+        "nll_canvas_total": 1297.608642578125,
+        "nll_canvas_per_token": 2.58487777406001,
+        "zlib_bits": 2064
+      },
+      {
+        "length": 331,
+        "nll_total": 974.5250244140625,
+        "n_tokens": 332,
+        "nll_per_token": 2.9353163385965737,
+        "nll_canvas_total": 977.1299438476562,
+        "nll_canvas_per_token": 1.9464739917283989,
+        "zlib_bits": 1656
+      },
+      {
+        "length": 439,
+        "nll_total": 1299.0152587890625,
+        "n_tokens": 440,
+        "nll_per_token": 2.9523074063387784,
+        "nll_canvas_total": 1306.494873046875,
+        "nll_canvas_per_token": 2.602579428380229,
+        "zlib_bits": 2104
+      },
+      {
+        "length": 364,
+        "nll_total": 1070.0555419921875,
+        "n_tokens": 365,
+        "nll_per_token": 2.9316590191566783,
+        "nll_canvas_total": 1082.3634033203125,
+        "nll_canvas_per_token": 2.156102397052415,
+        "zlib_bits": 1784
+      },
+      {
+        "length": 207,
+        "nll_total": 612.292236328125,
+        "n_tokens": 208,
+        "nll_per_token": 2.943712674654447,
+        "nll_canvas_total": 614.1812744140625,
+        "nll_canvas_per_token": 1.2234686741315985,
+        "zlib_bits": 1104
+      },
+      {
+        "length": 88,
+        "nll_total": 301.3013916015625,
+        "n_tokens": 89,
+        "nll_per_token": 3.385408894399579,
+        "nll_canvas_total": 317.39959716796875,
+        "nll_canvas_per_token": 0.6322701138804159,
+        "zlib_bits": 600
+      },
+      {
+        "length": 486,
+        "nll_total": 1404.6959228515625,
+        "n_tokens": 487,
+        "nll_per_token": 2.8843858785453027,
+        "nll_canvas_total": 1409.517333984375,
+        "nll_canvas_per_token": 2.8078034541521415,
+        "zlib_bits": 2288
+      },
+      {
+        "length": 63,
+        "nll_total": 196.1641387939453,
+        "n_tokens": 64,
+        "nll_per_token": 3.0650646686553955,
+        "nll_canvas_total": 228.62020874023438,
+        "nll_canvas_per_token": 0.455418742510427,
+        "zlib_bits": 496
+      },
+      {
+        "length": 161,
+        "nll_total": 483.5484313964844,
+        "n_tokens": 162,
+        "nll_per_token": 2.984866860472126,
+        "nll_canvas_total": 485.7472839355469,
+        "nll_canvas_per_token": 0.9676240715847547,
+        "zlib_bits": 920
+      },
+      {
+        "length": 281,
+        "nll_total": 823.5682983398438,
+        "n_tokens": 282,
+        "nll_per_token": 2.9204549586519284,
+        "nll_canvas_total": 841.7055053710938,
+        "nll_canvas_per_token": 1.6767041939663223,
+        "zlib_bits": 1416
+      },
+      {
+        "length": 187,
+        "nll_total": 557.5452880859375,
+        "n_tokens": 188,
+        "nll_per_token": 2.965666425989029,
+        "nll_canvas_total": 607.9028930664062,
+        "nll_canvas_per_token": 1.2109619383792953,
+        "zlib_bits": 1024
+      },
+      {
+        "length": 232,
+        "nll_total": 659.1859130859375,
+        "n_tokens": 233,
+        "nll_per_token": 2.8291240904975856,
+        "nll_canvas_total": 676.0516967773438,
+        "nll_canvas_per_token": 1.3467165274449078,
+        "zlib_bits": 1160
+      },
+      {
+        "length": 124,
+        "nll_total": 401.892333984375,
+        "n_tokens": 125,
+        "nll_per_token": 3.215138671875,
+        "nll_canvas_total": 402.5326843261719,
+        "nll_canvas_per_token": 0.8018579369047248,
+        "zlib_bits": 760
+      },
+      {
+        "length": 313,
+        "nll_total": 927.2994995117188,
+        "n_tokens": 314,
+        "nll_per_token": 2.9531831194640725,
+        "nll_canvas_total": 937.4498901367188,
+        "nll_canvas_per_token": 1.8674300600333043,
+        "zlib_bits": 1600
+      },
+      {
+        "length": 252,
+        "nll_total": 745.6854858398438,
+        "n_tokens": 253,
+        "nll_per_token": 2.9473734618175644,
+        "nll_canvas_total": 751.1610107421875,
+        "nll_canvas_per_token": 1.496336674785234,
+        "zlib_bits": 1312
+      },
+      {
+        "length": 442,
+        "nll_total": 1312.7664794921875,
+        "n_tokens": 443,
+        "nll_per_token": 2.9633554841810104,
+        "nll_canvas_total": 1322.8419189453125,
+        "nll_canvas_per_token": 2.6351432648313,
+        "zlib_bits": 2128
+      },
+      {
+        "length": 81,
+        "nll_total": 259.85467529296875,
+        "n_tokens": 82,
+        "nll_per_token": 3.1689594547923017,
+        "nll_canvas_total": 272.2513732910156,
+        "nll_canvas_per_token": 0.54233341293031,
+        "zlib_bits": 544
+      },
+      {
+        "length": 194,
+        "nll_total": 601.1617431640625,
+        "n_tokens": 195,
+        "nll_per_token": 3.0828807341746796,
+        "nll_canvas_total": 605.173583984375,
+        "nll_canvas_per_token": 1.205525067697958,
+        "zlib_bits": 1072
+      },
+      {
+        "length": 264,
+        "nll_total": 807.6583251953125,
+        "n_tokens": 265,
+        "nll_per_token": 3.047767264887972,
+        "nll_canvas_total": 836.6140747070312,
+        "nll_canvas_per_token": 1.6665619018068352,
+        "zlib_bits": 1360
+      },
+      {
+        "length": 107,
+        "nll_total": 337.2935791015625,
+        "n_tokens": 108,
+        "nll_per_token": 3.123088695384838,
+        "nll_canvas_total": 347.5654602050781,
+        "nll_canvas_per_token": 0.6923614745121078,
+        "zlib_bits": 688
+      },
+      {
+        "length": 190,
+        "nll_total": 590.3849487304688,
+        "n_tokens": 191,
+        "nll_per_token": 3.091020673981512,
+        "nll_canvas_total": 603.3840942382812,
+        "nll_canvas_per_token": 1.2019603470882096,
+        "zlib_bits": 1056
+      },
+      {
+        "length": 312,
+        "nll_total": 935.8432006835938,
+        "n_tokens": 313,
+        "nll_per_token": 2.9899143791808105,
+        "nll_canvas_total": 952.8112182617188,
+        "nll_canvas_per_token": 1.8980303152623879,
+        "zlib_bits": 1544
+      }
+    ],
+    "nonmember_val": [
+      {
+        "length": 246,
+        "nll_total": 715.2288818359375,
+        "n_tokens": 247,
+        "nll_per_token": 2.895663489214322,
+        "nll_canvas_total": 727.4221801757812,
+        "nll_canvas_per_token": 1.449048167680839,
+        "zlib_bits": 1272
+      },
+      {
+        "length": 499,
+        "nll_total": 1502.0755615234375,
+        "n_tokens": 500,
+        "nll_per_token": 3.004151123046875,
+        "nll_canvas_total": 1503.344970703125,
+        "nll_canvas_per_token": 2.994711097018177,
+        "zlib_bits": 2416
+      },
+      {
+        "length": 306,
+        "nll_total": 896.6459350585938,
+        "n_tokens": 307,
+        "nll_per_token": 2.9206707982364617,
+        "nll_canvas_total": 922.3191528320312,
+        "nll_canvas_per_token": 1.8372891490677914,
+        "zlib_bits": 1544
+      },
+      {
+        "length": 320,
+        "nll_total": 952.6282348632812,
+        "n_tokens": 321,
+        "nll_per_token": 2.9676892051815615,
+        "nll_canvas_total": 962.6239013671875,
+        "nll_canvas_per_token": 1.9175774927633218,
+        "zlib_bits": 1608
+      },
+      {
+        "length": 301,
+        "nll_total": 944.7420043945312,
+        "n_tokens": 302,
+        "nll_per_token": 3.1282847827633486,
+        "nll_canvas_total": 951.5885009765625,
+        "nll_canvas_per_token": 1.8955946234592878,
+        "zlib_bits": 1536
+      },
+      {
+        "length": 364,
+        "nll_total": 1068.948486328125,
+        "n_tokens": 365,
+        "nll_per_token": 2.9286259899400684,
+        "nll_canvas_total": 1081.3436279296875,
+        "nll_canvas_per_token": 2.154070971971489,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 262,
+        "nll_total": 738.55810546875,
+        "n_tokens": 263,
+        "nll_per_token": 2.8082057242157794,
+        "nll_canvas_total": 740.5341796875,
+        "nll_canvas_per_token": 1.4751676886205178,
+        "zlib_bits": 1312
+      },
+      {
+        "length": 102,
+        "nll_total": 306.78106689453125,
+        "n_tokens": 103,
+        "nll_per_token": 2.97845696014108,
+        "nll_canvas_total": 329.14862060546875,
+        "nll_canvas_per_token": 0.6556745430387824,
+        "zlib_bits": 640
+      },
+      {
+        "length": 280,
+        "nll_total": 809.2928466796875,
+        "n_tokens": 281,
+        "nll_per_token": 2.8800457177213077,
+        "nll_canvas_total": 829.3170776367188,
+        "nll_canvas_per_token": 1.652026051069161,
+        "zlib_bits": 1416
+      },
+      {
+        "length": 260,
+        "nll_total": 761.1414794921875,
+        "n_tokens": 261,
+        "nll_per_token": 2.916250879280412,
+        "nll_canvas_total": 764.0223999023438,
+        "nll_canvas_per_token": 1.5219569719170194,
+        "zlib_bits": 1336
+      },
+      {
+        "length": 259,
+        "nll_total": 746.8059692382812,
+        "n_tokens": 260,
+        "nll_per_token": 2.8723306509164663,
+        "nll_canvas_total": 765.130126953125,
+        "nll_canvas_per_token": 1.5241635995082172,
+        "zlib_bits": 1312
+      },
+      {
+        "length": 245,
+        "nll_total": 732.7196044921875,
+        "n_tokens": 246,
+        "nll_per_token": 2.978534977610518,
+        "nll_canvas_total": 756.1648559570312,
+        "nll_canvas_per_token": 1.5063044939383092,
+        "zlib_bits": 1280
+      },
+      {
+        "length": 180,
+        "nll_total": 545.026611328125,
+        "n_tokens": 181,
+        "nll_per_token": 3.011196747669199,
+        "nll_canvas_total": 546.787841796875,
+        "nll_canvas_per_token": 1.0892188083603087,
+        "zlib_bits": 1000
+      },
+      {
+        "length": 395,
+        "nll_total": 1175.51708984375,
+        "n_tokens": 396,
+        "nll_per_token": 2.9684774996054295,
+        "nll_canvas_total": 1183.4595947265625,
+        "nll_canvas_per_token": 2.357489232523033,
+        "zlib_bits": 1952
+      },
+      {
+        "length": 359,
+        "nll_total": 1038.67333984375,
+        "n_tokens": 360,
+        "nll_per_token": 2.8852037217881943,
+        "nll_canvas_total": 1045.4178466796875,
+        "nll_canvas_per_token": 2.0825056706766683,
+        "zlib_bits": 1792
+      },
+      {
+        "length": 494,
+        "nll_total": 1417.1063232421875,
+        "n_tokens": 495,
+        "nll_per_token": 2.8628410570549243,
+        "nll_canvas_total": 1420.103515625,
+        "nll_canvas_per_token": 2.828891465388446,
+        "zlib_bits": 2352
+      },
+      {
+        "length": 279,
+        "nll_total": 820.146728515625,
+        "n_tokens": 280,
+        "nll_per_token": 2.929095458984375,
+        "nll_canvas_total": 842.8595581054688,
+        "nll_canvas_per_token": 1.6790031037957545,
+        "zlib_bits": 1448
+      },
+      {
+        "length": 233,
+        "nll_total": 718.9113159179688,
+        "n_tokens": 234,
+        "nll_per_token": 3.0722705808460202,
+        "nll_canvas_total": 746.5072631835938,
+        "nll_canvas_per_token": 1.4870662613219,
+        "zlib_bits": 1224
+      },
+      {
+        "length": 209,
+        "nll_total": 644.9225463867188,
+        "n_tokens": 210,
+        "nll_per_token": 3.0710597446986605,
+        "nll_canvas_total": 648.3798217773438,
+        "nll_canvas_per_token": 1.2915932704727964,
+        "zlib_bits": 1136
+      },
+      {
+        "length": 280,
+        "nll_total": 825.6513671875,
+        "n_tokens": 281,
+        "nll_per_token": 2.93826109319395,
+        "nll_canvas_total": 842.0762939453125,
+        "nll_canvas_per_token": 1.6774428166241284,
+        "zlib_bits": 1456
+      },
+      {
+        "length": 311,
+        "nll_total": 918.1217041015625,
+        "n_tokens": 312,
+        "nll_per_token": 2.94269776955629,
+        "nll_canvas_total": 926.564453125,
+        "nll_canvas_per_token": 1.845745922559761,
+        "zlib_bits": 1552
+      },
+      {
+        "length": 315,
+        "nll_total": 950.8825073242188,
+        "n_tokens": 316,
+        "nll_per_token": 3.0091218586209454,
+        "nll_canvas_total": 967.3358154296875,
+        "nll_canvas_per_token": 1.9269637757563496,
+        "zlib_bits": 1608
+      },
+      {
+        "length": 316,
+        "nll_total": 940.9784545898438,
+        "n_tokens": 317,
+        "nll_per_token": 2.968386292081526,
+        "nll_canvas_total": 944.232421875,
+        "nll_canvas_per_token": 1.880941079432271,
+        "zlib_bits": 1616
+      },
+      {
+        "length": 375,
+        "nll_total": 1157.929931640625,
+        "n_tokens": 376,
+        "nll_per_token": 3.079600882022939,
+        "nll_canvas_total": 1168.01123046875,
+        "nll_canvas_per_token": 2.3267155985433265,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 123,
+        "nll_total": 423.7044982910156,
+        "n_tokens": 124,
+        "nll_per_token": 3.4169717604114163,
+        "nll_canvas_total": 427.6458435058594,
+        "nll_canvas_per_token": 0.8518841504100785,
+        "zlib_bits": 744
+      },
+      {
+        "length": 297,
+        "nll_total": 900.7434692382812,
+        "n_tokens": 298,
+        "nll_per_token": 3.0226290914036285,
+        "nll_canvas_total": 911.8507690429688,
+        "nll_canvas_per_token": 1.8164357949063124,
+        "zlib_bits": 1496
+      },
+      {
+        "length": 309,
+        "nll_total": 919.529052734375,
+        "n_tokens": 310,
+        "nll_per_token": 2.9662227507560486,
+        "nll_canvas_total": 934.6407470703125,
+        "nll_canvas_per_token": 1.8618341575105826,
+        "zlib_bits": 1568
+      },
+      {
+        "length": 130,
+        "nll_total": 426.90264892578125,
+        "n_tokens": 131,
+        "nll_per_token": 3.258798846761689,
+        "nll_canvas_total": 429.44500732421875,
+        "nll_canvas_per_token": 0.855468142080117,
+        "zlib_bits": 776
+      },
+      {
+        "length": 356,
+        "nll_total": 1065.9830322265625,
+        "n_tokens": 357,
+        "nll_per_token": 2.985946868981968,
+        "nll_canvas_total": 1074.4232177734375,
+        "nll_canvas_per_token": 2.1402852943693973,
+        "zlib_bits": 1768
+      },
+      {
+        "length": 223,
+        "nll_total": 706.2951049804688,
+        "n_tokens": 224,
+        "nll_per_token": 3.1531031472342357,
+        "nll_canvas_total": 710.1572875976562,
+        "nll_canvas_per_token": 1.4146559513897534,
+        "zlib_bits": 1176
+      },
+      {
+        "length": 106,
+        "nll_total": 337.4246520996094,
+        "n_tokens": 107,
+        "nll_per_token": 3.1535014214916766,
+        "nll_canvas_total": 340.8292541503906,
+        "nll_canvas_per_token": 0.6789427373513758,
+        "zlib_bits": 680
+      },
+      {
+        "length": 153,
+        "nll_total": 505.4248962402344,
+        "n_tokens": 154,
+        "nll_per_token": 3.281979845715808,
+        "nll_canvas_total": 512.876708984375,
+        "nll_canvas_per_token": 1.0216667509648905,
+        "zlib_bits": 864
+      },
+      {
+        "length": 153,
+        "nll_total": 457.0195007324219,
+        "n_tokens": 154,
+        "nll_per_token": 2.967659095665077,
+        "nll_canvas_total": 499.23126220703125,
+        "nll_canvas_per_token": 0.9944845860697834,
+        "zlib_bits": 840
+      },
+      {
+        "length": 310,
+        "nll_total": 918.0277709960938,
+        "n_tokens": 311,
+        "nll_per_token": 2.951857784553356,
+        "nll_canvas_total": 927.1747436523438,
+        "nll_canvas_per_token": 1.8469616407417206,
+        "zlib_bits": 1568
+      },
+      {
+        "length": 301,
+        "nll_total": 881.5664672851562,
+        "n_tokens": 302,
+        "nll_per_token": 2.91909426253363,
+        "nll_canvas_total": 893.0535888671875,
+        "nll_canvas_per_token": 1.7789912128828436,
+        "zlib_bits": 1528
+      },
+      {
+        "length": 321,
+        "nll_total": 967.0521850585938,
+        "n_tokens": 322,
+        "nll_per_token": 3.0032676554614715,
+        "nll_canvas_total": 980.0090942382812,
+        "nll_canvas_per_token": 1.9522093510722733,
+        "zlib_bits": 1576
+      },
+      {
+        "length": 378,
+        "nll_total": 1110.4847412109375,
+        "n_tokens": 379,
+        "nll_per_token": 2.930038895015666,
+        "nll_canvas_total": 1112.835205078125,
+        "nll_canvas_per_token": 2.216803197366783,
+        "zlib_bits": 1864
+      },
+      {
+        "length": 160,
+        "nll_total": 489.30047607421875,
+        "n_tokens": 161,
+        "nll_per_token": 3.039133391765334,
+        "nll_canvas_total": 496.9246520996094,
+        "nll_canvas_per_token": 0.9898897452183454,
+        "zlib_bits": 904
+      },
+      {
+        "length": 129,
+        "nll_total": 429.9365234375,
+        "n_tokens": 130,
+        "nll_per_token": 3.3072040264423075,
+        "nll_canvas_total": 435.5474853515625,
+        "nll_canvas_per_token": 0.8676244728118775,
+        "zlib_bits": 768
+      },
+      {
+        "length": 357,
+        "nll_total": 1041.697021484375,
+        "n_tokens": 358,
+        "nll_per_token": 2.9097682164368015,
+        "nll_canvas_total": 1044.25244140625,
+        "nll_canvas_per_token": 2.0801841462275896,
+        "zlib_bits": 1752
+      },
+      {
+        "length": 198,
+        "nll_total": 621.05126953125,
+        "n_tokens": 199,
+        "nll_per_token": 3.120860650910804,
+        "nll_canvas_total": 635.2018432617188,
+        "nll_canvas_per_token": 1.2653423172544198,
+        "zlib_bits": 1080
+      },
+      {
+        "length": 356,
+        "nll_total": 1058.408935546875,
+        "n_tokens": 357,
+        "nll_per_token": 2.9647309118960083,
+        "nll_canvas_total": 1066.168212890625,
+        "nll_canvas_per_token": 2.1238410615351095,
+        "zlib_bits": 1736
+      },
+      {
+        "length": 348,
+        "nll_total": 1044.8709716796875,
+        "n_tokens": 349,
+        "nll_per_token": 2.9938996323200215,
+        "nll_canvas_total": 1063.6341552734375,
+        "nll_canvas_per_token": 2.118793137994895,
+        "zlib_bits": 1704
+      },
+      {
+        "length": 279,
+        "nll_total": 838.4118041992188,
+        "n_tokens": 280,
+        "nll_per_token": 2.994327872140067,
+        "nll_canvas_total": 845.6531982421875,
+        "nll_canvas_per_token": 1.6845681239884214,
+        "zlib_bits": 1400
+      },
+      {
+        "length": 282,
+        "nll_total": 823.9949951171875,
+        "n_tokens": 283,
+        "nll_per_token": 2.9116430922868815,
+        "nll_canvas_total": 828.5921020507812,
+        "nll_canvas_per_token": 1.6505818765951819,
+        "zlib_bits": 1416
+      },
+      {
+        "length": 388,
+        "nll_total": 1116.665283203125,
+        "n_tokens": 389,
+        "nll_per_token": 2.870604841139139,
+        "nll_canvas_total": 1120.72509765625,
+        "nll_canvas_per_token": 2.2325201148530875,
+        "zlib_bits": 1920
+      },
+      {
+        "length": 456,
+        "nll_total": 1339.8807373046875,
+        "n_tokens": 457,
+        "nll_per_token": 2.931905333270651,
+        "nll_canvas_total": 1347.81005859375,
+        "nll_canvas_per_token": 2.684880594808267,
+        "zlib_bits": 2176
+      },
+      {
+        "length": 305,
+        "nll_total": 871.0601806640625,
+        "n_tokens": 306,
+        "nll_per_token": 2.8466018975949754,
+        "nll_canvas_total": 885.3709106445312,
+        "nll_canvas_per_token": 1.7636870729970742,
+        "zlib_bits": 1544
+      },
+      {
+        "length": 453,
+        "nll_total": 1339.9495849609375,
+        "n_tokens": 454,
+        "nll_per_token": 2.951430803878717,
+        "nll_canvas_total": 1342.0401611328125,
+        "nll_canvas_per_token": 2.673386775164965,
+        "zlib_bits": 2136
+      },
+      {
+        "length": 215,
+        "nll_total": 636.3341674804688,
+        "n_tokens": 216,
+        "nll_per_token": 2.9459915161132812,
+        "nll_canvas_total": 640.3497314453125,
+        "nll_canvas_per_token": 1.275597074592256,
+        "zlib_bits": 1112
+      },
+      {
+        "length": 370,
+        "nll_total": 1127.24755859375,
+        "n_tokens": 371,
+        "nll_per_token": 3.0384031228942048,
+        "nll_canvas_total": 1149.034423828125,
+        "nll_canvas_per_token": 2.288913194876743,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 407,
+        "nll_total": 1241.3455810546875,
+        "n_tokens": 408,
+        "nll_per_token": 3.0425136790556064,
+        "nll_canvas_total": 1248.9774169921875,
+        "nll_canvas_per_token": 2.4880028226936006,
+        "zlib_bits": 2008
+      },
+      {
+        "length": 469,
+        "nll_total": 1363.444091796875,
+        "n_tokens": 470,
+        "nll_per_token": 2.900944876163564,
+        "nll_canvas_total": 1370.1209716796875,
+        "nll_canvas_per_token": 2.729324644780254,
+        "zlib_bits": 2272
+      },
+      {
+        "length": 357,
+        "nll_total": 1014.392333984375,
+        "n_tokens": 358,
+        "nll_per_token": 2.833498139621159,
+        "nll_canvas_total": 1021.2060546875,
+        "nll_canvas_per_token": 2.0342750093376494,
+        "zlib_bits": 1792
+      },
+      {
+        "length": 374,
+        "nll_total": 1086.56494140625,
+        "n_tokens": 375,
+        "nll_per_token": 2.8975065104166666,
+        "nll_canvas_total": 1097.937744140625,
+        "nll_canvas_per_token": 2.187126980359811,
+        "zlib_bits": 1792
+      },
+      {
+        "length": 208,
+        "nll_total": 623.70361328125,
+        "n_tokens": 209,
+        "nll_per_token": 2.984227814742823,
+        "nll_canvas_total": 627.2601318359375,
+        "nll_canvas_per_token": 1.2495221749719871,
+        "zlib_bits": 1136
+      },
+      {
+        "length": 246,
+        "nll_total": 711.7615966796875,
+        "n_tokens": 247,
+        "nll_per_token": 2.8816258974886133,
+        "nll_canvas_total": 728.0048217773438,
+        "nll_canvas_per_token": 1.450208808321402,
+        "zlib_bits": 1248
+      },
+      {
+        "length": 264,
+        "nll_total": 733.3206176757812,
+        "n_tokens": 265,
+        "nll_per_token": 2.7672476138708726,
+        "nll_canvas_total": 745.0625610351562,
+        "nll_canvas_per_token": 1.4841883685959287,
+        "zlib_bits": 1328
+      },
+      {
+        "length": 429,
+        "nll_total": 1278.3680419921875,
+        "n_tokens": 430,
+        "nll_per_token": 2.9729489348655522,
+        "nll_canvas_total": 1281.833740234375,
+        "nll_canvas_per_token": 2.553453665805528,
+        "zlib_bits": 2088
+      },
+      {
+        "length": 466,
+        "nll_total": 1353.5751953125,
+        "n_tokens": 467,
+        "nll_per_token": 2.8984479557012848,
+        "nll_canvas_total": 1357.04150390625,
+        "nll_canvas_per_token": 2.7032699281000996,
+        "zlib_bits": 2224
+      },
+      {
+        "length": 464,
+        "nll_total": 1399.491943359375,
+        "n_tokens": 465,
+        "nll_per_token": 3.0096600932459676,
+        "nll_canvas_total": 1402.1395263671875,
+        "nll_canvas_per_token": 2.793106626229457,
+        "zlib_bits": 2264
+      },
+      {
+        "length": 375,
+        "nll_total": 1076.2440185546875,
+        "n_tokens": 376,
+        "nll_per_token": 2.8623511131773602,
+        "nll_canvas_total": 1089.7823486328125,
+        "nll_canvas_per_token": 2.170881172575324,
+        "zlib_bits": 1864
+      },
+      {
+        "length": 148,
+        "nll_total": 566.3218994140625,
+        "n_tokens": 149,
+        "nll_per_token": 3.8008181168729025,
+        "nll_canvas_total": 569.1143798828125,
+        "nll_canvas_per_token": 1.1336939838303037,
+        "zlib_bits": 848
+      },
+      {
+        "length": 274,
+        "nll_total": 774.7025146484375,
+        "n_tokens": 275,
+        "nll_per_token": 2.8171000532670454,
+        "nll_canvas_total": 792.6721801757812,
+        "nll_canvas_per_token": 1.579028247362114,
+        "zlib_bits": 1408
+      },
+      {
+        "length": 205,
+        "nll_total": 604.0294189453125,
+        "n_tokens": 206,
+        "nll_per_token": 2.9321816453655947,
+        "nll_canvas_total": 633.12939453125,
+        "nll_canvas_per_token": 1.2612139333291832,
+        "zlib_bits": 1112
+      },
+      {
+        "length": 299,
+        "nll_total": 881.2274169921875,
+        "n_tokens": 300,
+        "nll_per_token": 2.937424723307292,
+        "nll_canvas_total": 889.9732666015625,
+        "nll_canvas_per_token": 1.7728551127521166,
+        "zlib_bits": 1496
+      },
+      {
+        "length": 118,
+        "nll_total": 349.4282531738281,
+        "n_tokens": 119,
+        "nll_per_token": 2.9363718754103205,
+        "nll_canvas_total": 349.5994567871094,
+        "nll_canvas_per_token": 0.6964132605320904,
+        "zlib_bits": 736
+      },
+      {
+        "length": 390,
+        "nll_total": 1121.831298828125,
+        "n_tokens": 391,
+        "nll_per_token": 2.86913375659367,
+        "nll_canvas_total": 1129.8902587890625,
+        "nll_canvas_per_token": 2.2507774079463396,
+        "zlib_bits": 1896
+      },
+      {
+        "length": 471,
+        "nll_total": 1350.544677734375,
+        "n_tokens": 472,
+        "nll_per_token": 2.8613234697762184,
+        "nll_canvas_total": 1352.8607177734375,
+        "nll_canvas_per_token": 2.6949416688713894,
+        "zlib_bits": 2240
+      },
+      {
+        "length": 328,
+        "nll_total": 932.181884765625,
+        "n_tokens": 329,
+        "nll_per_token": 2.8333795889532674,
+        "nll_canvas_total": 934.8580322265625,
+        "nll_canvas_per_token": 1.862266996467256,
+        "zlib_bits": 1624
+      },
+      {
+        "length": 414,
+        "nll_total": 1221.9769287109375,
+        "n_tokens": 415,
+        "nll_per_token": 2.9445227197853914,
+        "nll_canvas_total": 1227.377197265625,
+        "nll_canvas_per_token": 2.4449744965450697,
+        "zlib_bits": 2040
+      },
+      {
+        "length": 137,
+        "nll_total": 523.580810546875,
+        "n_tokens": 138,
+        "nll_per_token": 3.7940638445425723,
+        "nll_canvas_total": 526.3589477539062,
+        "nll_canvas_per_token": 1.0485238003065862,
+        "zlib_bits": 808
+      },
+      {
+        "length": 443,
+        "nll_total": 1320.1839599609375,
+        "n_tokens": 444,
+        "nll_per_token": 2.9733872972093187,
+        "nll_canvas_total": 1329.409912109375,
+        "nll_canvas_per_token": 2.64822691655254,
+        "zlib_bits": 2136
+      },
+      {
+        "length": 448,
+        "nll_total": 1341.637939453125,
+        "n_tokens": 449,
+        "nll_per_token": 2.9880577716105234,
+        "nll_canvas_total": 1345.9532470703125,
+        "nll_canvas_per_token": 2.6811817670723355,
+        "zlib_bits": 2184
+      },
+      {
+        "length": 312,
+        "nll_total": 925.7997436523438,
+        "n_tokens": 313,
+        "nll_per_token": 2.957826657036242,
+        "nll_canvas_total": 944.858642578125,
+        "nll_canvas_per_token": 1.8821885310321216,
+        "zlib_bits": 1568
+      },
+      {
+        "length": 298,
+        "nll_total": 837.5904541015625,
+        "n_tokens": 299,
+        "nll_per_token": 2.80130586656041,
+        "nll_canvas_total": 844.1533203125,
+        "nll_canvas_per_token": 1.6815803193476095,
+        "zlib_bits": 1488
+      },
+      {
+        "length": 140,
+        "nll_total": 539.6170654296875,
+        "n_tokens": 141,
+        "nll_per_token": 3.8270713860261525,
+        "nll_canvas_total": 544.120849609375,
+        "nll_canvas_per_token": 1.0839060749190736,
+        "zlib_bits": 840
+      },
+      {
+        "length": 146,
+        "nll_total": 527.2462768554688,
+        "n_tokens": 147,
+        "nll_per_token": 3.586709366363733,
+        "nll_canvas_total": 532.5538940429688,
+        "nll_canvas_per_token": 1.060864330762886,
+        "zlib_bits": 840
+      },
+      {
+        "length": 283,
+        "nll_total": 841.280029296875,
+        "n_tokens": 284,
+        "nll_per_token": 2.962253624284771,
+        "nll_canvas_total": 851.5150146484375,
+        "nll_canvas_per_token": 1.696245049100473,
+        "zlib_bits": 1440
+      },
+      {
+        "length": 488,
+        "nll_total": 1441.722900390625,
+        "n_tokens": 489,
+        "nll_per_token": 2.948308589755879,
+        "nll_canvas_total": 1447.056640625,
+        "nll_canvas_per_token": 2.8825829494521913,
+        "zlib_bits": 2336
+      },
+      {
+        "length": 430,
+        "nll_total": 1272.3160400390625,
+        "n_tokens": 431,
+        "nll_per_token": 2.952009373640516,
+        "nll_canvas_total": 1279.9337158203125,
+        "nll_canvas_per_token": 2.5496687566141683,
+        "zlib_bits": 2064
+      },
+      {
+        "length": 270,
+        "nll_total": 821.0687255859375,
+        "n_tokens": 271,
+        "nll_per_token": 3.029773895151061,
+        "nll_canvas_total": 827.0736694335938,
+        "nll_canvas_per_token": 1.6475571104254856,
+        "zlib_bits": 1416
+      },
+      {
+        "length": 226,
+        "nll_total": 744.0169677734375,
+        "n_tokens": 227,
+        "nll_per_token": 3.277607787548183,
+        "nll_canvas_total": 757.0694580078125,
+        "nll_canvas_per_token": 1.5081064900554033,
+        "zlib_bits": 1208
+      },
+      {
+        "length": 251,
+        "nll_total": 783.9893188476562,
+        "n_tokens": 252,
+        "nll_per_token": 3.1110687255859375,
+        "nll_canvas_total": 793.72021484375,
+        "nll_canvas_per_token": 1.581115965824203,
+        "zlib_bits": 1112
+      },
+      {
+        "length": 485,
+        "nll_total": 1448.65771484375,
+        "n_tokens": 486,
+        "nll_per_token": 2.980777191036523,
+        "nll_canvas_total": 1451.4197998046875,
+        "nll_canvas_per_token": 2.8912745016029633,
+        "zlib_bits": 2320
+      },
+      {
+        "length": 491,
+        "nll_total": 1458.8228759765625,
+        "n_tokens": 492,
+        "nll_per_token": 2.9650871462938264,
+        "nll_canvas_total": 1463.58154296875,
+        "nll_canvas_per_token": 2.9155010816110556,
+        "zlib_bits": 2344
+      },
+      {
+        "length": 309,
+        "nll_total": 946.750244140625,
+        "n_tokens": 310,
+        "nll_per_token": 3.0540330456149194,
+        "nll_canvas_total": 978.2298583984375,
+        "nll_canvas_per_token": 1.9486650565705925,
+        "zlib_bits": 1536
+      },
+      {
+        "length": 344,
+        "nll_total": 1069.0267333984375,
+        "n_tokens": 345,
+        "nll_per_token": 3.098628212749094,
+        "nll_canvas_total": 1073.6973876953125,
+        "nll_canvas_per_token": 2.138839417719746,
+        "zlib_bits": 1704
+      },
+      {
+        "length": 496,
+        "nll_total": 1422.53076171875,
+        "n_tokens": 497,
+        "nll_per_token": 2.8622349330357144,
+        "nll_canvas_total": 1425.5684814453125,
+        "nll_canvas_per_token": 2.839777851484686,
+        "zlib_bits": 2296
+      },
+      {
+        "length": 260,
+        "nll_total": 771.4983520507812,
+        "n_tokens": 261,
+        "nll_per_token": 2.9559323833363265,
+        "nll_canvas_total": 782.2457275390625,
+        "nll_canvas_per_token": 1.5582584213925548,
+        "zlib_bits": 1328
+      },
+      {
+        "length": 330,
+        "nll_total": 965.6653442382812,
+        "n_tokens": 331,
+        "nll_per_token": 2.9174179584238105,
+        "nll_canvas_total": 970.8264770507812,
+        "nll_canvas_per_token": 1.9339172849617157,
+        "zlib_bits": 1672
+      },
+      {
+        "length": 322,
+        "nll_total": 921.7403564453125,
+        "n_tokens": 323,
+        "nll_per_token": 2.853685314072175,
+        "nll_canvas_total": 926.369384765625,
+        "nll_canvas_per_token": 1.8453573401705676,
+        "zlib_bits": 1616
+      },
+      {
+        "length": 75,
+        "nll_total": 236.98788452148438,
+        "n_tokens": 76,
+        "nll_per_token": 3.118261638440584,
+        "nll_canvas_total": 251.6689910888672,
+        "nll_canvas_per_token": 0.5013326515714486,
+        "zlib_bits": 488
+      },
+      {
+        "length": 278,
+        "nll_total": 835.1073608398438,
+        "n_tokens": 279,
+        "nll_per_token": 2.9932163470962143,
+        "nll_canvas_total": 840.0652465820312,
+        "nll_canvas_per_token": 1.6734367461793451,
+        "zlib_bits": 1456
+      },
+      {
+        "length": 366,
+        "nll_total": 1097.915283203125,
+        "n_tokens": 367,
+        "nll_per_token": 2.991594777120232,
+        "nll_canvas_total": 1101.543212890625,
+        "nll_canvas_per_token": 2.1943091890251494,
+        "zlib_bits": 1816
+      },
+      {
+        "length": 429,
+        "nll_total": 1244.6234130859375,
+        "n_tokens": 430,
+        "nll_per_token": 2.894473053688227,
+        "nll_canvas_total": 1254.0479736328125,
+        "nll_canvas_per_token": 2.4981035331330927,
+        "zlib_bits": 2088
+      },
+      {
+        "length": 228,
+        "nll_total": 678.7945556640625,
+        "n_tokens": 229,
+        "nll_per_token": 2.9641683653452513,
+        "nll_canvas_total": 688.7550659179688,
+        "nll_canvas_per_token": 1.3720220436612924,
+        "zlib_bits": 1216
+      },
+      {
+        "length": 176,
+        "nll_total": 545.4917602539062,
+        "n_tokens": 177,
+        "nll_per_token": 3.0818743517169844,
+        "nll_canvas_total": 569.5114135742188,
+        "nll_canvas_per_token": 1.1344848875980453,
+        "zlib_bits": 968
+      },
+      {
+        "length": 371,
+        "nll_total": 1060.5113525390625,
+        "n_tokens": 372,
+        "nll_per_token": 2.850836969191028,
+        "nll_canvas_total": 1065.420166015625,
+        "nll_canvas_per_token": 2.122350928317978,
+        "zlib_bits": 1840
+      },
+      {
+        "length": 436,
+        "nll_total": 1310.2208251953125,
+        "n_tokens": 437,
+        "nll_per_token": 2.998216991293621,
+        "nll_canvas_total": 1317.51611328125,
+        "nll_canvas_per_token": 2.6245340902016934,
+        "zlib_bits": 2120
+      },
+      {
+        "length": 221,
+        "nll_total": 692.7362060546875,
+        "n_tokens": 222,
+        "nll_per_token": 3.1204333606067003,
+        "nll_canvas_total": 698.0640869140625,
+        "nll_canvas_per_token": 1.3905659101873755,
+        "zlib_bits": 1088
+      },
+      {
+        "length": 64,
+        "nll_total": 221.1397705078125,
+        "n_tokens": 65,
+        "nll_per_token": 3.402150315504808,
+        "nll_canvas_total": 237.76576232910156,
+        "nll_canvas_per_token": 0.4736369767511983,
+        "zlib_bits": 504
+      },
+      {
+        "length": 431,
+        "nll_total": 1308.79150390625,
+        "n_tokens": 432,
+        "nll_per_token": 3.029609962745949,
+        "nll_canvas_total": 1314.77783203125,
+        "nll_canvas_per_token": 2.6190793466757967,
+        "zlib_bits": 2104
+      },
+      {
+        "length": 440,
+        "nll_total": 1279.38427734375,
+        "n_tokens": 441,
+        "nll_per_token": 2.9010981345663267,
+        "nll_canvas_total": 1289.9425048828125,
+        "nll_canvas_per_token": 2.5696065834318973,
+        "zlib_bits": 2080
+      },
+      {
+        "length": 314,
+        "nll_total": 877.1218872070312,
+        "n_tokens": 315,
+        "nll_per_token": 2.784513927641369,
+        "nll_canvas_total": 883.726318359375,
+        "nll_canvas_per_token": 1.760410992747759,
+        "zlib_bits": 1544
+      },
+      {
+        "length": 309,
+        "nll_total": 946.3035888671875,
+        "n_tokens": 310,
+        "nll_per_token": 3.0525922221522177,
+        "nll_canvas_total": 952.2792358398438,
+        "nll_canvas_per_token": 1.8969705893223978,
+        "zlib_bits": 1536
+      },
+      {
+        "length": 380,
+        "nll_total": 1165.94970703125,
+        "n_tokens": 381,
+        "nll_per_token": 3.0602354515255907,
+        "nll_canvas_total": 1174.5177001953125,
+        "nll_canvas_per_token": 2.3396766936161604,
+        "zlib_bits": 1856
+      },
+      {
+        "length": 310,
+        "nll_total": 884.1841430664062,
+        "n_tokens": 311,
+        "nll_per_token": 2.8430358297955185,
+        "nll_canvas_total": 893.3939819335938,
+        "nll_canvas_per_token": 1.7796692867203063,
+        "zlib_bits": 1576
+      },
+      {
+        "length": 305,
+        "nll_total": 926.3493041992188,
+        "n_tokens": 306,
+        "nll_per_token": 3.027285307840584,
+        "nll_canvas_total": 931.0789184570312,
+        "nll_canvas_per_token": 1.8547388813885084,
+        "zlib_bits": 1528
+      },
+      {
+        "length": 290,
+        "nll_total": 815.7223510742188,
+        "n_tokens": 291,
+        "nll_per_token": 2.8031695913203394,
+        "nll_canvas_total": 838.688232421875,
+        "nll_canvas_per_token": 1.6706936900834164,
+        "zlib_bits": 1480
+      },
+      {
+        "length": 222,
+        "nll_total": 697.8262329101562,
+        "n_tokens": 223,
+        "nll_per_token": 3.129265618431194,
+        "nll_canvas_total": 702.13720703125,
+        "nll_canvas_per_token": 1.3986796952813745,
+        "zlib_bits": 1176
+      },
+      {
+        "length": 274,
+        "nll_total": 842.0277099609375,
+        "n_tokens": 275,
+        "nll_per_token": 3.0619189453125,
+        "nll_canvas_total": 855.9967041015625,
+        "nll_canvas_per_token": 1.7051727173337898,
+        "zlib_bits": 1416
+      },
+      {
+        "length": 278,
+        "nll_total": 826.2943115234375,
+        "n_tokens": 279,
+        "nll_per_token": 2.96162835671483,
+        "nll_canvas_total": 834.8221435546875,
+        "nll_canvas_per_token": 1.6629923178380228,
+        "zlib_bits": 1432
+      },
+      {
+        "length": 356,
+        "nll_total": 1043.7884521484375,
+        "n_tokens": 357,
+        "nll_per_token": 2.9237771768863796,
+        "nll_canvas_total": 1053.8214111328125,
+        "nll_canvas_per_token": 2.099245838909985,
+        "zlib_bits": 1768
+      },
+      {
+        "length": 263,
+        "nll_total": 776.6506958007812,
+        "n_tokens": 264,
+        "nll_per_token": 2.9418586962150806,
+        "nll_canvas_total": 778.4376220703125,
+        "nll_canvas_per_token": 1.5506725539249253,
+        "zlib_bits": 1344
+      },
+      {
+        "length": 191,
+        "nll_total": 611.2072143554688,
+        "n_tokens": 192,
+        "nll_per_token": 3.1833709081014,
+        "nll_canvas_total": 616.0703735351562,
+        "nll_canvas_per_token": 1.2272318197911478,
+        "zlib_bits": 1040
+      },
+      {
+        "length": 130,
+        "nll_total": 467.086181640625,
+        "n_tokens": 131,
+        "nll_per_token": 3.565543371302481,
+        "nll_canvas_total": 474.497802734375,
+        "nll_canvas_per_token": 0.9452147464828188,
+        "zlib_bits": 776
+      },
+      {
+        "length": 92,
+        "nll_total": 280.9802551269531,
+        "n_tokens": 93,
+        "nll_per_token": 3.0212930658812165,
+        "nll_canvas_total": 294.9678955078125,
+        "nll_canvas_per_token": 0.58758544921875,
+        "zlib_bits": 616
+      },
+      {
+        "length": 311,
+        "nll_total": 943.08056640625,
+        "n_tokens": 312,
+        "nll_per_token": 3.0226941230969553,
+        "nll_canvas_total": 957.2811889648438,
+        "nll_canvas_per_token": 1.9069346393721986,
+        "zlib_bits": 1584
+      },
+      {
+        "length": 307,
+        "nll_total": 926.3571166992188,
+        "n_tokens": 308,
+        "nll_per_token": 3.0076529762961646,
+        "nll_canvas_total": 934.1860961914062,
+        "nll_canvas_per_token": 1.8609284784689368,
+        "zlib_bits": 1560
+      },
+      {
+        "length": 406,
+        "nll_total": 1243.60009765625,
+        "n_tokens": 407,
+        "nll_per_token": 3.055528495469902,
+        "nll_canvas_total": 1247.9468994140625,
+        "nll_canvas_per_token": 2.485949998832794,
+        "zlib_bits": 1992
+      },
+      {
+        "length": 162,
+        "nll_total": 483.48516845703125,
+        "n_tokens": 163,
+        "nll_per_token": 2.9661666776504987,
+        "nll_canvas_total": 505.70477294921875,
+        "nll_canvas_per_token": 1.0073800257952565,
+        "zlib_bits": 920
+      },
+      {
+        "length": 403,
+        "nll_total": 1266.5592041015625,
+        "n_tokens": 404,
+        "nll_per_token": 3.135047534904858,
+        "nll_canvas_total": 1278.81494140625,
+        "nll_canvas_per_token": 2.547440122323207,
+        "zlib_bits": 1992
+      },
+      {
+        "length": 216,
+        "nll_total": 688.6777954101562,
+        "n_tokens": 217,
+        "nll_per_token": 3.17363039359519,
+        "nll_canvas_total": 694.6806030273438,
+        "nll_canvas_per_token": 1.3838259024449078,
+        "zlib_bits": 1104
+      },
+      {
+        "length": 155,
+        "nll_total": 487.065185546875,
+        "n_tokens": 156,
+        "nll_per_token": 3.1222127278645835,
+        "nll_canvas_total": 489.71099853515625,
+        "nll_canvas_per_token": 0.9755199174007096,
+        "zlib_bits": 864
+      },
+      {
+        "length": 186,
+        "nll_total": 560.0224609375,
+        "n_tokens": 187,
+        "nll_per_token": 2.994772518382353,
+        "nll_canvas_total": 562.3812255859375,
+        "nll_canvas_per_token": 1.1202813258684015,
+        "zlib_bits": 1032
+      },
+      {
+        "length": 251,
+        "nll_total": 745.5739135742188,
+        "n_tokens": 252,
+        "nll_per_token": 2.958626641167535,
+        "nll_canvas_total": 759.5099487304688,
+        "nll_canvas_per_token": 1.5129680253594995,
+        "zlib_bits": 1304
+      },
+      {
+        "length": 128,
+        "nll_total": 402.5038146972656,
+        "n_tokens": 129,
+        "nll_per_token": 3.120184610056323,
+        "nll_canvas_total": 402.9728698730469,
+        "nll_canvas_per_token": 0.8027348005439181,
+        "zlib_bits": 776
+      },
+      {
+        "length": 435,
+        "nll_total": 1235.733154296875,
+        "n_tokens": 436,
+        "nll_per_token": 2.8342503538919153,
+        "nll_canvas_total": 1240.4266357421875,
+        "nll_canvas_per_token": 2.47096939390874,
+        "zlib_bits": 2120
+      },
+      {
+        "length": 328,
+        "nll_total": 986.4556884765625,
+        "n_tokens": 329,
+        "nll_per_token": 2.9983455576795213,
+        "nll_canvas_total": 991.9044189453125,
+        "nll_canvas_per_token": 1.9759052170225349,
+        "zlib_bits": 1624
+      },
+      {
+        "length": 342,
+        "nll_total": 1034.6278076171875,
+        "n_tokens": 343,
+        "nll_per_token": 3.0164076023824706,
+        "nll_canvas_total": 1041.584228515625,
+        "nll_canvas_per_token": 2.074868981106823,
+        "zlib_bits": 1712
+      },
+      {
+        "length": 342,
+        "nll_total": 1052.3515625,
+        "n_tokens": 343,
+        "nll_per_token": 3.068080357142857,
+        "nll_canvas_total": 1059.504150390625,
+        "nll_canvas_per_token": 2.110566036634711,
+        "zlib_bits": 1712
+      },
+      {
+        "length": 335,
+        "nll_total": 1014.5348510742188,
+        "n_tokens": 336,
+        "nll_per_token": 3.0194489615304128,
+        "nll_canvas_total": 1019.0316772460938,
+        "nll_canvas_per_token": 2.0299435801715013,
+        "zlib_bits": 1672
+      },
+      {
+        "length": 302,
+        "nll_total": 925.7127685546875,
+        "n_tokens": 303,
+        "nll_per_token": 3.0551576519956685,
+        "nll_canvas_total": 944.2769775390625,
+        "nll_canvas_per_token": 1.8810298357351842,
+        "zlib_bits": 1520
+      },
+      {
+        "length": 264,
+        "nll_total": 772.6814575195312,
+        "n_tokens": 265,
+        "nll_per_token": 2.9157790849793632,
+        "nll_canvas_total": 776.5958251953125,
+        "nll_canvas_per_token": 1.547003635847236,
+        "zlib_bits": 1376
+      },
+      {
+        "length": 263,
+        "nll_total": 801.2883911132812,
+        "n_tokens": 264,
+        "nll_per_token": 3.03518329967152,
+        "nll_canvas_total": 809.943359375,
+        "nll_canvas_per_token": 1.6134329868027888,
+        "zlib_bits": 1384
+      },
+      {
+        "length": 379,
+        "nll_total": 1132.46533203125,
+        "n_tokens": 380,
+        "nll_per_token": 2.980171926398026,
+        "nll_canvas_total": 1140.916748046875,
+        "nll_canvas_per_token": 2.272742525989791,
+        "zlib_bits": 1872
+      },
+      {
+        "length": 314,
+        "nll_total": 926.7047729492188,
+        "n_tokens": 315,
+        "nll_per_token": 2.941919914124504,
+        "nll_canvas_total": 933.280517578125,
+        "nll_canvas_per_token": 1.8591245370082172,
+        "zlib_bits": 1592
+      },
+      {
+        "length": 311,
+        "nll_total": 945.2489624023438,
+        "n_tokens": 312,
+        "nll_per_token": 3.029644110263922,
+        "nll_canvas_total": 960.4797973632812,
+        "nll_canvas_per_token": 1.9133063692495642,
+        "zlib_bits": 1576
+      },
+      {
+        "length": 492,
+        "nll_total": 1464.3399658203125,
+        "n_tokens": 493,
+        "nll_per_token": 2.970263622353575,
+        "nll_canvas_total": 1473.3447265625,
+        "nll_canvas_per_token": 2.934949654506972,
+        "zlib_bits": 2368
+      },
+      {
+        "length": 145,
+        "nll_total": 512.58203125,
+        "n_tokens": 146,
+        "nll_per_token": 3.510835830479452,
+        "nll_canvas_total": 521.3780517578125,
+        "nll_canvas_per_token": 1.0386016967287102,
+        "zlib_bits": 840
+      },
+      {
+        "length": 215,
+        "nll_total": 630.0736694335938,
+        "n_tokens": 216,
+        "nll_per_token": 2.91700772885923,
+        "nll_canvas_total": 634.3599243164062,
+        "nll_canvas_per_token": 1.2636651878812875,
+        "zlib_bits": 1048
+      },
+      {
+        "length": 287,
+        "nll_total": 874.2631225585938,
+        "n_tokens": 288,
+        "nll_per_token": 3.0356358422173395,
+        "nll_canvas_total": 900.5795288085938,
+        "nll_canvas_per_token": 1.7939831251167206,
+        "zlib_bits": 1480
+      },
+      {
+        "length": 226,
+        "nll_total": 662.0917358398438,
+        "n_tokens": 227,
+        "nll_per_token": 2.916703682113849,
+        "nll_canvas_total": 686.8062744140625,
+        "nll_canvas_per_token": 1.3681399888726344,
+        "zlib_bits": 1176
+      },
+      {
+        "length": 196,
+        "nll_total": 595.8026733398438,
+        "n_tokens": 197,
+        "nll_per_token": 3.0243790524865166,
+        "nll_canvas_total": 602.00048828125,
+        "nll_canvas_per_token": 1.1992041599228087,
+        "zlib_bits": 1040
+      },
+      {
+        "length": 465,
+        "nll_total": 1399.250244140625,
+        "n_tokens": 466,
+        "nll_per_token": 3.002682927340397,
+        "nll_canvas_total": 1406.697021484375,
+        "nll_canvas_per_token": 2.8021853017617033,
+        "zlib_bits": 2248
+      },
+      {
+        "length": 464,
+        "nll_total": 1445.2484130859375,
+        "n_tokens": 465,
+        "nll_per_token": 3.1080611034106185,
+        "nll_canvas_total": 1451.1441650390625,
+        "nll_canvas_per_token": 2.890725428364666,
+        "zlib_bits": 2240
+      },
+      {
+        "length": 418,
+        "nll_total": 1212.44580078125,
+        "n_tokens": 419,
+        "nll_per_token": 2.893665395659308,
+        "nll_canvas_total": 1218.9493408203125,
+        "nll_canvas_per_token": 2.4281859378890687,
+        "zlib_bits": 2040
+      },
+      {
+        "length": 393,
+        "nll_total": 1181.703857421875,
+        "n_tokens": 394,
+        "nll_per_token": 2.9992483690910534,
+        "nll_canvas_total": 1190.713623046875,
+        "nll_canvas_per_token": 2.371939488141185,
+        "zlib_bits": 1928
+      },
+      {
+        "length": 302,
+        "nll_total": 923.375,
+        "n_tokens": 303,
+        "nll_per_token": 3.0474422442244222,
+        "nll_canvas_total": 926.8840942382812,
+        "nll_canvas_per_token": 1.8463826578451819,
+        "zlib_bits": 1544
+      },
+      {
+        "length": 268,
+        "nll_total": 829.6016845703125,
+        "n_tokens": 269,
+        "nll_per_token": 3.084021132231645,
+        "nll_canvas_total": 832.456298828125,
+        "nll_canvas_per_token": 1.6582794797373008,
+        "zlib_bits": 1336
+      },
+      {
+        "length": 116,
+        "nll_total": 353.1991271972656,
+        "n_tokens": 117,
+        "nll_per_token": 3.0187959589509883,
+        "nll_canvas_total": 370.87457275390625,
+        "nll_canvas_per_token": 0.7387939696292953,
+        "zlib_bits": 736
+      },
+      {
+        "length": 221,
+        "nll_total": 702.1397705078125,
+        "n_tokens": 222,
+        "nll_per_token": 3.1627917590442003,
+        "nll_canvas_total": 707.5272216796875,
+        "nll_canvas_per_token": 1.4094167762543575,
+        "zlib_bits": 1160
+      },
+      {
+        "length": 448,
+        "nll_total": 1295.717041015625,
+        "n_tokens": 449,
+        "nll_per_token": 2.885784055714087,
+        "nll_canvas_total": 1313.11767578125,
+        "nll_canvas_per_token": 2.61577226251245,
+        "zlib_bits": 2192
+      },
+      {
+        "length": 320,
+        "nll_total": 926.2974243164062,
+        "n_tokens": 321,
+        "nll_per_token": 2.885661757995035,
+        "nll_canvas_total": 933.8446044921875,
+        "nll_canvas_per_token": 1.8602482161198954,
+        "zlib_bits": 1584
+      },
+      {
+        "length": 55,
+        "nll_total": 157.50709533691406,
+        "n_tokens": 56,
+        "nll_per_token": 2.812626702444894,
+        "nll_canvas_total": 183.23330688476562,
+        "nll_canvas_per_token": 0.36500658741985187,
+        "zlib_bits": 440
+      },
+      {
+        "length": 288,
+        "nll_total": 852.5235595703125,
+        "n_tokens": 289,
+        "nll_per_token": 2.949908510623919,
+        "nll_canvas_total": 860.6637573242188,
+        "nll_canvas_per_token": 1.7144696361040215,
+        "zlib_bits": 1424
+      },
+      {
+        "length": 301,
+        "nll_total": 887.5125122070312,
+        "n_tokens": 302,
+        "nll_per_token": 2.9387831530034147,
+        "nll_canvas_total": 901.5084228515625,
+        "nll_canvas_per_token": 1.795833511656499,
+        "zlib_bits": 1528
+      },
+      {
+        "length": 320,
+        "nll_total": 941.3941650390625,
+        "n_tokens": 321,
+        "nll_per_token": 2.9326921029254285,
+        "nll_canvas_total": 954.822021484375,
+        "nll_canvas_per_token": 1.902035899371265,
+        "zlib_bits": 1624
+      },
+      {
+        "length": 305,
+        "nll_total": 878.1140747070312,
+        "n_tokens": 306,
+        "nll_per_token": 2.8696538389118667,
+        "nll_canvas_total": 883.2014770507812,
+        "nll_canvas_per_token": 1.7593654921330304,
+        "zlib_bits": 1536
+      },
+      {
+        "length": 304,
+        "nll_total": 884.114990234375,
+        "n_tokens": 305,
+        "nll_per_token": 2.89873767289959,
+        "nll_canvas_total": 888.7787475585938,
+        "nll_canvas_per_token": 1.7704755927462026,
+        "zlib_bits": 1512
+      },
+      {
+        "length": 358,
+        "nll_total": 1042.1417236328125,
+        "n_tokens": 359,
+        "nll_per_token": 2.9029017371387535,
+        "nll_canvas_total": 1052.200927734375,
+        "nll_canvas_per_token": 2.0960177843314245,
+        "zlib_bits": 1792
+      },
+      {
+        "length": 358,
+        "nll_total": 1071.021240234375,
+        "n_tokens": 359,
+        "nll_per_token": 2.9833460730762535,
+        "nll_canvas_total": 1083.951904296875,
+        "nll_canvas_per_token": 2.159266741627241,
+        "zlib_bits": 1776
+      },
+      {
+        "length": 443,
+        "nll_total": 1351.81103515625,
+        "n_tokens": 444,
+        "nll_per_token": 3.0446194485501126,
+        "nll_canvas_total": 1368.5877685546875,
+        "nll_canvas_per_token": 2.726270455288222,
+        "zlib_bits": 2160
+      },
+      {
+        "length": 278,
+        "nll_total": 825.8814697265625,
+        "n_tokens": 279,
+        "nll_per_token": 2.960148637012769,
+        "nll_canvas_total": 832.0103759765625,
+        "nll_canvas_per_token": 1.6573911872043077,
+        "zlib_bits": 1408
+      },
+      {
+        "length": 344,
+        "nll_total": 1032.713134765625,
+        "n_tokens": 345,
+        "nll_per_token": 2.993371405117754,
+        "nll_canvas_total": 1043.7982177734375,
+        "nll_canvas_per_token": 2.07927931827378,
+        "zlib_bits": 1704
+      },
+      {
+        "length": 229,
+        "nll_total": 746.7337646484375,
+        "n_tokens": 230,
+        "nll_per_token": 3.2466685419497283,
+        "nll_canvas_total": 753.8450927734375,
+        "nll_canvas_per_token": 1.5016834517399154,
+        "zlib_bits": 1216
+      },
+      {
+        "length": 206,
+        "nll_total": 571.9931640625,
+        "n_tokens": 207,
+        "nll_per_token": 2.7632520003019323,
+        "nll_canvas_total": 576.77734375,
+        "nll_canvas_per_token": 1.1489588520916334,
+        "zlib_bits": 1104
+      },
+      {
+        "length": 431,
+        "nll_total": 1287.36376953125,
+        "n_tokens": 432,
+        "nll_per_token": 2.9800087257667824,
+        "nll_canvas_total": 1290.727783203125,
+        "nll_canvas_per_token": 2.571170882874751,
+        "zlib_bits": 2096
+      },
+      {
+        "length": 400,
+        "nll_total": 1220.0460205078125,
+        "n_tokens": 401,
+        "nll_per_token": 3.042508779321228,
+        "nll_canvas_total": 1234.948486328125,
+        "nll_canvas_per_token": 2.4600567456735556,
+        "zlib_bits": 1952
+      },
+      {
+        "length": 181,
+        "nll_total": 536.433837890625,
+        "n_tokens": 182,
+        "nll_per_token": 2.947438669728709,
+        "nll_canvas_total": 545.8438110351562,
+        "nll_canvas_per_token": 1.0873382689943352,
+        "zlib_bits": 1008
+      },
+      {
+        "length": 115,
+        "nll_total": 335.0587158203125,
+        "n_tokens": 116,
+        "nll_per_token": 2.8884372053475214,
+        "nll_canvas_total": 356.40972900390625,
+        "nll_canvas_per_token": 0.7099795398484188,
+        "zlib_bits": 704
+      },
+      {
+        "length": 111,
+        "nll_total": 339.0740051269531,
+        "n_tokens": 112,
+        "nll_per_token": 3.0274464743477956,
+        "nll_canvas_total": 342.4338684082031,
+        "nll_canvas_per_token": 0.6821391800960221,
+        "zlib_bits": 704
+      },
+      {
+        "length": 481,
+        "nll_total": 1389.9755859375,
+        "n_tokens": 482,
+        "nll_per_token": 2.883766775803942,
+        "nll_canvas_total": 1394.551025390625,
+        "nll_canvas_per_token": 2.777990090419572,
+        "zlib_bits": 2344
+      },
+      {
+        "length": 463,
+        "nll_total": 1370.3773193359375,
+        "n_tokens": 464,
+        "nll_per_token": 2.953399395120555,
+        "nll_canvas_total": 1373.763427734375,
+        "nll_canvas_per_token": 2.7365805333354083,
+        "zlib_bits": 2208
+      },
+      {
+        "length": 392,
+        "nll_total": 1183.186279296875,
+        "n_tokens": 393,
+        "nll_per_token": 3.0106521101701653,
+        "nll_canvas_total": 1190.2781982421875,
+        "nll_canvas_per_token": 2.371072108052166,
+        "zlib_bits": 1912
+      },
+      {
+        "length": 383,
+        "nll_total": 1119.514892578125,
+        "n_tokens": 384,
+        "nll_per_token": 2.915403366088867,
+        "nll_canvas_total": 1122.3326416015625,
+        "nll_canvas_per_token": 2.2357223936286106,
+        "zlib_bits": 1888
+      },
+      {
+        "length": 354,
+        "nll_total": 1024.7138671875,
+        "n_tokens": 355,
+        "nll_per_token": 2.8865179357394366,
+        "nll_canvas_total": 1035.9063720703125,
+        "nll_canvas_per_token": 2.0635585101002243,
+        "zlib_bits": 1776
+      },
+      {
+        "length": 145,
+        "nll_total": 551.0196533203125,
+        "n_tokens": 146,
+        "nll_per_token": 3.7741072145226884,
+        "nll_canvas_total": 556.53662109375,
+        "nll_canvas_per_token": 1.108638687437749,
+        "zlib_bits": 856
+      },
+      {
+        "length": 310,
+        "nll_total": 912.6781005859375,
+        "n_tokens": 311,
+        "nll_per_token": 2.9346562719805065,
+        "nll_canvas_total": 917.0902709960938,
+        "nll_canvas_per_token": 1.8268730497930155,
+        "zlib_bits": 1576
+      },
+      {
+        "length": 489,
+        "nll_total": 1414.9461669921875,
+        "n_tokens": 490,
+        "nll_per_token": 2.8876452387595664,
+        "nll_canvas_total": 1424.7427978515625,
+        "nll_canvas_per_token": 2.8381330634493276,
+        "zlib_bits": 2344
+      },
+      {
+        "length": 396,
+        "nll_total": 1198.993408203125,
+        "n_tokens": 397,
+        "nll_per_token": 3.0201345294789044,
+        "nll_canvas_total": 1210.1761474609375,
+        "nll_canvas_per_token": 2.410709457093501,
+        "zlib_bits": 1968
+      },
+      {
+        "length": 440,
+        "nll_total": 1316.618896484375,
+        "n_tokens": 441,
+        "nll_per_token": 2.9855303775155897,
+        "nll_canvas_total": 1321.226806640625,
+        "nll_canvas_per_token": 2.6319259096426793,
+        "zlib_bits": 2112
+      },
+      {
+        "length": 495,
+        "nll_total": 1434.7491455078125,
+        "n_tokens": 496,
+        "nll_per_token": 2.8926394062657512,
+        "nll_canvas_total": 1436.8087158203125,
+        "nll_canvas_per_token": 2.8621687566141683,
+        "zlib_bits": 2376
+      },
+      {
+        "length": 109,
+        "nll_total": 365.12042236328125,
+        "n_tokens": 110,
+        "nll_per_token": 3.3192765669389206,
+        "nll_canvas_total": 367.82733154296875,
+        "nll_canvas_per_token": 0.732723768013882,
+        "zlib_bits": 696
+      },
+      {
+        "length": 293,
+        "nll_total": 896.9909057617188,
+        "n_tokens": 294,
+        "nll_per_token": 3.0509894753799958,
+        "nll_canvas_total": 913.5145263671875,
+        "nll_canvas_per_token": 1.8197500525242778,
+        "zlib_bits": 1488
+      },
+      {
+        "length": 221,
+        "nll_total": 728.4351806640625,
+        "n_tokens": 222,
+        "nll_per_token": 3.2812395525408222,
+        "nll_canvas_total": 736.6226806640625,
+        "nll_canvas_per_token": 1.4673758578965388,
+        "zlib_bits": 1184
+      },
+      {
+        "length": 392,
+        "nll_total": 1194.599609375,
+        "n_tokens": 393,
+        "nll_per_token": 3.0396936625318065,
+        "nll_canvas_total": 1206.04296875,
+        "nll_canvas_per_token": 2.402476033366534,
+        "zlib_bits": 1912
+      },
+      {
+        "length": 67,
+        "nll_total": 219.7891082763672,
+        "n_tokens": 68,
+        "nll_per_token": 3.2321927687701058,
+        "nll_canvas_total": 255.7077178955078,
+        "nll_canvas_per_token": 0.5093779240946371,
+        "zlib_bits": 504
+      },
+      {
+        "length": 61,
+        "nll_total": 198.62351989746094,
+        "n_tokens": 62,
+        "nll_per_token": 3.2036051596364667,
+        "nll_canvas_total": 208.62081909179688,
+        "nll_canvas_per_token": 0.4155793208999938,
+        "zlib_bits": 472
+      },
+      {
+        "length": 235,
+        "nll_total": 736.9501953125,
+        "n_tokens": 236,
+        "nll_per_token": 3.1226703191207625,
+        "nll_canvas_total": 747.8062133789062,
+        "nll_canvas_per_token": 1.4896538115117655,
+        "zlib_bits": 1256
+      },
+      {
+        "length": 57,
+        "nll_total": 158.03057861328125,
+        "n_tokens": 58,
+        "nll_per_token": 2.724665148504849,
+        "nll_canvas_total": 190.4939727783203,
+        "nll_canvas_per_token": 0.3794700652954588,
+        "zlib_bits": 464
+      },
+      {
+        "length": 155,
+        "nll_total": 465.12481689453125,
+        "n_tokens": 156,
+        "nll_per_token": 2.981569339067508,
+        "nll_canvas_total": 472.7026062011719,
+        "nll_canvas_per_token": 0.9416386577712588,
+        "zlib_bits": 864
+      },
+      {
+        "length": 325,
+        "nll_total": 973.8906860351562,
+        "n_tokens": 326,
+        "nll_per_token": 2.9873947424391294,
+        "nll_canvas_total": 981.5584106445312,
+        "nll_canvas_per_token": 1.955295638734126,
+        "zlib_bits": 1616
+      },
+      {
+        "length": 114,
+        "nll_total": 359.0951843261719,
+        "n_tokens": 115,
+        "nll_per_token": 3.1225668202275814,
+        "nll_canvas_total": 376.8846740722656,
+        "nll_canvas_per_token": 0.7507662830124813,
+        "zlib_bits": 712
+      },
+      {
+        "length": 392,
+        "nll_total": 1153.6455078125,
+        "n_tokens": 393,
+        "nll_per_token": 2.9354847527035624,
+        "nll_canvas_total": 1159.872802734375,
+        "nll_canvas_per_token": 2.310503591104333,
+        "zlib_bits": 1880
+      },
+      {
+        "length": 140,
+        "nll_total": 474.0431213378906,
+        "n_tokens": 141,
+        "nll_per_token": 3.3620079527509974,
+        "nll_canvas_total": 480.8624267578125,
+        "nll_canvas_per_token": 0.9578932803940488,
+        "zlib_bits": 816
+      },
+      {
+        "length": 459,
+        "nll_total": 1337.9737548828125,
+        "n_tokens": 460,
+        "nll_per_token": 2.9086385975713314,
+        "nll_canvas_total": 1343.89013671875,
+        "nll_canvas_per_token": 2.677071985495518,
+        "zlib_bits": 2216
+      },
+      {
+        "length": 170,
+        "nll_total": 538.9873046875,
+        "n_tokens": 171,
+        "nll_per_token": 3.151972542032164,
+        "nll_canvas_total": 540.7920532226562,
+        "nll_canvas_per_token": 1.077275006419634,
+        "zlib_bits": 960
+      },
+      {
+        "length": 408,
+        "nll_total": 1180.7613525390625,
+        "n_tokens": 409,
+        "nll_per_token": 2.8869470722226467,
+        "nll_canvas_total": 1186.1217041015625,
+        "nll_canvas_per_token": 2.3627922392461405,
+        "zlib_bits": 1976
+      }
+    ]
+  },
+  "attacks": {
+    "nonmember_train_unseen": [
+      {
+        "attack": "nll_per_token",
+        "auroc": 0.748475,
+        "auroc_ci95": [
+          0.7003,
+          0.789525
+        ],
+        "auroc_length_stratified": 0.723864258347017,
+        "length_bins": [
+          {
+            "bin": 0,
+            "n_member": 12,
+            "n_nonmember": 28,
+            "auroc": 0.8154761904761905
+          },
+          {
+            "bin": 1,
+            "n_member": 18,
+            "n_nonmember": 23,
+            "auroc": 0.6014492753623188
+          },
+          {
+            "bin": 2,
+            "n_member": 10,
+            "n_nonmember": 29,
+            "auroc": 0.7275862068965517
+          },
+          {
+            "bin": 3,
+            "n_member": 17,
+            "n_nonmember": 23,
+            "auroc": 0.4398976982097187
+          },
+          {
+            "bin": 4,
+            "n_member": 23,
+            "n_nonmember": 18,
+            "auroc": 0.6183574879227053
+          },
+          {
+            "bin": 5,
+            "n_member": 18,
+            "n_nonmember": 21,
+            "auroc": 0.7513227513227513
+          },
+          {
+            "bin": 6,
+            "n_member": 23,
+            "n_nonmember": 17,
+            "auroc": 0.7979539641943734
+          },
+          {
+            "bin": 7,
+            "n_member": 24,
+            "n_nonmember": 16,
+            "auroc": 0.9010416666666666
+          },
+          {
+            "bin": 8,
+            "n_member": 24,
+            "n_nonmember": 17,
+            "auroc": 0.7990196078431373
+          },
+          {
+            "bin": 9,
+            "n_member": 31,
+            "n_nonmember": 8,
+            "auroc": 0.8669354838709677
+          }
+        ],
+        "n_member": 200,
+        "n_nonmember": 200,
+        "tpr_at_fpr_0.01": 0.15,
+        "achieved_fpr_0.01": 0.005,
+        "threshold_0.01": -2.775517478631955,
+        "tpr_over_fpr_0.01": 30.0,
+        "tpr_at_fpr_0.001": NaN,
+        "achieved_fpr_0.001": NaN,
+        "threshold_0.001": NaN,
+        "tpr_over_fpr_0.001": NaN
+      },
+      {
+        "attack": "nll_total",
+        "auroc": 0.392075,
+        "auroc_ci95": [
+          0.3406,
+          0.44595
+        ],
+        "auroc_length_stratified": 0.6735084838533114,
+        "length_bins": [
+          {
+            "bin": 0,
+            "n_member": 12,
+            "n_nonmember": 28,
+            "auroc": 0.6071428571428571
+          },
+          {
+            "bin": 1,
+            "n_member": 18,
+            "n_nonmember": 23,
+            "auroc": 0.7342995169082126
+          },
+          {
+            "bin": 2,
+            "n_member": 10,
+            "n_nonmember": 29,
+            "auroc": 0.7137931034482758
+          },
+          {
+            "bin": 3,
+            "n_member": 17,
+            "n_nonmember": 23,
+            "auroc": 0.5421994884910486
+          },
+          {
+            "bin": 4,
+            "n_member": 23,
+            "n_nonmember": 18,
+            "auroc": 0.5700483091787439
+          },
+          {
+            "bin": 5,
+            "n_member": 18,
+            "n_nonmember": 21,
+            "auroc": 0.5529100529100529
+          },
+          {
+            "bin": 6,
+            "n_member": 23,
+            "n_nonmember": 17,
+            "auroc": 0.7391304347826086
+          },
+          {
+            "bin": 7,
+            "n_member": 24,
+            "n_nonmember": 16,
+            "auroc": 0.8385416666666666
+          },
+          {
+            "bin": 8,
+            "n_member": 24,
+            "n_nonmember": 17,
+            "auroc": 0.7181372549019608
+          },
+          {
+            "bin": 9,
+            "n_member": 31,
+            "n_nonmember": 8,
+            "auroc": 0.7459677419354839
+          }
+        ],
+        "n_member": 200,
+        "n_nonmember": 200,
+        "tpr_at_fpr_0.01": 0.005,
+        "achieved_fpr_0.01": 0.005,
+        "threshold_0.01": -191.8988494873047,
+        "tpr_over_fpr_0.01": 1.0,
+        "tpr_at_fpr_0.001": NaN,
+        "achieved_fpr_0.001": NaN,
+        "threshold_0.001": NaN,
+        "tpr_over_fpr_0.001": NaN
+      },
+      {
+        "attack": "nll_zlib_calibrated",
+        "auroc": 0.588575,
+        "auroc_ci95": [
+          0.53475,
+          0.647775
+        ],
+        "auroc_length_stratified": 0.7509578544061303,
+        "length_bins": [
+          {
+            "bin": 0,
+            "n_member": 12,
+            "n_nonmember": 28,
+            "auroc": 0.7232142857142857
+          },
+          {
+            "bin": 1,
+            "n_member": 18,
+            "n_nonmember": 23,
+            "auroc": 0.714975845410628
+          },
+          {
+            "bin": 2,
+            "n_member": 10,
+            "n_nonmember": 29,
+            "auroc": 0.7586206896551724
+          },
+          {
+            "bin": 3,
+            "n_member": 17,
+            "n_nonmember": 23,
+            "auroc": 0.47570332480818417
+          },
+          {
+            "bin": 4,
+            "n_member": 23,
+            "n_nonmember": 18,
+            "auroc": 0.6328502415458938
+          },
+          {
+            "bin": 5,
+            "n_member": 18,
+            "n_nonmember": 21,
+            "auroc": 0.828042328042328
+          },
+          {
+            "bin": 6,
+            "n_member": 23,
+            "n_nonmember": 17,
+            "auroc": 0.8388746803069054
+          },
+          {
+            "bin": 7,
+            "n_member": 24,
+            "n_nonmember": 16,
+            "auroc": 0.8880208333333334
+          },
+          {
+            "bin": 8,
+            "n_member": 24,
+            "n_nonmember": 17,
+            "auroc": 0.8112745098039216
+          },
+          {
+            "bin": 9,
+            "n_member": 31,
+            "n_nonmember": 8,
+            "auroc": 0.9032258064516129
+          }
+        ],
+        "n_member": 200,
+        "n_nonmember": 200,
+        "tpr_at_fpr_0.01": 0.025,
+        "achieved_fpr_0.01": 0.005,
+        "threshold_0.01": -0.3954922153103736,
+        "tpr_over_fpr_0.01": 5.0,
+        "tpr_at_fpr_0.001": NaN,
+        "achieved_fpr_0.001": NaN,
+        "threshold_0.001": NaN,
+        "tpr_over_fpr_0.001": NaN
+      },
+      {
+        "attack": "nll_canvas_per_token",
+        "auroc": 0.393475,
+        "auroc_ci95": [
+          0.3422,
+          0.447575
+        ],
+        "auroc_length_stratified": 0.6778872468527641,
+        "length_bins": [
+          {
+            "bin": 0,
+            "n_member": 12,
+            "n_nonmember": 28,
+            "auroc": 0.6130952380952381
+          },
+          {
+            "bin": 1,
+            "n_member": 18,
+            "n_nonmember": 23,
+            "auroc": 0.7294685990338164
+          },
+          {
+            "bin": 2,
+            "n_member": 10,
+            "n_nonmember": 29,
+            "auroc": 0.7034482758620689
+          },
+          {
+            "bin": 3,
+            "n_member": 17,
+            "n_nonmember": 23,
+            "auroc": 0.5626598465473146
+          },
+          {
+            "bin": 4,
+            "n_member": 23,
+            "n_nonmember": 18,
+            "auroc": 0.5676328502415459
+          },
+          {
+            "bin": 5,
+            "n_member": 18,
+            "n_nonmember": 21,
+            "auroc": 0.5687830687830688
+          },
+          {
+            "bin": 6,
+            "n_member": 23,
+            "n_nonmember": 17,
+            "auroc": 0.7340153452685422
+          },
+          {
+            "bin": 7,
+            "n_member": 24,
+            "n_nonmember": 16,
+            "auroc": 0.8385416666666666
+          },
+          {
+            "bin": 8,
+            "n_member": 24,
+            "n_nonmember": 17,
+            "auroc": 0.7328431372549019
+          },
+          {
+            "bin": 9,
+            "n_member": 31,
+            "n_nonmember": 8,
+            "auroc": 0.7540322580645161
+          }
+        ],
+        "n_member": 200,
+        "n_nonmember": 200,
+        "tpr_at_fpr_0.01": 0.005,
+        "achieved_fpr_0.01": 0.005,
+        "threshold_0.01": -0.4217713800559481,
+        "tpr_over_fpr_0.01": 1.0,
+        "tpr_at_fpr_0.001": NaN,
+        "achieved_fpr_0.001": NaN,
+        "threshold_0.001": NaN,
+        "tpr_over_fpr_0.001": NaN
+      }
+    ],
+    "nonmember_val": [
+      {
+        "attack": "nll_per_token",
+        "auroc": 0.7594,
+        "auroc_ci95": [
+          0.710575,
+          0.8062
+        ],
+        "auroc_length_stratified": 0.7438177271464296,
+        "length_bins": [
+          {
+            "bin": 0,
+            "n_member": 12,
+            "n_nonmember": 29,
+            "auroc": 0.7816091954022989
+          },
+          {
+            "bin": 1,
+            "n_member": 24,
+            "n_nonmember": 16,
+            "auroc": 0.6536458333333334
+          },
+          {
+            "bin": 2,
+            "n_member": 12,
+            "n_nonmember": 28,
+            "auroc": 0.6755952380952381
+          },
+          {
+            "bin": 3,
+            "n_member": 13,
+            "n_nonmember": 28,
+            "auroc": 0.5
+          },
+          {
+            "bin": 4,
+            "n_member": 14,
+            "n_nonmember": 26,
+            "auroc": 0.7445054945054945
+          },
+          {
+            "bin": 5,
+            "n_member": 23,
+            "n_nonmember": 17,
+            "auroc": 0.7519181585677749
+          },
+          {
+            "bin": 6,
+            "n_member": 25,
+            "n_nonmember": 14,
+            "auroc": 0.8285714285714286
+          },
+          {
+            "bin": 7,
+            "n_member": 23,
+            "n_nonmember": 16,
+            "auroc": 0.8804347826086957
+          },
+          {
+            "bin": 8,
+            "n_member": 25,
+            "n_nonmember": 15,
+            "auroc": 0.8533333333333334
+          },
+          {
+            "bin": 9,
+            "n_member": 29,
+            "n_nonmember": 11,
+            "auroc": 0.7711598746081505
+          }
+        ],
+        "n_member": 200,
+        "n_nonmember": 200,
+        "tpr_at_fpr_0.01": 0.125,
+        "achieved_fpr_0.01": 0.005,
+        "threshold_0.01": -2.7632520003019323,
+        "tpr_over_fpr_0.01": 25.0,
+        "tpr_at_fpr_0.001": NaN,
+        "achieved_fpr_0.001": NaN,
+        "threshold_0.001": NaN,
+        "tpr_over_fpr_0.001": NaN
+      },
+      {
+        "attack": "nll_total",
+        "auroc": 0.407775,
+        "auroc_ci95": [
+          0.352075,
+          0.4607
+        ],
+        "auroc_length_stratified": 0.6276743539872187,
+        "length_bins": [
+          {
+            "bin": 0,
+            "n_member": 12,
+            "n_nonmember": 29,
+            "auroc": 0.6206896551724138
+          },
+          {
+            "bin": 1,
+            "n_member": 24,
+            "n_nonmember": 16,
+            "auroc": 0.5729166666666666
+          },
+          {
+            "bin": 2,
+            "n_member": 12,
+            "n_nonmember": 28,
+            "auroc": 0.41964285714285715
+          },
+          {
+            "bin": 3,
+            "n_member": 13,
+            "n_nonmember": 28,
+            "auroc": 0.46703296703296704
+          },
+          {
+            "bin": 4,
+            "n_member": 14,
+            "n_nonmember": 26,
+            "auroc": 0.47802197802197804
+          },
+          {
+            "bin": 5,
+            "n_member": 23,
+            "n_nonmember": 17,
+            "auroc": 0.6240409207161125
+          },
+          {
+            "bin": 6,
+            "n_member": 25,
+            "n_nonmember": 14,
+            "auroc": 0.8028571428571428
+          },
+          {
+            "bin": 7,
+            "n_member": 23,
+            "n_nonmember": 16,
+            "auroc": 0.8206521739130435
+          },
+          {
+            "bin": 8,
+            "n_member": 25,
+            "n_nonmember": 15,
+            "auroc": 0.7626666666666667
+          },
+          {
+            "bin": 9,
+            "n_member": 29,
+            "n_nonmember": 11,
+            "auroc": 0.7053291536050157
+          }
+        ],
+        "n_member": 200,
+        "n_nonmember": 200,
+        "tpr_at_fpr_0.01": 0.0,
+        "achieved_fpr_0.01": 0.005,
+        "threshold_0.01": -158.03057861328125,
+        "tpr_over_fpr_0.01": 0.0,
+        "tpr_at_fpr_0.001": NaN,
+        "achieved_fpr_0.001": NaN,
+        "threshold_0.001": NaN,
+        "tpr_over_fpr_0.001": NaN
+      },
+      {
+        "attack": "nll_zlib_calibrated",
+        "auroc": 0.631275,
+        "auroc_ci95": [
+          0.57385,
+          0.683775
+        ],
+        "auroc_length_stratified": 0.7452070019449847,
+        "length_bins": [
+          {
+            "bin": 0,
+            "n_member": 12,
+            "n_nonmember": 29,
+            "auroc": 0.6551724137931034
+          },
+          {
+            "bin": 1,
+            "n_member": 24,
+            "n_nonmember": 16,
+            "auroc": 0.7552083333333334
+          },
+          {
+            "bin": 2,
+            "n_member": 12,
+            "n_nonmember": 28,
+            "auroc": 0.7053571428571429
+          },
+          {
+            "bin": 3,
+            "n_member": 13,
+            "n_nonmember": 28,
+            "auroc": 0.489010989010989
+          },
+          {
+            "bin": 4,
+            "n_member": 14,
+            "n_nonmember": 26,
+            "auroc": 0.6675824175824175
+          },
+          {
+            "bin": 5,
+            "n_member": 23,
+            "n_nonmember": 17,
+            "auroc": 0.7647058823529411
+          },
+          {
+            "bin": 6,
+            "n_member": 25,
+            "n_nonmember": 14,
+            "auroc": 0.8371428571428572
+          },
+          {
+            "bin": 7,
+            "n_member": 23,
+            "n_nonmember": 16,
+            "auroc": 0.842391304347826
+          },
+          {
+            "bin": 8,
+            "n_member": 25,
+            "n_nonmember": 15,
+            "auroc": 0.9093333333333333
+          },
+          {
+            "bin": 9,
+            "n_member": 29,
+            "n_nonmember": 11,
+            "auroc": 0.8244514106583072
+          }
+        ],
+        "n_member": 200,
+        "n_nonmember": 200,
+        "tpr_at_fpr_0.01": 0.0,
+        "achieved_fpr_0.01": 0.005,
+        "threshold_0.01": -0.3579706712202592,
+        "tpr_over_fpr_0.01": 0.0,
+        "tpr_at_fpr_0.001": NaN,
+        "achieved_fpr_0.001": NaN,
+        "threshold_0.001": NaN,
+        "tpr_over_fpr_0.001": NaN
+      },
+      {
+        "attack": "nll_canvas_per_token",
+        "auroc": 0.40925,
+        "auroc_ci95": [
+          0.354775,
+          0.461975
+        ],
+        "auroc_length_stratified": 0.6346207279799945,
+        "length_bins": [
+          {
+            "bin": 0,
+            "n_member": 12,
+            "n_nonmember": 29,
+            "auroc": 0.6494252873563219
+          },
+          {
+            "bin": 1,
+            "n_member": 24,
+            "n_nonmember": 16,
+            "auroc": 0.5807291666666666
+          },
+          {
+            "bin": 2,
+            "n_member": 12,
+            "n_nonmember": 28,
+            "auroc": 0.41964285714285715
+          },
+          {
+            "bin": 3,
+            "n_member": 13,
+            "n_nonmember": 28,
+            "auroc": 0.5
+          },
+          {
+            "bin": 4,
+            "n_member": 14,
+            "n_nonmember": 26,
+            "auroc": 0.4532967032967033
+          },
+          {
+            "bin": 5,
+            "n_member": 23,
+            "n_nonmember": 17,
+            "auroc": 0.618925831202046
+          },
+          {
+            "bin": 6,
+            "n_member": 25,
+            "n_nonmember": 14,
+            "auroc": 0.8028571428571428
+          },
+          {
+            "bin": 7,
+            "n_member": 23,
+            "n_nonmember": 16,
+            "auroc": 0.8260869565217391
+          },
+          {
+            "bin": 8,
+            "n_member": 25,
+            "n_nonmember": 15,
+            "auroc": 0.7866666666666666
+          },
+          {
+            "bin": 9,
+            "n_member": 29,
+            "n_nonmember": 11,
+            "auroc": 0.7053291536050157
+          }
+        ],
+        "n_member": 200,
+        "n_nonmember": 200,
+        "tpr_at_fpr_0.01": 0.005,
+        "achieved_fpr_0.01": 0.005,
+        "threshold_0.01": -0.3794700652954588,
+        "tpr_over_fpr_0.01": 1.0,
+        "tpr_at_fpr_0.001": NaN,
+        "achieved_fpr_0.001": NaN,
+        "threshold_0.001": NaN,
+        "tpr_over_fpr_0.001": NaN
+      }
+    ]
+  },
+  "draws_sweep": [
+    {
+      "draws": 8,
+      "control": "nonmember_train_unseen",
+      "auroc": 0.701675
+    },
+    {
+      "draws": 8,
+      "control": "nonmember_val",
+      "auroc": 0.71675
+    },
+    {
+      "draws": 32,
+      "control": "nonmember_train_unseen",
+      "auroc": 0.748475
+    },
+    {
+      "draws": 32,
+      "control": "nonmember_val",
+      "auroc": 0.7594
+    },
+    {
+      "draws": 64,
+      "control": "nonmember_train_unseen",
+      "auroc": 0.768525
+    },
+    {
+      "draws": 64,
+      "control": "nonmember_val",
+      "auroc": 0.793325
+    }
+  ]
+}

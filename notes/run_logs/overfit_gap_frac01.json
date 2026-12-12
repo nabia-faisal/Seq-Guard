@@ -1,0 +1,36 @@
+{
+  "draws": 32,
+  "limit": 200,
+  "control": {
+    "checkpoint": "models/diffusion_frac01/last.pt",
+    "epoch": 300,
+    "canvas": 502,
+    "schedule": "linear",
+    "train": {
+      "n": 200,
+      "canvas_bound": 5.774943125051091,
+      "content_bound": 17.89267497350888,
+      "canvas_nll": 1.753528407883359,
+      "content_nll": 2.8843914097365726
+    },
+    "train_unseen": {
+      "n": 200,
+      "canvas_bound": 7.7386016873577645,
+      "content_bound": 18.3131092775525,
+      "canvas_nll": 2.0462210107324608,
+      "content_nll": 2.907617157352961
+    },
+    "val": {
+      "n": 200,
+      "canvas_bound": 6.415404268693192,
+      "content_bound": 18.342056738914398,
+      "canvas_nll": 1.8587020153638376,
+      "content_nll": 2.9091966055195155
+    },
+    "gap_canvas": 0.640461143642101,
+    "gap_content": 0.4493817654055192,
+    "gap_content_rel": 0.02511540426855428,
+    "gap_content_unseen": 0.4204343040436207,
+    "gap_content_unseen_rel": 0.023497565605260118
+  }
+}
