@@ -1,6 +1,6 @@
-# Track O3 — Data Audit, Baselines & Detector Design Decisions
+# Track O3 — Data Audit, Baselines, Scaling & Evaluation Rationale
 
-**Scope:** Objective O3 (Passive Provenance Detection) & shared evaluation harness, evaluated strictly on the **validation** split (`seed=0`). The frozen test split (`data/processed/splits/test.fasta`) has **not** been touched and remains locked until final evaluation.
+**Scope:** Objective O3 (Passive Provenance Detection) & shared evaluation harness (`seed=0`). Sections 1–9 cover strictly **validation-only** development, length controls, model comparisons, and the `16k + 16k` data-scaling ablation; Section 10 covers the locked **`test.fasta`** evaluation design (unlocked once with frozen validation calibration & thresholds).
 
 **Reference artifacts & commits:**
 - `src/eval_harness.py` (`48d1d31`, updated `550d2d5`) — shared O2/O3 metrics, calibration, bootstrap CIs & significance tests
@@ -8,11 +8,28 @@
 - `src/08_o3_baselines.py` & `data/processed/o3/baselines_val.json` (`550d2d5`) — Length-Only check & official k-mer Logistic Regression baseline
 - `src/08b_o3_anomaly.py` & `data/processed/o3/anomaly_val.json` (`8b52129`) — Real-only Unsupervised Anomaly Detection comparison
 - `src/o3_models.py`, `src/09_o3_train_detector.py`, `src/o3_train_colab.ipynb` (`0668405`) & `data/processed/o3/cnn_val.json` (`4394454`) — Multi-Scale 1D-CNN detector & validation results
-- `src/10_o3_esm_probe.py`, `src/o3_esm_colab.ipynb` (`cb26ab1`) & `data/processed/o3/esm2_val.json` — Frozen `ESM-2 (8M)` transfer-learning detector & validation results
+- `src/10_o3_esm_probe.py`, `src/o3_esm_colab.ipynb` (`cb26ab1`) & `data/processed/o3/esm2_val.json` (`1095ae7`) — Frozen `ESM-2 (8M)` transfer-learning detector & validation results
+- `src/o3_fast_generate.py`, `src/o3_generate_colab.ipynb` (`f094b43`), `src/10b_o3_scale16k.py`, `src/o3_scale16k_colab.ipynb` (`c60035d`) & `data/processed/o3/scale16k_val.json` (`bf04810`) — Fast `16k+16k` Generator A sampling & data-scaling ablation
+- `src/o3_perturb.py` (`a1efcf8`), `src/11_o3_evaluate.py`, `src/o3_eval_colab.ipynb`, `src/12_o3_figures.py` & `notes/figures/` (`1e158ff`) — Evasion perturbations, locked test runner (Blocks 1 & 2) & publication figures
+
+### Executive Overview: Why Each Experiment Was Run & What It Proved
+
+| Stage / Experiment | Why We Ran It | What It Proved |
+|---|---|---|
+| **1. Anti-Leakage Splits & Vault Guard** | Prevent homology, RNG-stream (`best↔last`), and `test.fasta` peeking from inflating metrics | `50%`-identity clustered splits + frozen `o3_splits.json` ensure unseen families & disjoint test sequences |
+| **2. Length-Mode Audit (`raw` / `filtered` / `crop128`)** | Check whether generators emit `<50` stubs, `==500` cap hits, or shorter medians than Swiss-Prot | Even after removing `==500` caps (`filtered`), length leaks (`0.592`); only `crop128` enforces exact `Len-Only = 0.500` |
+| **3. `Length-Only` & `k-mer` LogReg** | Implement official `SeqGuard_Dataset_and_Baselines.docx` floor & test if word counts suffice | Surface composition stalls at `0.57–0.61` (`filtered`/`crop128`) and collapses cross-generator (`0.50–0.52`) |
+| **4. Real-Only Anomaly Detection (`kNN5`)** | Test whether fitting only on unlabeled Real proteins avoids cross-generator collapse | Works near `LogReg` on `transformer` (`0.591`), but scores **below random (`0.436`)** on `lstm` ("over-average" composition) |
+| **5. Multi-Scale 1D-CNN (from scratch)** | Test whether ordered local sequence motifs (`k=3..15`) break the bag-of-letters ceiling | Beats `LogReg` on `pooled__filtered` (`0.635` vs `0.571`, `p=0.029`), but plateaus from scratch & fails cross-gen (`0.48–0.54`) |
+| **6. Frozen `ESM-2 (8M)` Transfer Learning** | Test whether pretrained protein representations capture long-range evolutionary fold coherence | Jumps to **`0.951`** (`filtered`), **`0.854`** (`crop128`), and generalizes cross-architecture (**`0.890–0.923`**, `p=0.001`) |
+| **7. `16k + 16k` Data-Scaling Ablation** | Isolate whether `1D-CNN` lagged `ESM-2` due to small data (`1k/gen`) vs. missing pretraining | 16× data gives minor gains (`+0.02` to `+0.09`, CNN `0.692`); `ESM-2` stays dominant (**`0.959`**, `+0.267`, `p=0.001`) |
+| **8. Locked Test Blocks 1 & 2 (`test.fasta`)** | Verify unbiased test generalization, frozen calibration, and mutation/truncation robustness | Clean headline benchmark + Adversarial vs. Symmetric Random, BLOSUM62 & Truncation degradation curves |
 
 ---
 
-## 1. Pipeline Foundations & Anti-Leakage Protections (Steps 1–3)
+## 1. Pipeline Foundations & Anti-Leakage Protections
+
+**Why this comes first:** A provenance detector is scientifically invalid if high AUROC comes from memorizing homologous protein families across splits, leaking correlated samples between train and test, or tuning thresholds on the test set. These guardrails guarantee every reported metric reflects genuine generalization.
 
 ### Frozen Corpus Verification
 All four Stage 1 files were verified locally against `notes/data_card.md` via binary SHA-256 checksums before running any O3 experiment:
@@ -42,7 +59,9 @@ Built as a common module for both **Track O2 (MIA)** and **Track O3 (Provenance)
 
 ## 2. Data Audit Findings: The Double-Sided Length Confound
 
-Inspecting the actual Stage 1 splits and Generator A sample FASTAs revealed that the length confound is **two-sided plus interior-shifted**, not only a spike at 500:
+**Why we ran this audit:** Person 1 warned that Generator A failed to emit `<eos>` on `63/1,000` LSTM samples (`==500`), creating an obvious length spike the real corpus lacks. Before training any detector, we audited all lengths across Stage 1 splits and generated FASTAs to make sure our classifiers cannot cheat on trivial length rules — proving the confound is actually **two-sided plus interior-shifted**.
+
+Inspecting the actual Stage 1 splits and Generator A sample FASTAs revealed the full pattern:
 
 | Set | `n` | `< 50` (stubs) | `== 500` (cap hits) | Median Len | Mean Len |
 |---|---:|---:|---:|---:|---:|
@@ -70,7 +89,9 @@ To isolate genuine sequence signal from generator boundary/length artifacts, eve
 
 ---
 
-## 3. Step 4(a) Findings: Length-Only Check & Composition LogReg (`val` only)
+## 3. Length-Only Check & Composition Logistic Regression Baselines (`val` only)
+
+**Why we ran these baselines & what they prove:** First, `SeqGuard_Dataset_and_Baselines.docx` requires a non-pretrained composition (`1-mer` / `1+2-mer`) Logistic Regression baseline as the official floor that deep sequence detectors must beat. Second, running a blindfolded `Length-Only` classifier alongside `1-mer` vs. `1+2-mer` tests (a) how much length alone leaks in each mode (`raw`, `filtered`, `crop128`), (b) whether order-blind residue/dipeptide frequencies already detect AI proteins, and (c) whether linear frequency differences transfer between Transformer and LSTM.
 
 `src/08_o3_baselines.py` evaluated three linear baselines across all `3 × 3 = 9` `(generator, length_mode)` configurations (`StandardScaler + L2 LogisticRegression`, `C ∈ {0.01, 0.1, 1.0, 10.0}` tuned strictly on `val`):
 - **Length-Only Control:** 3 features `[len, len==500, len<50]`.
@@ -100,9 +121,11 @@ To isolate genuine sequence signal from generator boundary/length artifacts, eve
 
 ---
 
-## 4. Step 4(b) Findings: Unsupervised Real-Only Anomaly Detection (`val` only)
+## 4. Unsupervised Real-Only Anomaly Detection Comparison (`val` only)
 
-`src/08b_o3_anomaly.py` tested whether an unsupervised **one-class** detector trained **only on unlabeled Real proteins** from `train.fasta` (`45,461` raw / `45,360` filtered / `39,662` crop128; **zero** AI examples and **zero** labels seen during fitting) could avoid supervised cross-generator collapse:
+**Why we ran this test & what it proves:** Supervised `1+2-mer` LogReg collapsed to coin-flip accuracy when trained on Transformer and tested on LSTM (`0.517`) or vice versa (`0.503`), showing it memorized generator-specific quirks. We tested unsupervised **one-class** anomaly detection (fit strictly on unlabeled `train.fasta` Real proteins, seeing zero AI samples) to check whether *"far from natural proteins = AI"* could detect arbitrary unseen generators without training on AI — proving instead that well-trained generators like LSTM sit *inside* the dense compositional center of natural proteins and defeat pure composition anomaly detection.
+
+`src/08b_o3_anomaly.py` evaluated two detectors trained **only on unlabeled Real proteins** from `train.fasta` (`45,461` raw / `45,360` filtered / `39,662` crop128; **zero** AI examples and **zero** labels seen during fitting):
 - **`MahalanobisDetector`:** Regularized standardized covariance distance (`reg = 1e-3`).
 - **`KNNDistanceDetector` (`k = 5`):** Exact batched Euclidean distance to the 5 nearest Real training proteins in pure NumPy (`float32`), chosen in place of `IsolationForest` because Windows Smart App Control blocked `sklearn.ensemble._hist_gradient_boosting.histogram` locally.
 - Probabilities were calibrated strictly against Real training-set empirical percentiles (`score_to_prob`), preserving raw AUROC without touching AI validation labels. Higher score = farther from `train.fasta` = predicted AI.
@@ -151,8 +174,8 @@ To isolate genuine sequence signal from generator boundary/length artifacts, eve
    Training `knn5_1mer` strictly on `45,360` unlabeled Real proteins (`filtered`) matches or slightly edges supervised `LogReg 1+2m` on `transformer` (**0.591** vs. `0.558`, `p = 0.4645`) and outperforms cross-generator LogReg (`0.503`) without seeing a single AI sequence. However, on `lstm`, every anomaly detector drops **below `0.50`** (`0.436–0.482`), and supervised LogReg significantly beats Anomaly Detection across all three LSTM modes (`p = 0.0010` raw, `0.0190` filtered, `0.0140` crop128).
    *Interpretation:* LSTM (`TV = 2.56%`) generates safe, compositionally generic sequences near the dense centroid of `train.fasta`, whereas the 50%-identity clustered `val.fasta` split contains legitimate specialized natural protein families that sit farther from the training centroid. Assuming "far from Real centroid = AI" therefore fails when the generator under-samples natural compositional diversity.
 
-6. **Empirical case for Step 5 (Sequence-Order Neural Detectors):**
-   Order-blind frequency vectors plateau around `0.56–0.61` AUROC and fail cross-generator generalization. Whether provenance fingerprints exist in **local multi-residue motifs and long-range sequence order** — invisible to `1-mer`/`2-mer` counts — is the exact hypothesis Step 5 (`MultiScale1DCNN` on Colab GPU) is set up to test.
+6. **Empirical case for sequence-order neural detectors:**
+   Order-blind frequency vectors plateau around `0.56–0.61` AUROC and fail cross-generator generalization. Whether provenance fingerprints exist in **local multi-residue motifs and long-range sequence order** — invisible to `1-mer`/`2-mer` counts — is the exact hypothesis tested next with `MultiScale1DCNN` and frozen `ESM-2` on Colab GPU.
 
 ---
 
@@ -171,7 +194,7 @@ We evaluated two 1D-CNN designs of comparable capacity (~170K–191K parameters)
 - **Option B (Alternative — Sequential Residual / ResNet-style):** Three stacked `k = 5` residual blocks (with dilation in block 3) growing receptive field hierarchically.
 
 **Three reasons Option A is stronger for SeqGuard:**
-1. **Direct continuity from Step 4 baselines:** The linear baselines showed that order-blind `1-mer` and `2-mer` statistics stall at `0.56–0.61` AUROC. Option A directly tests the natural next hypothesis: scanning **ordered multi-residue motifs across four spatial scales (`3, 5, 9, 15` residues)** in parallel — spanning tripeptide transitions up to secondary-structure-scale segments (~1–4 α-helical turns).
+1. **Direct continuity from composition baselines:** The linear baselines showed that order-blind `1-mer` and `2-mer` statistics stall at `0.56–0.61` AUROC. Option A directly tests the natural next hypothesis: scanning **ordered multi-residue motifs across four spatial scales (`3, 5, 9, 15` residues)** in parallel — spanning tripeptide transitions up to secondary-structure-scale segments (~1–4 α-helical turns).
 2. **Low-data regularization:** Wide, shallow parallel filter banks (Kim-CNN / Inception style) have short gradient paths and resist overfitting better on `700`–`1,400` positive examples than deeper sequential stacks.
 3. **Complementarity with `ESM-2`:** Our upcoming transfer-learning arm (`facebook/esm2_t6_8M_UR50D`) already provides a **deep 6-layer** pretrained protein representation. Pairing a wide local multi-scale CNN (trained from scratch) with a deep pretrained Transformer backbone gives two genuinely distinct model families rather than two deep architectures.
 
@@ -205,6 +228,8 @@ Rather than training all `3 × 3 = 9` combinations redundantly, `src/09_o3_train
 
 ## 7. Multi-Scale 1D-CNN Validation Findings (`data/processed/o3/cnn_val.json`)
 
+**Why we ran it & what it proves:** Training a compact Multi-Scale 1D-CNN from scratch isolates how much **local residue order and short motifs (`3–15` aa)** help provenance detection *without* any external pretrained protein knowledge. It proves local ordered motifs significantly beat bag-of-letters statistics on `pooled__filtered` (`0.635` vs. `0.571`, `p = 0.0290`), yet still plateau far below reliable screening accuracy and fail cross-architecture transfer (`0.477–0.542`) — motivating pretrained full-sequence representations (`ESM-2`).
+
 All five `MultiScale1DCNN` configurations (`191,041` trainable parameters each) were trained on a Google Colab T4 GPU (~2 minutes wall-clock total) after passing `src/o3_models.py`'s automated self-tests (`test_padding_invariance`, mixed-length shape check, gradient flow, and checkpoint round-trip).
 
 ### 1D-CNN vs. Composition Logistic Regression (`val` only)
@@ -234,6 +259,8 @@ All five `MultiScale1DCNN` configurations (`191,041` trainable parameters each) 
 ---
 
 ## 8. Frozen `ESM-2 (8M)` Transfer-Learning Findings (`data/processed/o3/esm2_val.json`)
+
+**Why we ran it & what it proves:** Since both composition baselines and from-scratch local 1D-CNNs stalled below `0.64` AUROC, we tested whether a **pretrained protein language model (`ESM-2`, 8M)** captures the global, long-range biophysical coherence that small synthetic generators fail to reproduce. It proves pretrained evolutionary embeddings are a massive breakthrough — surging from `0.635 → 0.951` AUROC (`filtered`), holding **`0.854`** even under fixed `128`-aa length-blind cropping, and unlocking strong cross-architecture generalization (**`0.890–0.923`**).
 
 `src/10_o3_esm_probe.py` extracted frozen `640`-d (`320` masked mean + `320` masked std) sequence embeddings from `facebook/esm2_t6_8M_UR50D` (`9,436` unique sequences across all 5 configs, encoded once on Colab T4 GPU) and evaluated both an L2 Linear Probe and a regularized 2-layer MLP Probe (`640 → 128 → 1`).
 
