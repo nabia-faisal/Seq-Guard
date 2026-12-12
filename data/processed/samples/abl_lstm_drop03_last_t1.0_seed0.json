@@ -1,0 +1,36 @@
+{
+  "tag": "lstm_last_t1.0_seed0",
+  "arch": "lstm",
+  "checkpoint": "models/abl_lstm_drop03/last.pt",
+  "checkpoint_epoch": 20,
+  "tokenizer": "residue",
+  "temperature": 1.0,
+  "top_k": null,
+  "seed": 0,
+  "stream_seed": 1615027505,
+  "max_new": 500,
+  "n_requested": 1000,
+  "model_config": {
+    "arch": "lstm",
+    "vocab_size": 24,
+    "n_out": 21,
+    "d_model": 256,
+    "n_layers": 2,
+    "hidden": 600,
+    "pad_id": 0,
+    "tokenizer": "residue",
+    "tokenizer_k": 1
+  },
+  "stats": {
+    "n": 1000,
+    "terminated": 876,
+    "terminated_frac": 0.876,
+    "length_min": 20,
+    "length_median": 340,
+    "length_mean": 323.928,
+    "length_max": 500,
+    "illegal_chars": [],
+    "special_token_text": [],
+    "n_unique": 1000
+  }
+}

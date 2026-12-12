@@ -1,0 +1,38 @@
+{
+  "tag": "transformer_last_t1.0_seed0",
+  "arch": "transformer",
+  "checkpoint": "models/abl_tf_noreg/last.pt",
+  "checkpoint_epoch": 20,
+  "tokenizer": "residue",
+  "temperature": 1.0,
+  "top_k": null,
+  "seed": 0,
+  "stream_seed": 1214283678,
+  "max_new": 500,
+  "n_requested": 1000,
+  "model_config": {
+    "arch": "transformer",
+    "vocab_size": 24,
+    "n_out": 21,
+    "d_model": 256,
+    "n_layers": 6,
+    "n_heads": 8,
+    "d_ff": 1024,
+    "max_len": 502,
+    "pad_id": 0,
+    "tokenizer": "residue",
+    "tokenizer_k": 1
+  },
+  "stats": {
+    "n": 1000,
+    "terminated": 998,
+    "terminated_frac": 0.998,
+    "length_min": 0,
+    "length_median": 307,
+    "length_mean": 289.093,
+    "length_max": 500,
+    "illegal_chars": [],
+    "special_token_text": [],
+    "n_unique": 1000
+  }
+}

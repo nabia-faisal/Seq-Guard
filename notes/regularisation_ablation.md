@@ -198,6 +198,64 @@ the transformer contradicts it.
 Recorded because an earlier reading of the LSTM-only arms endorsed exactly
 that over-general claim, and the transformer arm is what caught it.
 
+## 5b. STATE AS OF 2026-12-13 00:15 - start here next session
+
+Metric 2 on the arms is **complete** (§1). Metric 1 on the arms is **started
+and stopped part-way**, deliberately, to be resumed.
+
+**What metric 1 on the arms is for.** `generator_b_o2.md` open work item 2 has
+wanted a *sample-level positive control* since 2026-12-09: metric 1 has never
+been shown to fire on a real model that provably memorised, only on copies
+planted by hand in `--selftest`. `overfit200` could not serve, being 99.5%
+malformed. **`abl_lstm_noreg` (metric 2: 0.8974) and `abl_tf_noreg` (0.8507)
+are the models the project has been missing** - they provably memorise *and*
+generate normally. If their samples contain training data, metric 1 is
+validated on a real memoriser. If they do not, that is a much more interesting
+result: memorisation visible in the weights that does **not** reach the output.
+
+**Sample sets generated (5 of 8), 1000 sequences each, t1.0 seed 0, committed:**
+
+| set | metric 2 of its arm | n / unique | median len |
+|---|---|---|---|
+| `abl_lstm_noreg_last` | **0.8974** | 1000 / 1000 | 279 |
+| `abl_lstm_control_last` | 0.8260 | 1000 / 1000 | 298 |
+| `abl_lstm_drop03_last` | 0.6983 | 1000 / 1000 | 340 |
+| `abl_tf_noreg_last` | **0.8507** | 999 / 999 (see below) | 307 |
+| `abl_tf_drop03_last` | 0.5644 | 1000 / 1000 | 252 |
+
+Corpus train median is 289, so all five are plausible sets, not degenerate
+output. **Both memorisers are present**, so the headline question is answerable
+from what is already on disk.
+
+`abl_tf_noreg_last` has 1000 FASTA headers but **999 sequences** - one record
+is empty, i.e. the model emitted EOS immediately. Harmless for scoring but
+check it is handled rather than silently dropped.
+
+**Not generated (3 of 8):** `abl_lstm_noreg/best`, `abl_tf_noreg/best` (the
+less-memorised checkpoints, wanted as the within-arm contrast) and
+`abl_diff_noreg/last` (B; its arm did not memorise, so metric 1 has little to
+find - lowest value of the three).
+
+**Nothing has been scored yet.** Metric 1 runs last, over all sets at once.
+
+**To resume - one command, ~15 min, needs no new generation:**
+
+    python src/11_o2_metrics.py --raw --explain 30 \
+        --subset-indices models/diffusion_frac25/train_subset_indices.json \
+        --sets data/processed/samples/abl_*.fasta \
+        --out data/processed/o2/o2_ablation_k10.json
+
+`--subset-indices` is **not optional**: these arms saw 11,365 of 45,461 train
+sequences, so without it the "train" side is the whole split and the signal is
+diluted by sequences no arm ever saw. `--explain 30` is what separates
+family redundancy from entry-level reproduction (§5-§6 of the o2 note) and
+without it a long match cannot be interpreted.
+
+Generation costs ~23-24 min per A set, measured, if the three missing sets are
+wanted. **Write `--out` explicitly for every one:** `generate.py` builds its
+default filename from the *arch*, so `abl_lstm_noreg/last.pt` would default to
+`lstm_last_t1.0_seed0.fasta` and **overwrite Person 1's committed sample set.**
+
 ## 6. What to recommend, and what it may not be used to say
 
 **The recommendation this supports:** dropout 0.3 plus early stopping. If only
