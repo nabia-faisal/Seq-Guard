@@ -19,3 +19,6 @@ Thumbs.db
 SeqGuard_Results*.zip
 SeqGuard_Samples*.zip
 SeqGuard_Checkpoints*.zip
+
+# MMseqs2 scratch - large, and the cluster mapping is kept as splits/clusters.tsv
+data/processed/mmseqs_tmp/
