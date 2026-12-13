@@ -167,6 +167,7 @@ training curves.
 | `o2_k10.json` | the main result: a similarity score for every generated sequence in every sample set, against training and against held-out data. 9 MB because nothing is summarised away — the cut-off for "too similar" is chosen when the report is written, not now |
 | `o2_overfit200_k10.json` | the same, for the deliberately broken control |
 | `o2_selftest_k10.json` | proof the tool works: known copies planted on purpose, and found |
+| `o2_ablation_k10.json` | the same, for the five ablation sample sets. Scored against only the 11,365 train sequences those arms saw. **Found nothing, including on the two arms that provably memorise** — see §5c of `regularisation_ablation.md` before quoting it, and note that every long match in its raw pass is one polyQ entry, not memorisation |
 | `selftest.fasta` | the planted sequences used for that proof |
 | `mia_*.json` | metric 2, one file per checkpoint: every sequence's score plus the attack summary. `mia_diffusion_overfit200_last.json` is the one that proves the metric works — a diffusion model that provably memorised, and the attack finds it |
 

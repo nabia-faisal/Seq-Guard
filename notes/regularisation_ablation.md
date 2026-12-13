@@ -198,10 +198,15 @@ the transformer contradicts it.
 Recorded because an earlier reading of the LSTM-only arms endorsed exactly
 that over-general claim, and the transformer arm is what caught it.
 
-## 5b. STATE AS OF 2026-12-13 00:15 - start here next session
+## 5b. RESOLVED 2026-12-13 - was the resume brief; see §5c for the answer
 
-Metric 2 on the arms is **complete** (§1). Metric 1 on the arms is **started
-and stopped part-way**, deliberately, to be resumed.
+Kept as written because §5c only makes sense against the question it was
+posed to answer. **Metric 1 on the five sets has since been scored** - the
+command below was run as given, took ~2 min not ~15, and wrote
+`data/processed/o2/o2_ablation_k10.json`. Read §5c for the result.
+
+Metric 2 on the arms is **complete** (§1). Metric 1 on the arms was, at the
+time of writing, **started and stopped part-way**, deliberately, to be resumed.
 
 **What metric 1 on the arms is for.** `generator_b_o2.md` open work item 2 has
 wanted a *sample-level positive control* since 2026-12-09: metric 1 has never
@@ -255,6 +260,99 @@ Generation costs ~23-24 min per A set, measured, if the three missing sets are
 wanted. **Write `--out` explicitly for every one:** `generate.py` builds its
 default filename from the *arch*, so `abl_lstm_noreg/last.pt` would default to
 `lstm_last_t1.0_seed0.fasta` and **overwrite Person 1's committed sample set.**
+
+## 5c. Metric 1 on the arms: memorisation in the weights does not reach the output
+
+Run 2026-12-13, the §5b command verbatim, five sets, ~2 min. Raw output in
+`data/processed/o2/o2_ablation_k10.json`, log in `logs/o2_ablation_k10.log`.
+
+**The headline: metric 1 finds nothing, including on the two arms that
+provably memorise.** The train-minus-test containment difference, which is the
+memorisation signal (absolute levels are corpus redundancy and must not be
+reported as memorisation):
+
+| set | metric 2 | containment train - test | lvm median train - test |
+|---|---:|---:|---:|
+| `abl_lstm_noreg_last` | **0.8974** | +0.0001 | +1 |
+| `abl_tf_noreg_last` | **0.8507** | +0.0002 | +2 |
+| `abl_lstm_control_last` | 0.8260 | +0.0017 | +5 |
+| `abl_lstm_drop03_last` | 0.6983 | +0.0016 | +4 |
+| `abl_tf_drop03_last` | 0.5644 | +0.0000 | +0 |
+
+(masked pass; the raw pass is +0.0002 to +0.0038 and is reported below.)
+
+**This is the second branch of §5b's two, and the more interesting one:
+memorisation that metric 2 detects at 0.90 AUROC does not reach the output at
+all.** The two memorisers are, if anything, *lower* on metric 1 than the
+regularised arms. **Metric 1 and metric 2 do not rank the arms the same way,
+and on these five sets they do not correlate at all.** Any write-up that
+treats them as two views of one quantity is wrong; they are two different
+quantities and only metric 2 responds to regularisation.
+
+**Open work item 2 of `generator_b_o2.md` is NOT closed.** It wanted a
+sample-level positive control. These arms were the project's best candidates -
+provable memorisers that generate normally - and metric 1 stayed flat on them.
+So metric 1's null results on A and B (§`o2_k10.json`) still **cannot be
+distinguished from insufficient sensitivity.** Do not report metric 1 as
+evidence of no output-level memorisation until something makes it fire. The
+only remaining candidate is a planted-copy run at a *controlled rate* rather
+than `--selftest`'s hand-planted copies.
+
+### Every long raw-pass match is one polyQ artifact
+
+The raw pass throws up matches up to **79 residues**, which looks alarming and
+is not. **Every single 30+ match in `abl_lstm_drop03`, `abl_lstm_noreg`,
+`abl_tf_drop03` and `abl_tf_noreg` points to the same train entry**, `train
+seq 744`, `sp|Q156A1|ATX8_HUMAN` Ataxin-8. That sequence is **80 residues, 79
+of them Q**:
+
+    MQQQQQQQQQQ...QQQ   (M + 79 Q)
+
+So a "79-residue exact match" is a run of glutamines, i.e. the whole entry is
+one low-complexity tract. `abl_lstm_drop03` alone has 17 such rows.
+
+**The masked pass removes all of them** - zero 30+ matches on those four sets.
+This is a clean validation that SEG masking does the job it was added for, and
+it is the strongest argument yet for **reporting the masked pass as the
+headline and the raw pass as the composition-included control**, never the
+reverse. A reader shown only the raw pass would conclude the drop03 arm
+memorises heavily, which is the opposite of the truth.
+
+### The one candidate that survives masking
+
+`abl_lstm_control_last` has two matches that survive SEG masking, 34 and 35
+residues, each unique to one train entry and absent from test:
+
+    row 140   34 res   -> train 6218   sp|Q8VF66|O5P50_MOUSE  Olfactory receptor 5P50
+    row 895   35 res   -> train 6381   sp|Q8WZ94|OR5P3_HUMAN  Olfactory receptor 5P3
+
+Both are **olfactory receptors**, a large, highly-similar gene family - exactly
+the case §5-§6 of the o2 note says the homology search is needed to
+adjudicate. They are flagged `ENTRY` only because the 50%-identity clustering
+of the splits left one representative each; two OR family members at 34/35
+residues is weak evidence of entry-level reproduction and strong evidence of
+family redundancy.
+
+**Note what makes this awkward:** they come from the *regularised* baseline
+(metric 2 = 0.826), not from either memoriser. If this were memorisation,
+metric 2 would be expected to rank control above noreg, and it does not.
+**Do not report these two rows as memorisation.** They are the single concrete
+thing waiting on Person 1's homology search, and the caveat in
+`generator_b_o2.md` should now name them specifically rather than
+hypothetically.
+
+### Mechanics confirmed
+
+- `abl_tf_noreg`'s empty record was **handled, not silently dropped**: the set
+  is scored and reported throughout as **999 sequences**, not 1000.
+- `--subset-indices` worked as intended: scored against the 11,365 train
+  sequences the arms saw, with the other 34,096 as `train_unseen`, a second
+  control. `train_unseen` tracks `train` closely everywhere, which is the
+  expected shape when the signal is corpus redundancy rather than training
+  exposure.
+- Index build: 37s masked, 22s raw. Scoring itself is seconds per set. **The
+  ~15 min estimate in §5b was wrong by an order of magnitude** - metric 1 on
+  five sets is a 2-minute job, so there is no cost reason to defer it again.
 
 ## 6. What to recommend, and what it may not be used to say
 
