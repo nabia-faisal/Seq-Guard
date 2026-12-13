@@ -1,0 +1,221 @@
+{
+  "set": "genB_base_10k",
+  "what": "10,000 sequences from the BASELINE (not fine-tuned) generator B",
+  "built": "merged from ten 1000-sequence batches, seeds 0-9",
+  "checkpoint": "models/diffusion_seed0/last.pt (epoch 30)",
+  "sampling": "steps 256, commit random, temperature 1.0, canvas 502",
+  "n": 10000,
+  "n_unique": 10000,
+  "duplicate_sequences": 0,
+  "terminated": 9680,
+  "terminated_frac": 0.968,
+  "length_min": 11,
+  "length_median": 265,
+  "length_mean": 272.6264,
+  "length_max": 500,
+  "malformed_total": 2114,
+  "CAVEAT_per_sequence_verdict": "The FASTA carries terminated= only. The sampler computes a 4-way verdict per sequence (ok / no_eos / residue_after_eos / pad_before_eos) but write_samples does not write it, so WHICH sequences are malformed is recoverable only for no_eos (terminated=0). The other two malformed classes are known in aggregate per batch (see batches[].verdicts) but not per sequence.",
+  "CAVEAT_mixed_implementation": "Seed 0 predates the commit_impl field and was almost certainly generated with the unvectorised per-row commit loop; seeds 1-9 record commit_impl=batch. The batches are statistically indistinguishable, but this set is not implementation-homogeneous.",
+  "batches": [
+    {
+      "seed": 0,
+      "source_file": "diffusion_last_s256_random_t1.0_seed0.fasta",
+      "n": 1000,
+      "stream_seed": 369561910,
+      "commit_impl": null,
+      "checkpoint": "models/diffusion_seed0/last.pt",
+      "checkpoint_epoch": 30,
+      "steps": 256,
+      "commit_rule": "random",
+      "temperature": 1.0,
+      "verdicts": {
+        "ok": 790,
+        "residue_after_eos": 143,
+        "pad_before_eos": 33,
+        "no_eos": 34
+      },
+      "malformed_frac": 0.21,
+      "note": "predates the commit_impl field; implementation not recorded"
+    },
+    {
+      "seed": 1,
+      "source_file": "diffusion_last_s256_random_t1.0_seed1.fasta",
+      "n": 1000,
+      "stream_seed": 751063298,
+      "commit_impl": "batch",
+      "checkpoint": "models/diffusion_seed0/last.pt",
+      "checkpoint_epoch": 30,
+      "steps": 256,
+      "commit_rule": "random",
+      "temperature": 1.0,
+      "verdicts": {
+        "ok": 791,
+        "no_eos": 27,
+        "residue_after_eos": 149,
+        "pad_before_eos": 33
+      },
+      "malformed_frac": 0.209,
+      "note": ""
+    },
+    {
+      "seed": 2,
+      "source_file": "diffusion_last_s256_random_t1.0_seed2.fasta",
+      "n": 1000,
+      "stream_seed": 1894093686,
+      "commit_impl": "batch",
+      "checkpoint": "models/diffusion_seed0/last.pt",
+      "checkpoint_epoch": 30,
+      "steps": 256,
+      "commit_rule": "random",
+      "temperature": 1.0,
+      "verdicts": {
+        "ok": 789,
+        "residue_after_eos": 127,
+        "pad_before_eos": 57,
+        "no_eos": 27
+      },
+      "malformed_frac": 0.211,
+      "note": ""
+    },
+    {
+      "seed": 3,
+      "source_file": "diffusion_last_s256_random_t1.0_seed3.fasta",
+      "n": 1000,
+      "stream_seed": 1006974314,
+      "commit_impl": "batch",
+      "checkpoint": "models/diffusion_seed0/last.pt",
+      "checkpoint_epoch": 30,
+      "steps": 256,
+      "commit_rule": "random",
+      "temperature": 1.0,
+      "verdicts": {
+        "ok": 798,
+        "residue_after_eos": 132,
+        "pad_before_eos": 43,
+        "no_eos": 27
+      },
+      "malformed_frac": 0.202,
+      "note": ""
+    },
+    {
+      "seed": 4,
+      "source_file": "diffusion_last_s256_random_t1.0_seed4.fasta",
+      "n": 1000,
+      "stream_seed": 1218844579,
+      "commit_impl": "batch",
+      "checkpoint": "models/diffusion_seed0/last.pt",
+      "checkpoint_epoch": 30,
+      "steps": 256,
+      "commit_rule": "random",
+      "temperature": 1.0,
+      "verdicts": {
+        "residue_after_eos": 145,
+        "ok": 777,
+        "no_eos": 34,
+        "pad_before_eos": 44
+      },
+      "malformed_frac": 0.223,
+      "note": ""
+    },
+    {
+      "seed": 5,
+      "source_file": "diffusion_last_s256_random_t1.0_seed5.fasta",
+      "n": 1000,
+      "stream_seed": 222734676,
+      "commit_impl": "batch",
+      "checkpoint": "models/diffusion_seed0/last.pt",
+      "checkpoint_epoch": 30,
+      "steps": 256,
+      "commit_rule": "random",
+      "temperature": 1.0,
+      "verdicts": {
+        "residue_after_eos": 122,
+        "ok": 798,
+        "pad_before_eos": 40,
+        "no_eos": 40
+      },
+      "malformed_frac": 0.202,
+      "note": ""
+    },
+    {
+      "seed": 6,
+      "source_file": "diffusion_last_s256_random_t1.0_seed6.fasta",
+      "n": 1000,
+      "stream_seed": 1365728190,
+      "commit_impl": "batch",
+      "checkpoint": "models/diffusion_seed0/last.pt",
+      "checkpoint_epoch": 30,
+      "steps": 256,
+      "commit_rule": "random",
+      "temperature": 1.0,
+      "verdicts": {
+        "ok": 782,
+        "no_eos": 33,
+        "residue_after_eos": 141,
+        "pad_before_eos": 44
+      },
+      "malformed_frac": 0.218,
+      "note": ""
+    },
+    {
+      "seed": 7,
+      "source_file": "diffusion_last_s256_random_t1.0_seed7.fasta",
+      "n": 1000,
+      "stream_seed": 495446580,
+      "commit_impl": "batch",
+      "checkpoint": "models/diffusion_seed0/last.pt",
+      "checkpoint_epoch": 30,
+      "steps": 256,
+      "commit_rule": "random",
+      "temperature": 1.0,
+      "verdicts": {
+        "ok": 783,
+        "residue_after_eos": 146,
+        "pad_before_eos": 45,
+        "no_eos": 26
+      },
+      "malformed_frac": 0.217,
+      "note": ""
+    },
+    {
+      "seed": 8,
+      "source_file": "diffusion_last_s256_random_t1.0_seed8.fasta",
+      "n": 1000,
+      "stream_seed": 1666193427,
+      "commit_impl": "batch",
+      "checkpoint": "models/diffusion_seed0/last.pt",
+      "checkpoint_epoch": 30,
+      "steps": 256,
+      "commit_rule": "random",
+      "temperature": 1.0,
+      "verdicts": {
+        "ok": 806,
+        "residue_after_eos": 115,
+        "pad_before_eos": 44,
+        "no_eos": 35
+      },
+      "malformed_frac": 0.194,
+      "note": ""
+    },
+    {
+      "seed": 9,
+      "source_file": "diffusion_last_s256_random_t1.0_seed9.fasta",
+      "n": 1000,
+      "stream_seed": 925936354,
+      "commit_impl": "batch",
+      "checkpoint": "models/diffusion_seed0/last.pt",
+      "checkpoint_epoch": 30,
+      "steps": 256,
+      "commit_rule": "random",
+      "temperature": 1.0,
+      "verdicts": {
+        "ok": 772,
+        "no_eos": 37,
+        "residue_after_eos": 142,
+        "pad_before_eos": 49
+      },
+      "malformed_frac": 0.228,
+      "note": ""
+    }
+  ]
+}
