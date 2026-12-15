@@ -51,7 +51,7 @@ We compare six progressively richer model families:
 3. **`LogReg 1+2-mer` (Linear Compositional Baseline):** L2-regularized logistic regression over normalized 1-mer (`20` features) + 2-mer dipeptide (`400` features) frequencies (`420`-D total).
 4. **`1D-CNN (191K)` (Trained-from-Scratch Motif Detector):** Multi-scale 1D TextCNN (Kim, 2014) over learnable 24-token-to-64-channel amino-acid embeddings with parallel convolutions (`k = 3, 5, 7`), masked global average pooling (ignoring `<pad>` tokens), and binary classification head (`191K` parameters).
 5. **`ESM-2 (8M) Linear` (Frozen pLM Representation Probe):** L2-regularized logistic regression on frozen `facebook/esm2_t6_8M_UR50D` (`320`-D) sequence representations (mean-pooled residue embeddings concatenated with standard deviation, yielding `640`-D representations).
-6. **`ESM-2 (8M) MLP` (Primary SeqGuard Detector):** 2-layer regularized MLP (`640 -> 256 -> 128 -> 1`, LayerNorm, GELU, Dropout) trained on the `640`-D frozen `ESM-2 (8M)` embeddings with early stopping on `val` AUROC and `val`-fitted temperature scaling.
+6. **`ESM-2 (8M) MLP` (Primary SeqGuard Detector):** Compact regularized MLP (`StandardScaler + Linear(640 -> 128) -> LayerNorm -> GELU -> Dropout(0.3) -> Linear(128 -> 1)`, `82,433` trainable parameters) trained on the `640`-D frozen `ESM-2 (8M)` embeddings with early stopping on `val` AUROC and `val`-fitted temperature scaling.
 
 ---
 
