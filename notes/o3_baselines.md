@@ -489,6 +489,48 @@ Evaluated **once** on `test.fasta` + the held-out `15%` `16k` synthetic test spl
    At `t=1.3`, surface k-mer distributions flatten toward higher entropy (`med_len` drops `279 → 210` aa), causing `LogReg` to collapse and invert (`0.629 → 0.413`, `Δ=-0.217`, `p=0.0010`) and `1D-CNN` to drop `-0.086` (`0.665 → 0.578`). In stark contrast, **`ESM-2` stays rock-solid (`0.937` MLP `-0.015`; `0.928` Linear `-0.007`, statistically indistinguishable from `t=1.0` at `p = 0.2168`, and LSTM `ESM-2 MLP` `p = 0.1518`)** because higher temperature breaks fine-grained biophysical coherence rather than restoring it.
 3. **Cross-RNG seed reproducibility verified:** Evaluating `best@t1.0` (`seed=0` samples) reproduces Block 1 (`seed=100` samples) within `0.002` AUROC (`0.952` vs. `0.954` on `ESM-2 MLP`).
 
+---
+
+### Block 3: Locked Test Bidirectional Cross-Generator Generalization (`A ↔ B` & `Trans ↔ LSTM`, `test_block3_crossgen.json`)
+
+**Provenance & Anti-Leakage Verification (Person 2 Baseline Diffusion B):**
+- **Source:** `data/processed/samples/genB_base_10k.fasta` (`origin/generator-b-and-memorisation-audit`, commit `b532b72`, H2 handoff from Person 2) — Baseline Discrete Diffusion (`models/diffusion_seed0/last.pt`, epoch 30, `steps=256`, `commit=random`, `temperature=1.0`, seeds `0–9`).
+- **Audit:** `10,000 / 10,000` unique canonical 20-AA sequences; `9,985` pass `filtered` (`50–499` aa); **`0`** exact sequence overlap with real `train.fasta`, `val.fasta`, or `test.fasta`.
+- **Splits (`70 / 15 / 15` 1:1 with natural `splits/`):** `13,974` train (`6,987` Real + `6,987` AI), `2,998` val (`1,499` + `1,499`), and `2,998` locked test (`1,499` + `1,499`). Generator B detectors (`LogReg`, `1D-CNN`, `ESM-2 Linear`, `ESM-2 MLP`) were trained from scratch on Diffusion B `train`/`val` with thresholds and temperature scaling frozen solely on B `val`.
+
+#### Table 1: Cross-Family Generalization (`Autoregressive Generator A ↔ Diffusion Generator B`, `filtered`)
+
+| Train → Test | `n_test` | `LogReg 1+2-mer` | `1D-CNN (191K)` | `ESM-2 Linear` | **`ESM-2 MLP` AUROC [95% CI]** | MLP Acc | MLP F1 | MLP ECE | Brier | TPR@Val5% (Emp FPR) |
+| --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | --- |
+| `A (16k) → A (test)` | 9,214 | 0.634 [0.623, 0.646] | 0.685 [0.674, 0.696] | 0.938 [0.933, 0.942] | **0.954** [0.950, 0.958] | 0.880 | 0.882 | 0.011 | 0.084 | 0.769 (`0.063`) |
+| `A (16k) → B (Diffusion)` | 2,998 | 0.557 [0.536, 0.579] | 0.696 [0.679, 0.716] | 0.974 [0.969, 0.979] | **0.978** [0.973, 0.982] | 0.914 | 0.918 | 0.033 | 0.061 | **0.871** (`0.056`) |
+| `B (Diffusion) → B (test)` | 2,998 | 0.758 [0.740, 0.776] | 0.848 [0.835, 0.861] | 0.991 [0.989, 0.993] | **0.993** [0.991, 0.994] | 0.960 | 0.960 | 0.010 | 0.032 | **0.963** (`0.046`) |
+| `B (Diffusion) → A (test)` | 9,214 | 0.519 [0.507, 0.531] | 0.608 [0.597, 0.620] | 0.894 [0.888, 0.901] | **0.896** [0.889, 0.902] | 0.730 | 0.660 | 0.210 | 0.214 | 0.499 (`0.057`) |
+
+- **Paired significance (`ESM-2 MLP` vs `1D-CNN` / `LogReg`):**
+  - `A → B`: `+0.2814 [+0.2615, +0.2991]` vs CNN, `+0.4202 [+0.3988, +0.4403]` vs LogReg (both `p = 0.0010`).
+  - `B → B`: `+0.1450 [+0.1315, +0.1576]` vs CNN (`ep 17/20` best val `0.8503`), `+0.2343` vs LogReg (`p = 0.0010`).
+  - `B → A`: `+0.2878 [+0.2761, +0.2987]` vs CNN, `+0.3763 [+0.3636, +0.3891]` vs LogReg (both `p = 0.0010`).
+- **Per-architecture `B → A` breakdown (`filtered`):**
+  - `B → Transformer` (`n=4,748`): `LogReg 0.524` | `1D-CNN 0.650` | `ESM-2 Lin 0.912` | **`ESM-2 MLP 0.920 [0.912, 0.927]`** (`TPR@5% 0.589`, `ECE 0.166`).
+  - `B → LSTM` (`n=4,466`): `LogReg 0.521` | `1D-CNN 0.556` | `ESM-2 Lin 0.870` | **`ESM-2 MLP 0.867 [0.856, 0.877]`** (`TPR@5% 0.403`, `ECE 0.254`).
+
+#### Table 2: Within-A Locked-Test Transfer (`Transformer ↔ LSTM`, Unseen `16k` Locked Test Sets, `filtered`)
+
+| Train → Test | `n_test` | `LogReg 1+2-mer` | `1D-CNN (191K)` | `ESM-2 Linear` | **`ESM-2 MLP` AUROC [95% CI]** | MLP Acc | TPR@Val5% |
+| --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| `Transformer → Transformer` | 4,748 | 0.587 [0.572, 0.603] | 0.643 [0.628, 0.659] | 0.908 [0.900, 0.916] | **0.939** [0.933, 0.945] | 0.872 | 0.700 |
+| `Transformer → LSTM` | 4,466 | 0.487 [0.471, 0.504] | 0.497 [0.481, 0.514] | 0.843 [0.830, 0.853] | **0.872** [0.862, 0.881] | 0.781 | 0.443 |
+| `LSTM → Transformer` | 4,748 | 0.506 [0.490, 0.522] | 0.470 [0.454, 0.486] | 0.873 [0.863, 0.882] | **0.886** [0.877, 0.894] | 0.796 | 0.501 |
+| `LSTM → LSTM` | 4,466 | 0.643 [0.627, 0.658] | 0.640 [0.624, 0.656] | 0.897 [0.887, 0.906] | **0.903** [0.894, 0.912] | 0.821 | 0.545 |
+
+- Cross-architecture paired `ESM-2 MLP` gain over `1D-CNN`: `T → L = +0.3748` (`p = 0.0010`), `L → T = +0.4155` (`p = 0.0010`).
+
+#### Key Conclusions From Block 3
+1. **Zero-shot cross-family transfer succeeds for `ESM-2` (`0.978` `A → B`), proving the pLM learns family-agnostic naturalness:** Even though `checkpoints_16k` never saw a single diffusion protein during training, **`ESM-2 MLP` jumped to `0.978 [0.973, 0.982]` AUROC and `87.1%` TPR@5%FPR on Baseline Diffusion B** — whereas `LogReg 1+2-mer` dropped from `0.634` (`A → A`) down to **`0.557`** (`5.9%` TPR@5%FPR), failing near-completely across paradigms.
+2. **Striking directional asymmetry & calibration shift (`A → B = 0.978 / ECE 0.033` vs `B → A = 0.896 / ECE 0.210`):** Baseline Diffusion B leaves stronger local and structural artifacts than Autoregressive A (`B → B` reaches `0.993` for `ESM-2 MLP`, `0.848` for `1D-CNN`, and `0.758` for `LogReg`, consistent with Person 2's `21.1%` malformed-canvas rate in `genB_base_10k.json`). Crucially, training on the **harder** autoregressive generator (`A`) builds a tighter boundary around genuine naturalness that transfers effortlessly to Diffusion B (`ECE = 0.033`). Conversely, training only on the **easier** diffusion generator (`B`) still ranks A well (`0.896` overall, `0.920` on Transformer, `0.867` on LSTM) **but suffers severe probability miscalibration (`ECE = 0.210`, `Acc = 0.730`, `TPR@5% = 0.499`)** because harder autoregressive sequences (especially LSTM) resemble natural proteins more closely than malformed diffusion canvases.
+3. **Within-A locked-test confirms earlier `val` findings (`LogReg`/`1D-CNN` collapse; `ESM-2` holds):** On unseen `16k` test splits, compositional `LogReg` and scratch `1D-CNN` collapse identically to random chance (`0.470–0.506` AUROC) whenever tested across `Transformer ↔ LSTM`, while `ESM-2 MLP` preserves **`0.872–0.886`** (`+0.37` to `+0.42` AUROC over `1D-CNN`, `p = 0.0010`).
+
 ### Generated Report Figures (`notes/figures/`, `src/12_o3_figures.py`)
 - `fig1_model_ladder_test.png` — Block 1 Locked Test AUROC `[95% CI]` (`filtered` vs. `crop128`)
 - `fig2_roc_pr_and_scores.png` — ROC curves, Precision-Recall curves & `1D-CNN` vs. `ESM-2 MLP` score histograms
@@ -497,16 +539,18 @@ Evaluated **once** on `test.fasta` + the held-out `15%` `16k` synthetic test spl
 - `fig5_evasion_tpr_at_5fpr.png` — Adversarial TPR at frozen `5%`-FPR biosecurity cutoff across perturbation levels
 - `fig6_data_scaling_1k_vs_16k.png` — `1k` vs. `16k` data-scaling comparison on exact same val set
 - `fig7_length_trap_and_crossgen_val.png` — Length-trap control (`raw`/`filtered`/`crop128`) & `Trans ↔ LSTM` transfer
+- `fig8_crossgen_heatmap.png` — Block 3 Bidirectional Cross-Generator (`A ↔ B` & `Trans ↔ LSTM`) heatmaps & model comparison
 - `fig9_block4_shifts.png` — Block 4 Overfitting (`best` vs. `last`) & Temperature Shift (`t=1.0 → 1.3`) breakdown
 
 ---
 
 ## 11. Caveats, Limitations & Environment Notes
 
-- **Validation vs. locked test workflow:** Sections 2–9 report `val`-only development/ablation numbers; Section 10 evaluates `test.fasta` once (`src/11_o3_evaluate.py`) with all hyperparameters, temperatures, and thresholds frozen on `val`.
+- **Validation vs. locked test workflow:** Sections 2–9 report `val`-only development/ablation numbers; Section 10 evaluates `test.fasta` once (`src/11_o3_evaluate.py`, `src/11b_o3_block4_shifts.py`, `src/11c_o3_crossgen.py`) with all hyperparameters, temperatures, and thresholds frozen on `val`.
 - **Single-seed (`seed=0`) caveat:** Consistent with Stage 1 Generator A (`seed=0`), O3 runs default to `seed=0` rather than a 3-seed sweep, mitigated with 1,000-replicate stratified bootstrap 95% CIs and paired significance tests.
+- **Generator B (`genB_base_10k.json`) caveats from Person 2:** (1) `2,114 / 10,000` (`21.1%`) sequences had malformed raw sampler verdicts (`no_eos` = `320`, plus `residue_after_eos` / `pad_before_eos` tracked per-batch rather than per-sequence); and (2) `seed=0` (`1,000` seqs) predates `commit_impl=batch` used in `seeds 1–9` (`9,000` seqs), though median (`265`) and mean (`272.4` vs `272.7`) lengths match cleanly. Baseline Diffusion B artifacts explain why `B → B` reaches `0.993` and why `B`-only training under-calibrates on harder Generator A (`ECE = 0.210`).
 - **Sample budget (`1k` vs. `16k`):** Splitting Stage 1's `1,000`-sequence sets `70/15/15` yields `700` Train / `150` Val / `150` Test per generator (`1,400 / 300 / 300` pooled), producing `±0.05–0.07` CI half-widths on single-generator `val`. Section 9 addresses this cleanly by scaling `seed=100` samples to `16,000`/generator (`22,400 / 4,800 / 4,800` pooled), confirming the ranking and narrowing CIs to `±0.004–0.012`.
-- **Local Windows Application Control (`WinError 4551`):** Windows Smart App Control on the local workstation blocks `torch` (`torch_python.dll`) and `sklearn.ensemble` (`_hist_gradient_boosting.histogram`). Non-torch steps (and offline figure plotting via `src/12_o3_figures.py`) run locally in `.venv`; PyTorch sampling, neural tests, GPU training & locked test scoring run on Google Colab (`src/o3_train_colab.ipynb`, `src/o3_esm_colab.ipynb`, `src/o3_generate_colab.ipynb`, `src/o3_scale16k_colab.ipynb`, `src/o3_eval_colab.ipynb`).
+- **Local Windows Application Control (`WinError 4551`):** Windows Smart App Control on the local workstation blocks `torch` (`torch_python.dll`) and `sklearn.ensemble` (`_hist_gradient_boosting.histogram`). Non-torch steps (and offline figure plotting via `src/12_o3_figures.py`) run locally in `.venv`; PyTorch sampling, neural tests, GPU training & locked test scoring run on Google Colab (`src/o3_train_colab.ipynb`, `src/o3_esm_colab.ipynb`, `src/o3_generate_colab.ipynb`, `src/o3_scale16k_colab.ipynb`, `src/o3_eval_colab.ipynb`, `src/o3_block4_colab.ipynb`, `src/o3_crossgen_colab.ipynb`, `src/o3_demo_colab.ipynb`).
 
 ---
 
@@ -522,17 +566,23 @@ Evaluated **once** on `test.fasta` + the held-out `15%` `16k` synthetic test spl
 .\.venv\Scripts\python.exe src/10b_o3_scale16k.py --dry-run
 .\.venv\Scripts\python.exe src/11_o3_evaluate.py --dry-run
 .\.venv\Scripts\python.exe src/11b_o3_block4_shifts.py --dry-run
+.\.venv\Scripts\python.exe src/11c_o3_crossgen.py --dry-run
+.\.venv\Scripts\python.exe src/o3_demo.py --self-test
 
 # Google Colab GPU — 1D-CNN & Frozen ESM-2 (1k sets)
 python src/o3_models.py
 python src/09_o3_train_detector.py --run-suite --ckpt-root models/o3 --out-json data/processed/o3/cnn_val.json
 python src/10_o3_esm_probe.py --run-suite --ckpt-root models/o3 --out-json data/processed/o3/esm2_val.json
 
-# Google Colab GPU — Fast 16k+16k generation, data-scaling ablation & locked test Blocks 1, 2, 4
+# Google Colab GPU — Fast 16k+16k generation, data-scaling ablation & locked test Blocks 1, 2, 3, 4
 python src/o3_fast_generate.py --arch both --out-dir /content/drive/MyDrive/SeqGuard_O3/samples_16k
 python src/10b_o3_scale16k.py --out-json data/processed/o3/scale16k_val.json
 python src/11_o3_evaluate.py --out-json data/processed/o3/test_blocks12.json
+python src/11c_o3_crossgen.py --gen-b-baseline /content/genB_base_10k.fasta --out-json data/processed/o3/test_block3_crossgen.json
 python src/11b_o3_block4_shifts.py --out-json data/processed/o3/test_block4_shifts.json
+
+# Live Showcase Demo (CPU or GPU, zero Drive required via bundled models/o3/ probe)
+python src/o3_demo.py --showcase
 
 # Local (.venv) — Generate all 300-DPI report & presentation figures
 .\.venv\Scripts\python.exe src/12_o3_figures.py

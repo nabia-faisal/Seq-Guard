@@ -153,30 +153,34 @@ In synthesis-screening evasion scenarios, adversaries alter AI-generated sequenc
 ---
 
 ### 4.3 Block 3: Bidirectional Cross-Generator Generalization (`A <-> B`)
-A critical question for deployment is whether a detector trained on autoregressive **Generator A** (Person 1: Transformer + LSTM) generalizes zero-shot to a qualitatively different generative paradigm such as **Generator B** (Person 2: Discrete Diffusion), and reciprocally whether a diffusion-trained detector transfers back to Generator A.
+A critical deployment requirement is whether a detector trained on autoregressive **Generator A** (Person 1: Transformer + LSTM) generalizes zero-shot to a completely different generative paradigm such as **Generator B** (Person 2: Discrete Diffusion, `genB_base_10k.fasta`, commit `b532b72` on `generator-b-and-memorisation-audit`, `models/diffusion_seed0/last.pt` ep 30, `10,000` unique sequences, `9,985` `filtered`, `0` overlap with real splits), and reciprocally whether a diffusion-trained detector transfers back to Generator A (`test_block3_crossgen.json`).
 
-**Already-verified cross-architecture evidence (within Generator A on `1k` `val`, `filtered`):**
-Zero-shot cross-architecture generalization between Transformer and LSTM already highlighted the gap between compositional models and ESM-2:
+**Table 1: Locked Cross-Family Generalization (`Autoregressive Generator A <-> Diffusion Generator B`, `filtered`):**
 
-| Train Arch -> Test Arch (`val`, `filtered`) | `LogReg 1+2-mer` | `1D-CNN (191K)` | `ESM-2 Linear` | `ESM-2 MLP` |
-| --- | ---: | ---: | ---: | ---: |
-| `Transformer -> LSTM` | 0.517 | 0.542 | 0.870 | **0.890** |
-| `LSTM -> Transformer` | 0.503 | 0.477 | 0.896 | **0.923** |
+| Train Generator -> Locked Test Generator | `n_test` | `LogReg 1+2-mer` | `1D-CNN (191K)` | `ESM-2 Linear` | **`ESM-2 MLP` [95% CI]** | MLP Acc / ECE / TPR@5% |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| `Gen A (16k) -> Gen A (test)` | 9,214 | 0.634 | 0.685 | 0.938 | **0.954** `[0.950, 0.958]` | `0.880 / 0.011 / 0.769` |
+| `Gen A (16k) -> Gen B (Diffusion)` | 2,998 | 0.557 | 0.696 | 0.974 | **0.978** `[0.973, 0.982]` | `0.914 / 0.033 / 0.871` |
+| `Gen B (Diffusion) -> Gen B (test)` | 2,998 | 0.758 | 0.848 | 0.991 | **0.993** `[0.991, 0.994]` | `0.960 / 0.010 / 0.963` |
+| `Gen B (Diffusion) -> Gen A (test)` | 9,214 | 0.519 | 0.608 | 0.894 | **0.896** `[0.889, 0.902]` | `0.730 / 0.210 / 0.499` |
 
-Compositional models (`LogReg`, `1D-CNN`) failed completely to transfer across decoding architectures (`0.477–0.542`), whereas `ESM-2 MLP` transferred zero-shot at **`0.890–0.923` AUROC**.
+Per-architecture `B -> A` zero-shot breakdown (`filtered`): `B -> Transformer` (`n=4,748`: `LogReg 0.524`, `1D-CNN 0.650`, `ESM-2 Lin 0.912`, **`ESM-2 MLP 0.920 [0.912, 0.927]`**, `TPR@5% = 0.589`, `ECE = 0.166`) vs. `B -> LSTM` (`n=4,466`: `LogReg 0.521`, `1D-CNN 0.556`, `ESM-2 Lin 0.870`, **`ESM-2 MLP 0.867 [0.856, 0.877]`**, `TPR@5% = 0.403`, `ECE = 0.254`). On all cross-family evaluations (`A -> B`, `B -> B`, `B -> A`), `ESM-2 MLP` beats both `1D-CNN` and `LogReg` by `+0.1450` to `+0.4202` AUROC (`p = 0.0010`).
 
-**Final Locked `A <-> B` Matrix (Ready to Run upon Delivery of Person 2's `10,000` Baseline Diffusion Sequences):**  
-The complete bidirectional pipeline (`src/11c_o3_crossgen.py`, `src/o3_crossgen_colab.ipynb`, and `make_fig8_crossgen_heatmap` in `src/12_o3_figures.py`) is pre-built, dry-run verified, and configured to run exact 70/15/15 `7,000 / 1,500 / 1,500` splits of Generator B alongside locked `splits/test.fasta`, optionally evaluating Person 2's fine-tuned Generator B checkpoint (`--gen-b-finetuned`) as an OOD stress slice:
+**Table 2: Within-A Locked-Test Cross-Architecture Transfer (`Transformer <-> LSTM`, Unseen `16k` Test Sets, `filtered`):**
 
-| Train Generator -> Locked Test Generator | `LogReg 1+2-mer` | `1D-CNN (191K)` | `ESM-2 Linear` | `ESM-2 MLP` |
-| --- | ---: | ---: | ---: | ---: |
-| `Gen A (Transformer+LSTM) -> Gen A` | 0.634 | 0.685 | 0.938 | **0.954** |
-| `Gen A -> Gen B (Baseline Diffusion)` | *[Pending `test_block3_crossgen.json`]* | *[Pending]* | *[Pending]* | *[Pending]* |
-| `Gen B -> Gen B (Baseline Diffusion)` | *[Pending `test_block3_crossgen.json`]* | *[Pending]* | *[Pending]* | *[Pending]* |
-| `Gen B -> Gen A (Transformer+LSTM)` | *[Pending `test_block3_crossgen.json`]* | *[Pending]* | *[Pending]* | *[Pending]* |
-| `Gen A -> Gen B (Fine-Tuned Diffusion, optional)` | *[Pending]* | *[Pending]* | *[Pending]* | *[Pending]* |
+| Train Arch -> Locked Test Arch | `n_test` | `LogReg 1+2-mer` | `1D-CNN (191K)` | `ESM-2 Linear` | **`ESM-2 MLP` [95% CI]** | MLP TPR@5% |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| `Transformer -> Transformer` | 4,748 | 0.587 | 0.643 | 0.908 | **0.939** `[0.933, 0.945]` | 0.700 |
+| `Transformer -> LSTM` | 4,466 | 0.487 | 0.497 | 0.843 | **0.872** `[0.862, 0.881]` | 0.443 |
+| `LSTM -> Transformer` | 4,748 | 0.506 | 0.470 | 0.873 | **0.886** `[0.877, 0.894]` | 0.501 |
+| `LSTM -> LSTM` | 4,466 | 0.643 | 0.640 | 0.897 | **0.903** `[0.894, 0.912]` | 0.545 |
 
-*(Figure placeholder: `figures/fig8_crossgen_heatmap.png` `[Pending Block 3 run]` — rendered automatically by `src/12_o3_figures.py` once `data/processed/o3/test_block3_crossgen.json` is generated.)*
+**Key findings from Block 3:**
+1. **Family-agnostic zero-shot detection (`A -> B = 0.978` AUROC):** Without seeing a single diffusion sequence during training, `ESM-2 MLP` detects Baseline Diffusion B at **`0.978 [0.973, 0.982]`** (`TPR@Val5%FPR = 87.1%`, `ECE = 0.033`), whereas `LogReg 1+2-mer` drops to `0.557` (`5.9%` TPR).
+2. **Directional asymmetry & calibration shift (`A -> B = 0.978 / ECE 0.033` vs. `B -> A = 0.896 / ECE 0.210`):** Baseline Diffusion B leaves stronger distributional artifacts (`B -> B = 0.993`; `1D-CNN = 0.848`; `LogReg = 0.758`), consistent with Person 2's `21.1%` malformed-canvas caveat (`2,114/10,000` raw canvases with `no_eos`, `residue_after_eos`, or `pad_before_eos`). Training on the **harder** autoregressive generator (`A`) teaches a sharper natural-protein boundary that transfers cleanly zero-shot (`ECE = 0.033`); training solely on the **easier** diffusion generator (`B`) retains strong discrimination on A (`0.896`) but suffers severe probability miscalibration (`ECE = 0.210`, `Acc = 0.730`, `TPR@5% = 0.499`) against harder autoregressive outputs (`LSTM = 0.867`).
+3. **Within-A compositional failure:** Both `LogReg` (`0.487–0.506`) and `1D-CNN` (`0.470–0.497`) fail completely at zero-shot `Transformer <-> LSTM` transfer, while `ESM-2 MLP` retains **`0.872–0.886`** (`p = 0.0010`).
+
+![Bidirectional cross-generator generalization heatmaps (A <-> B and Transformer <-> LSTM)](figures/fig8_crossgen_heatmap.png)
 
 ---
 
@@ -206,8 +210,8 @@ While `LogReg` collapses under temperature shift (`0.629 -> 0.413`, inverting be
 ### 5.1 Scientific & Practical Limitations
 1. **Short-sequence ceiling (`crop128` and `25%` truncation):** Removing global length and C-terminal context drops `ESM-2 MLP` `TPR@Val5%FPR` from `0.769` (`filtered`) to `0.401` (`crop128`) and `0.414` (`25%` truncated, `69` aa). Passive detection requires sufficient sequence context (`>=128` aa) to achieve strong true-positive rates at low false-alarm budgets.
 2. **Unsupervised anomaly detection insufficiency:** Simple distance-based kNN density in composition space failed (`0.532` AUROC on test; `0.436` on LSTM val) because modern neural generators match global amino-acid frequencies closely; discriminative pLM representations are necessary.
-3. **Benign-domain scope:** Detectors were evaluated strictly on the 10-organism non-pathogenic corpus; generalization to unseen taxonomic clades, membrane proteins, or de-novo diffusion (Block 3) must always respect homology and organism allowlists.
-4. **Compute & model scale:** Only `facebook/esm2_t6_8M_UR50D` (`8M` parameters) was needed to pass `0.95` AUROC (`filtered`); larger ESM-2 backbones (`35M`/`650M`) remain future headroom if diffusion generators prove substantially harder to separate in Block 3.
+3. **Benign-domain scope & Generator B caveats:** Detectors were evaluated strictly on the 10-organism non-pathogenic corpus; generalization to unseen taxonomic clades or membrane proteins must always respect homology and organism allowlists. Additionally, Person 2's `genB_base_10k.json` records `21.1%` malformed raw sampler verdicts (`2,114/10,000`) and mixed `seed 0` vs `seeds 1–9` commit implementations, which helps explain why `B -> B` is `0.993` and why `B`-only training miscalibrates on harder `A` (`ECE = 0.210`).
+4. **Compute & future headroom:** `facebook/esm2_t6_8M_UR50D` (`8M` params) already exceeded `0.95` on `A -> A` (`0.954`) and `0.97` on `A -> B` (`0.978`); larger ESM-2 backbones (`35M`/`650M`) and a follow-up stress test on fine-tuned Diffusion B (`--gen-b-finetuned` in `src/11c_o3_crossgen.py`) remain straightforward extensions if future diffusion checkpoints close the gap further.
 
 ### 5.2 Live Interactive Demo (`src/o3_demo.py`)
 A self-contained live detector CLI and Colab showcase notebook (`src/o3_demo_colab.ipynb`) are ready for project presentation:
@@ -216,21 +220,21 @@ A self-contained live detector CLI and Colab showcase notebook (`src/o3_demo_col
 python src/o3_demo.py --showcase
 
 # Score any custom FASTA or single sequence with live permutation tests
-python src/o3_demo.py --seq "MKTLLLTLVVVTIVCLDLGY..." --perturb blosum62:0.20 --json
+python src/o3_demo.py --seq "MKTLLLTLVVVTIVCLDLGY..." --perturb blosum62 --level 0.20 --json
 python src/o3_demo.py --fasta my_sequences.fasta --mode filtered
 ```
 
 ### 5.3 H3 Handoff Manifest to Person 1 (Stage 3 Integration)
-The following O3 deliverables in `Seq-Guard` are ready for shared slide synthesis, final report assembly, and Stage 3 cross-team integration:
+All Objective O3 deliverables in `Seq-Guard` are verified and ready for shared slide synthesis, final report assembly, and Stage 3 cross-team integration:
 
 | Category | Repository Artifact | Purpose / Status |
 | --- | --- | --- |
 | **Evaluation & Perturbation Core** | `src/eval_harness.py`, `src/o3_perturb.py` | Shared bootstrap CIs, paired p-values, Val 5%-FPR calibration, temperature scaling, Random/BLOSUM62/Truncation |
-| **Training & Evaluation Runners** | `src/10b_o3_scale16k.py`, `src/11_o3_evaluate.py`, `src/11b_o3_block4_shifts.py`, `src/11c_o3_crossgen.py` | `16k+16k` scaling, Locked Blocks 1 & 2, Block 4 shifts, pre-built Bidirectional Block 3 (`A <-> B`) |
-| **Colab Notebooks** | `src/o3_scale16k_colab.ipynb`, `src/o3_eval_colab.ipynb`, `src/o3_block4_colab.ipynb`, `src/o3_crossgen_colab.ipynb`, `src/o3_demo_colab.ipynb` | One-click GPU reproducibility for team / grading verification |
-| **Live Demo** | `src/o3_demo.py` | Interactive sequence scoring & live evasion stress-testing |
-| **Locked JSON Metrics** | `data/processed/o3/scale16k_val.json`, `test_blocks12.json`, `test_block4_shifts.json` | Machine-readable records for tables (`test_block3_crossgen.json` pending Person 2's 10k FASTA) |
-| **Publication Figures (300 DPI)** | `notes/figures/fig1_*.png` through `fig7_*.png`, `fig9_*.png` (`src/12_o3_figures.py`) | Ready for slides & LaTeX/Markdown report (`fig8_crossgen_heatmap.png` `[Pending Block 3 run]`) |
+| **Training & Evaluation Runners** | `src/10b_o3_scale16k.py`, `src/11_o3_evaluate.py`, `src/11b_o3_block4_shifts.py`, `src/11c_o3_crossgen.py` | `16k+16k` scaling, Locked Blocks 1 & 2, Bidirectional Block 3 (`A <-> B` & `Trans <-> LSTM`), Block 4 shifts |
+| **Colab Notebooks** | `src/o3_scale16k_colab.ipynb`, `src/o3_eval_colab.ipynb`, `src/o3_block4_colab.ipynb`, `src/o3_crossgen_colab.ipynb`, `src/o3_demo_colab.ipynb` | One-click GPU/CPU reproducibility for team & grading verification |
+| **Bundled Probe & Live Demo** | `src/o3_demo.py`, `models/o3/esm2_mlp_pooled_filtered_scale16k_seed0.pt` | Interactive sequence scoring & live evasion stress-testing (`~332 KB`, Git LFS bundled — zero Drive needed) |
+| **Locked JSON Metrics** | `data/processed/o3/scale16k_val.json`, `test_blocks12.json`, `test_block3_crossgen.json`, `test_block4_shifts.json` | Complete machine-readable records for every table |
+| **Publication Figures (300 DPI)** | `notes/figures/fig1_*.png` through `fig9_*.png` (`src/12_o3_figures.py`) | Complete 9-figure suite ready for slides & report |
 | **Detailed Decision Log** | `notes/o3_baselines.md` | Complete audit trail, design justifications, and significance rationale |
 
 ---
