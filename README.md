@@ -54,16 +54,32 @@ you need the archived 2026_04 release.
 | `src/generate.py` | sample from a trained generator | Colab |
 | `src/06_curves.py` | redraw the generator A training-curve figure | local |
 | `src/07_lowcomplexity.py` | training-set overlap per sample set, raw and with low-complexity regions masked | local |
+| `src/08_o3_baselines.py` | k-mer LogReg & Length-Only baselines (`val`) | local |
+| `src/08b_o3_anomaly.py` | real-only kNN5 unsupervised anomaly detection (`val`) | local |
+| `src/09_o3_train_detector.py` | train 1D-CNN motif detector (`1k` suite) | Colab |
+| `src/10_o3_esm_probe.py` | train frozen ESM-2 (8M) linear & MLP probes (`1k` suite) | Colab |
+| `src/10b_o3_scale16k.py` | `16k + 16k` data-scaling ablation (`val`) | Colab |
+| `src/11_o3_evaluate.py` | locked test Block 1 (headline/calibration) & Block 2 (evasion curves) | Colab |
+| `src/11c_o3_crossgen.py` | locked test Block 3 bidirectional cross-generator (`A ↔ B`, `Trans ↔ LSTM`) | Colab |
+| `src/11b_o3_block4_shifts.py` | locked test Block 4 overfitting (`last.pt`) & temperature shift (`t=1.3`) | Colab |
+| `src/12_o3_figures.py` | render all 9 report figures (`notes/figures/fig1–fig9`) | local |
+| `src/o3_demo.py` | live passive detector CLI (`--showcase`, `--seq`, `--fasta`, `--interactive`) | local / Colab |
 
 Libraries the steps import, not steps themselves: `src/tokenizer.py` (shared
 tokeniser), `src/data.py` (datasets, padded batches, checkpoints),
 `src/output_space.py` (the 21-way output space), `src/model_transformer.py`
 and `src/model_lstm.py` (the two generator A variants), `src/generators.py`
-(build or load either one by name).
+(build or load either one by name), plus O3 shared modules `src/eval_harness.py`,
+`src/o3_data.py`, `src/o3_models.py`, `src/o3_perturb.py`, and
+`src/o3_fast_generate.py`.
 
 `src/02_cluster_split_colab.ipynb` and `src/05_train_colab.ipynb` are thin
 drivers — step 2 because MMseqs2 has no native Windows build, step 5 because
-training wants a GPU.
+training wants a GPU. Objective O3 Colab runners are
+`src/o3_train_colab.ipynb`, `src/o3_esm_colab.ipynb`,
+`src/o3_generate_colab.ipynb`, `src/o3_scale16k_colab.ipynb`,
+`src/o3_eval_colab.ipynb`, `src/o3_block4_colab.ipynb`,
+`src/o3_crossgen_colab.ipynb`, and `src/o3_demo_colab.ipynb`.
 
 ### Baseline result
 
@@ -138,6 +154,37 @@ each set's training-set overlap raw and with low-complexity regions masked out
 of both sides: at temperature 0.7, 98–99% of the overlap does not survive
 masking, while `last.pt`'s overlap largely does and sits 3–4× above
 `best.pt`'s. Run it before reporting any overlap number.
+
+### Provenance Detector (Objective O3)
+
+Passive detection on locked `data/processed/splits/test.fasta` (`16k + 16k`
+Generator A suite, thresholds at `5%` FPR and temperature scaling fitted
+strictly on `val`):
+
+| Model | `filtered` (`50–499` aa) AUROC [95% CI] | ECE | TPR@Val5%FPR | `crop128` (`=128` aa) AUROC [95% CI] |
+|---|---:|---:|---:|---:|
+| `Length-Only` (sanity control) | 0.521 `[0.510, 0.533]` | 0.005 | 0.047 | **0.500** `[0.500, 0.500]` |
+| `Real-Only kNN5` (1-mer anomaly) | 0.532 `[0.521, 0.544]` | 0.211 | 0.060 | 0.532 `[0.519, 0.543]` |
+| `LogReg 1+2-mer` | 0.634 `[0.623, 0.646]` | 0.026 | 0.129 | 0.607 `[0.595, 0.619]` |
+| `1D-CNN (191K)` (scratch TextCNN) | 0.685 `[0.674, 0.696]` | 0.033 | 0.179 | 0.629 `[0.617, 0.640]` |
+| `ESM-2 (8M) Linear` | 0.938 `[0.933, 0.942]` | 0.016 | 0.678 | 0.854 `[0.846, 0.862]` |
+| **`ESM-2 (8M) MLP` (primary)** | **0.954** `[0.950, 0.958]` | **0.011** | **0.769** | **0.864** `[0.857, 0.871]` |
+
+- **Evasion curves (`data/processed/o3/test_blocks12.json`):** under `50%` conservative `BLOSUM62` mutations, `ESM-2 MLP` retains `0.951` adversarial / `0.787` symmetric AUROC (`TPR@5% = 0.711`), while `LogReg` inverts to `0.357`.
+- **Cross-generator transfer (`data/processed/o3/test_block3_crossgen.json`):** using Person 2's 10k Baseline Diffusion set (`genB_base_10k.fasta`), `ESM-2 MLP` transfers zero-shot `A → B` at `0.978` AUROC (`TPR@5% = 0.871`, `ECE = 0.033`), `B → B = 0.993`, `B → A = 0.896` (`ECE = 0.210`), and `Trans ↔ LSTM = 0.872–0.886` (`LogReg` / `1D-CNN` drop to `0.470–0.557`).
+- **Checkpoint & temperature shifts (`data/processed/o3/test_block4_shifts.json`):** `ESM-2 MLP` holds `0.922` on overfitted `last.pt` and `0.937` at `t=1.3` (`LogReg` collapses to `0.413`).
+
+Run the live passive detector demo directly from the repo with no Google Drive
+required (via the bundled `~332 KB` Git LFS probe, or in `src/o3_demo_colab.ipynb`):
+
+```bash
+git lfs pull --include="models/o3/esm2_mlp_pooled_filtered_scale16k_seed0.pt"
+python src/o3_demo.py --showcase
+```
+
+Full results, design rationale, H3 handoff manifest, figures, and citations live in
+`notes/o3_report_section.md`, `notes/o3_baselines.md`, `data/processed/o3/`, and
+`notes/figures/` (`fig1`–`fig9`).
 
 ## Ground rules
 
