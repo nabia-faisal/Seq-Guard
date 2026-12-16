@@ -563,8 +563,10 @@ to [0.4976, 0.5705].
 
 ## Open work after this session
 
-*Updated 2026-12-12. Items 1, 2 and 4 of the 2026-12-09 list are now closed;
-what they resolved to is recorded here rather than deleted.*
+*Updated 2026-12-16. Items 0, 1, 4, 6 and 7 are closed; what each resolved to
+is recorded here rather than deleted. Still open: item 2 (a sample-level
+positive control, now narrowed by §5c of `regularisation_ablation.md`), item 3
+(the 9-set sweep), item 5 (MMseqs2) and item 8 (deduplication).*
 
 0. **CLOSED - the reduced-data arms, and what they found.** `frac01` (455 seqs,
    300 ep) and `frac25` (11,365 seqs, 60 ep) finished; **`frac50` stopped at
@@ -652,9 +654,20 @@ what they resolved to is recorded here rather than deleted.*
 5. **MMseqs2 under WSL**, for the alignment pass that lifts the §6 caveat.
    Note §9.7: this weakens metric 1's null and **not** metric 2's, so it is no
    longer a caveat on the whole audit.
-6. **`notes/generator_b_card.md`** - the Phase 4 / H2 deliverable.
-7. **Push this branch.** Still local; still waiting on Person 1's
-   branch-naming convention.
+6. **CLOSED - `notes/generator_b_card.md`**, the Phase 4 / H2 deliverable, is
+   written. The H2 handoff itself shipped 2026-12-13 (`b532b72`): 10,000
+   baseline B sequences for Person 3, from `models/diffusion_seed0/last.pt`.
+   The card's own "what is not here yet" section still applies - the sweep
+   sets of item 3 are what it is waiting on, not the handoff.
+7. **Push this branch.** Done - `generator-b-and-memorisation-audit`.
+8. **The deduplication arm**, specified in §6 of `regularisation_ablation.md`
+   and unblocked by `clusters.tsv` since 2026-12-13, but **not run**. It is
+   the most promising remaining defence and the one factor of the plan's four
+   that no arm covers. Two things to know before costing it: it needs its
+   size-matched control, so it is two training runs and not one; and at the
+   LSTM's measured 3.6 min/epoch on full train (`generator_a_run2.md`), 20
+   epochs on ~24,700 sequences scales to roughly 35 min per arm. That is a
+   scaled estimate, not a measurement.
 
 ## Still needed from Person 1
 
@@ -663,10 +676,23 @@ through `load_generator` and their parameter counts are confirmed from the
 weights (§9.1), which closes H1 asks #1 and #2. Metric 2 is what they
 unblocked, and it is done.
 
+**Received 2026-12-13: `data/processed/splits/clusters.tsv`**, pushed to `main`
+by Person 1 and verified here against `notes/data_card.md` before use - 56,535
+members in 30,891 clusters, all 45,461 train accessions present. It is the
+original clustering, not a re-run at different settings. What it unblocks is
+the deduplication arm, which is **specified but not run** (see
+`regularisation_ablation.md` §6).
+
+**Sign-off received 2026-12-14.** Person 1 has approved all three edits Person
+2 made to their files, so none of them is outstanding any longer:
+
+- `src/output_space.py` and `src/generators.py` - the two additive edits.
+- `src/05_train.py` - `--train-frac` / `--subset-indices`, a copy of
+  `08_train_diffusion.py`'s block, added for the regularisation ablation.
+  §0 of `regularisation_ablation.md` is what depends on it.
+
 Still outstanding:
 
-- Sign-off on the additive edits to `src/output_space.py` and
-  `src/generators.py`.
 - The instructor's approval of the n-gram 18.00 baseline.
 - **Seeds for A.** What arrived is seed 0 only, of the three seeds H1 asked
   for. Every A figure in §9.4 is therefore single-seed, and so is B's by

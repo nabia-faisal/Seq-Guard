@@ -9,7 +9,7 @@ tokeniser, baseline, generator A, integration). **P2** = Person 2 (generator B,
 memorisation audit). **P3** = Person 3 (provenance detector, evaluation).
 A file marked P1 should not be edited by P2 without asking.
 
-Scripts in `src/` are numbered in the order you would run them, `01` to `12`.
+Scripts in `src/` are numbered in the order you would run them, `01` to `13`.
 There is no `03`; it predates Person 2's work and the reason is not recorded
 here. Every other number is present.
 
