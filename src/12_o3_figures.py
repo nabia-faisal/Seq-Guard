@@ -2,7 +2,7 @@
 SeqGuard - Publication-Quality Visualization Suite for Objective O3.
 
 Reads verified result JSONs in `data/processed/o3/` and saves 300-DPI
-presentation- & report-ready figures into `notes/figures/`:
+presentation- & report-ready figures into `docs/figures/`:
 
   From `scale16k_val.json` (available immediately):
     - fig6_data_scaling_1k_vs_16k.png      : 1k vs 16k scaling gain vs. ESM-2 leap
@@ -33,7 +33,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 DEFAULT_O3_DIR = Path("data/processed/o3")
-DEFAULT_FIG_DIR = Path("notes/figures")
+DEFAULT_FIG_DIR = Path("docs/figures")
 
 # Global clean scientific styling
 plt.rcParams.update({

@@ -18,7 +18,7 @@ own: protein corpora are enormously redundant, so a high containment against
 train is the expected state of affairs even for a model that memorised
 nothing. **The train-minus-test difference is the memorisation signal, and the
 absolute level is the corpus's redundancy.** This is the same logic that makes
-notes/run_logs/overfit_gap.json readable, applied at the level of samples
+docs/run_logs/overfit_gap.json readable, applied at the level of samples
 rather than likelihoods.
 
 The splits are clustered at 50% identity (see data/processed/splits/
@@ -40,12 +40,12 @@ survive masking - it is poly-Q and friends matching the real low-complexity
 regions every protein corpus contains. An unmasked near-duplicate rate
 measures composition, not memorisation. `--raw` additionally reports the
 unmasked pass, because the size of the gap between the two is itself the
-finding from notes/generator_a_run2.md and should stay visible.
+finding from docs/02_generator_a.md and should stay visible.
 
 Why k-mer seeds and not alignment
 ---------------------------------
 MMseqs2 has no Windows build, so the alignment-based search is blocked (see
-the open-work list in notes/generator_b_run1.md). What is here is the
+the open-work list in docs/03_generator_b.md). What is here is the
 *prefilter* half of what MMseqs2 itself does: exact k-mer matching to find
 candidate pairs, then exact extension. For verbatim reproduction - which is
 what memorisation of a training sequence looks like - seed-and-extend is not

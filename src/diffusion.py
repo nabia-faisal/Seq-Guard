@@ -17,7 +17,7 @@ only clean if the *only* differences from generator A are the training
 objective and the attention direction. Continuous embedding diffusion needs a
 vector-to-token decode step that A does not have, so any measured difference in
 memorisation could be the decoder rather than the architecture - a confound
-that cannot be removed after the fact. See notes/generator_b_plan.md.
+that cannot be removed after the fact. See docs/03_generator_b.md.
 
 The MASK state is not in the vocabulary
 ---------------------------------------
@@ -422,7 +422,7 @@ def _commit_pick_loop(still, probs, commit, n_commit, dev, generator):
     Not used for any shipped sample set: it is ~2x slower and its RNG stream
     differs, so mixing the two across sample sets would put a code-path
     difference inside a cross-set comparison - the same shape of mistake as
-    the shared-stream artifact in notes/generator_a_run2.md.
+    the shared-stream artifact in docs/02_generator_a.md.
     """
     B = still.shape[0]
     picks = []

@@ -3,7 +3,7 @@ SeqGuard - validate generator B's overfit positive control.
 
 Why a loss number cannot validate this control
 ----------------------------------------------
-notes/generator_b_plan.md asks for a model trained "to near-zero loss" on a
+docs/03_generator_b.md asks for a model trained "to near-zero loss" on a
 small subset, to serve as O2's positive control: a generator that provably
 memorised its training set, so the memorisation metrics can be shown to fire
 on something before they are trusted to report a null on the real arms.
@@ -86,7 +86,7 @@ def main():
     p.add_argument("--baseline", default=None,
                    help="optional second checkpoint to contrast against, "
                         "normally the real run's models/diffusion_seed0/best.pt")
-    p.add_argument("--out", default="notes/run_logs/overfit_gap.json")
+    p.add_argument("--out", default="docs/run_logs/overfit_gap.json")
     args = p.parse_args()
 
     device = (torch.device("cuda" if torch.cuda.is_available() else "cpu")

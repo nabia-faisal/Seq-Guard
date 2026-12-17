@@ -12,7 +12,7 @@ Those two facts have one obvious joint explanation: the model sometimes places
 a spurious early EOS and keeps writing, and "first EOS wins" then cuts the
 sequence short. If that is what is happening, **B's length distribution is a
 property of the decode rule, not of the model**, and the length numbers in
-notes/generator_b_run1.md describe the decoder.
+docs/03_generator_b.md describe the decoder.
 
 This script decides it, by re-decoding the same canvases three ways:
 
@@ -91,7 +91,7 @@ def main():
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="auto")
-    p.add_argument("--out", default="notes/run_logs/eos_decode_test.json")
+    p.add_argument("--out", default="docs/run_logs/eos_decode_test.json")
     args = p.parse_args()
 
     device = (torch.device("cuda" if torch.cuda.is_available() else "cpu")

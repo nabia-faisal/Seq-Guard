@@ -34,7 +34,7 @@ DEFAULT_HISTORY = [
     Path("data/processed/samples/history_lstm_seed0.json"),
 ]
 BASELINE = Path("data/processed/ngram_baseline.json")
-OUT = Path("notes/generator_a_curves.png")
+OUT = Path("docs/figures/generator_a_curves.png")
 
 # One colour per architecture; validation solid, train dashed and faded.
 COLOURS = {"transformer": "#1f77b4", "lstm": "#d62728"}

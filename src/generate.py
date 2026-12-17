@@ -75,7 +75,7 @@ def stream_seed(seed, arch, temperature, top_k, which=""):
     uniform draw picked the same residue most of the time. Sequences 1-16 of
     the two files came out ~80% identical to each other against a 7.7%
     background - an artifact that reads exactly like a memorisation finding.
-    See notes/generator_a_run1.md.
+    See docs/02_generator_a.md.
 
     Folding the architecture, the temperature and top_k into the seed keeps
     every run exactly reproducible from its recorded settings while making
@@ -92,7 +92,7 @@ def stream_seed(seed, arch, temperature, top_k, which=""):
     best.pt sets of the same architecture and sit at 19.9% (Transformer) and
     10.9% (LSTM) position identity against a 6.4% background. Those two files
     are usable against the corpus, which is what they are for, but not
-    against each other. See notes/generator_a_run2.md.
+    against each other. See docs/02_generator_a.md.
     """
     key = (f"{seed}|{arch}|{temperature!r}|{top_k!r}"
            + (f"|{which}" if which else "")).encode()

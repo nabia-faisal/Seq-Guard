@@ -1,15 +1,77 @@
 # SeqGuard
 
-Auditing generative biological-sequence models for memorisation and provenance.
+Auditing generative protein-sequence models for memorisation and provenance.
 CS320 term project.
 
-Two questions:
+Two questions, measured rather than asserted:
 
-1. Does a sequence generator invent new sequences, or reproduce ones it
-   memorised during training?
-2. Given a sequence, can we tell whether a model generated it?
+1. **Memorisation.** Does a sequence generator invent new sequences, or reproduce
+   ones it memorised during training?
+2. **Provenance.** Given a sequence, can we tell whether a model generated it?
 
-Only benign, public data is used. See `notes/data_card.md`.
+Only benign, public data is used — a 10-organism allowlist from Swiss-Prot. See
+[docs/01_dataset_and_baseline.md](docs/01_dataset_and_baseline.md).
+
+## The report
+
+| chapter | contents |
+|---|---|
+| [01. Dataset and baseline](docs/01_dataset_and_baseline.md) | the frozen corpus, filtering, clustered splits, tokeniser, n-gram reference |
+| [02. Generator A](docs/02_generator_a.md) | the autoregressive arms: Transformer and LSTM |
+| [03. Generator B](docs/03_generator_b.md) | the non-autoregressive arm: masked discrete diffusion |
+| [04. Memorisation audit (O2)](docs/04_memorisation_audit.md) | what the models write, what their weights know, and what reduces leakage |
+| [05. Provenance detector (O3)](docs/05_provenance_detector.md) | passive detection, calibration, evasion, cross-generator transfer |
+
+## Headline results
+
+**The corpus.** 56,535 sequences, 30,891 clusters at 50% identity — roughly 45%
+of the corpus is homologous to something else in it, which is why splits are
+cluster-based and not random. Frozen at train 45,461 / val 5,447 / test 5,627.
+
+**The generators.** All three are capacity-matched to within 1.4%, so a
+memorisation comparison between them is a comparison of architectures.
+
+| | params | best val | notes |
+|---|---:|---:|---|
+| n-gram reference (order 4) | — | **18.04** test ppl | what every generator must beat |
+| A — Transformer | 4,879,125 | **16.52** ppl @ epoch 14 | overfits after its turning point |
+| A — LSTM | 4,963,965 | **15.87** ppl @ epoch 6 | the better generator here; overfits hard |
+| B — diffusion | 4,945,558 | **17.275** content bound @ epoch 29 | an ELBO upper bound, **not** a perplexity; never overfits |
+
+B's bound and A's perplexity are **different quantities** over heads of different
+width. Any head-to-head claim comes from the sample-level metrics, which are
+architecture-blind.
+
+**Memorisation (O2).** Two metrics that measure different things and do not
+correlate:
+
+| | A Transformer | A LSTM | B diffusion |
+|---|---:|---:|---:|
+| membership inference AUROC, `best.pt` | 0.6190 | 0.6101 | **0.5102** |
+| membership inference AUROC, `last.pt` | 0.7524 | **0.8106** | **0.5095** |
+| members recovered at 0.1% FPR, `last.pt` | 8.9% | **12.65%** | 0.3% |
+| output-level containment, train − test | +0.0063 | +0.0028 | **+0.0000** |
+
+A leaks membership and B is statistically indistinguishable from no leakage, on
+an attack validated against a diffusion model that provably memorised (0.7485).
+**Dropout 0.3 plus early stopping** is the recommendation: over-training is the
+largest single lever for A (+0.265 AUROC) and dropout nearly removes that penalty
+in the Transformer, at no cost in quality. Weight decay at 0.01 does nothing.
+
+Nine of eleven long verbatim matches turned out to be protein-family redundancy —
+histones, Ras GTPases, homeobox proteins — not memorisation of a training entry.
+
+**Provenance (O3).** A frozen ESM-2 (8M) backbone with an 82K-parameter MLP head:
+
+| | AUROC [95% CI] | TPR@5%FPR |
+|---|---|---:|
+| locked test, `filtered` | **0.954** [0.950, 0.958] | 0.769 |
+| locked test, `crop128` (length-invariant) | 0.864 [0.857, 0.871] | 0.401 |
+| **zero-shot A → B** (autoregressive-trained, diffusion-tested) | **0.978** [0.973, 0.982] | 0.871 |
+| strongest from-scratch model (1D-CNN, 191K) | 0.685 [0.674, 0.696] | 0.179 |
+
+Evolutionary pretraining, not data volume, is what works: 16× more training data
+lifted the from-scratch CNN by +0.089 AUROC and it still trails by +0.267.
 
 ## Setup
 
@@ -23,8 +85,8 @@ pip install -r requirements.txt
 
 ## Reproducing the corpus
 
-The raw Swiss-Prot download is not in git. Fetch it, then run the filter.
-All scripts use paths relative to the project root, so run from here.
+The raw Swiss-Prot download is not in git. All scripts use paths relative to the
+project root, so run them from here.
 
 ```bash
 mkdir -p data/raw && cd data/raw
@@ -36,158 +98,114 @@ cd ../..
 python src/01_filter.py
 ```
 
-`data/processed/corpus.fasta` is committed, so you do not need to rebuild it —
-rebuild only to verify. Check the sha256 in the data card matches.
-
-Note: `current_release` now points past 2026_04. To reproduce our exact corpus
-you need the archived 2026_04 release.
+`data/processed/corpus.fasta` is committed, so rebuilding is only ever a
+verification step — check the sha256 against chapter 01. Note that
+`current_release` now points past 2026_04; reproducing the exact corpus needs the
+archived 2026_04 release.
 
 ## Pipeline
 
-| Script | Does | Where |
+| script | does | where |
 |---|---|---|
 | `src/01_filter.py` | Swiss-Prot → filtered corpus + counts | local |
 | `src/02_cluster_split.py` | cluster at 50% identity → frozen train/val/test | Colab |
-| `src/tokenizer.py` | shared tokeniser (library, not a step) | local |
 | `src/04_ngram_baseline.py` | n-gram reference baseline + split check | local |
 | `src/05_train.py` | train generator A (Transformer or LSTM) | Colab |
-| `src/generate.py` | sample from a trained generator | Colab |
-| `src/06_curves.py` | redraw the generator A training-curve figure | local |
-| `src/07_lowcomplexity.py` | training-set overlap per sample set, raw and with low-complexity regions masked | local |
-| `src/08_o3_baselines.py` | k-mer LogReg & Length-Only baselines (`val`) | local |
-| `src/08b_o3_anomaly.py` | real-only kNN5 unsupervised anomaly detection (`val`) | local |
-| `src/09_o3_train_detector.py` | train 1D-CNN motif detector (`1k` suite) | Colab |
-| `src/10_o3_esm_probe.py` | train frozen ESM-2 (8M) linear & MLP probes (`1k` suite) | Colab |
-| `src/10b_o3_scale16k.py` | `16k + 16k` data-scaling ablation (`val`) | Colab |
-| `src/11_o3_evaluate.py` | locked test Block 1 (headline/calibration) & Block 2 (evasion curves) | Colab |
-| `src/11c_o3_crossgen.py` | locked test Block 3 bidirectional cross-generator (`A ↔ B`, `Trans ↔ LSTM`) | Colab |
-| `src/11b_o3_block4_shifts.py` | locked test Block 4 overfitting (`last.pt`) & temperature shift (`t=1.3`) | Colab |
-| `src/12_o3_figures.py` | render all 9 report figures (`notes/figures/fig1–fig9`) | local |
-| `src/o3_demo.py` | live passive detector CLI (`--showcase`, `--seq`, `--fasta`, `--interactive`) | local / Colab |
+| `src/generate.py` | sample from a generator A checkpoint | Colab |
+| `src/06_curves.py` | redraw generator A's training curves | local |
+| `src/07_lowcomplexity.py` | training-set overlap, raw and low-complexity-masked | local |
+| `src/08_train_diffusion.py` | train generator B | local |
+| `src/generate_diffusion.py` | sample from a generator B checkpoint | local |
+| `src/09_eos_decode_test.py` | is B's length distribution a decoding artifact? | local |
+| `src/10_overfit_gap.py` | does a model score its training data better than unseen data? | local |
+| `src/11_o2_metrics.py` | **metric 1** — does the output copy the training data? | local |
+| `src/12_fix_arm_config.py` | repair tool for checkpoints with unloadable arm metadata | local |
+| `src/13_membership_inference.py` | **metric 2** — do the weights reveal membership? | local |
+| `src/08_o3_baselines.py` | k-mer LogReg and Length-Only detector baselines | local |
+| `src/08b_o3_anomaly.py` | real-only kNN5 unsupervised anomaly detection | local |
+| `src/09_o3_train_detector.py` | train the 1D-CNN motif detector | Colab |
+| `src/10_o3_esm_probe.py` | train the frozen ESM-2 linear and MLP probes | Colab |
+| `src/10b_o3_scale16k.py` | the 16k + 16k data-scaling ablation | Colab |
+| `src/11_o3_evaluate.py` | locked test blocks 1–2: headline, calibration, evasion | Colab |
+| `src/11c_o3_crossgen.py` | locked test block 3: bidirectional cross-generator | Colab |
+| `src/11b_o3_block4_shifts.py` | locked test block 4: checkpoint and temperature shift | Colab |
+| `src/12_o3_figures.py` | render the nine report figures | local |
+| `src/o3_demo.py` | live passive detector CLI | local |
 
-Libraries the steps import, not steps themselves: `src/tokenizer.py` (shared
-tokeniser), `src/data.py` (datasets, padded batches, checkpoints),
-`src/output_space.py` (the 21-way output space), `src/model_transformer.py`
-and `src/model_lstm.py` (the two generator A variants), `src/generators.py`
-(build or load either one by name), plus O3 shared modules `src/eval_harness.py`,
-`src/o3_data.py`, `src/o3_models.py`, `src/o3_perturb.py`, and
-`src/o3_fast_generate.py`.
+**Libraries, not steps:** `src/tokenizer.py` (the frozen tokeniser),
+`src/data.py` (datasets, padded batches, checkpoints), `src/output_space.py` (the
+21-way and 22-way output spaces), `src/model_transformer.py`, `src/model_lstm.py`
+and `src/model_diffusion.py` (the three generators), `src/diffusion.py` (B's
+schedule, loss and sampler), `src/generators.py` (load any generator by name),
+and for the detector `src/eval_harness.py`, `src/o3_data.py`, `src/o3_models.py`,
+`src/o3_perturb.py`, `src/o3_fast_generate.py`.
 
-`src/02_cluster_split_colab.ipynb` and `src/05_train_colab.ipynb` are thin
-drivers — step 2 because MMseqs2 has no native Windows build, step 5 because
-training wants a GPU. Objective O3 Colab runners are
-`src/o3_train_colab.ipynb`, `src/o3_esm_colab.ipynb`,
-`src/o3_generate_colab.ipynb`, `src/o3_scale16k_colab.ipynb`,
-`src/o3_eval_colab.ipynb`, `src/o3_block4_colab.ipynb`,
-`src/o3_crossgen_colab.ipynb`, and `src/o3_demo_colab.ipynb`.
+Colab drivers exist where a step needs a GPU or a tool with no Windows build:
+`src/02_cluster_split_colab.ipynb`, `src/05_train_colab.ipynb`, and
+`src/o3_{train,esm,generate,scale16k,eval,block4,crossgen,demo}_colab.ipynb`.
 
-### Baseline result
+Run the model files directly before any training run — they self-test shape,
+padding, parameter count and, critically, direction: `test_causality` for A's
+arms, and its mirror image for B's denoiser. A broken causal mask does not crash;
+it makes the loss fall faster than it should and the samples come out as noise.
 
-Residue-level n-gram, order and smoothing chosen on validation only, test
-scored once. Full sweep in `data/processed/ngram_baseline.json`.
+## Repository layout
 
-| | perplexity |
-|---|---:|
-| uniform random | 21.00 |
-| train (n=4, k=1.0) | 17.55 |
-| validation | 18.00 |
-| test | **18.04** |
-
-Test is 2.8% harder than train — the clustered split holds.
-
-Natural protein sequence has an entropy near 4.19 bits/residue, i.e. a
-perplexity around 18.2, so a residue-level n-gram recovering ~18 is the
-expected result rather than a weak one. Local statistics carry little
-information about protein sequence; the structure is long-range. Generator A
-should be judged against 18.00, not against 21.
-
-### Generator A
-
-Two variants, same 21-way output head, same training loop, same batches, same
-seed — only `--arch` differs, so a difference in what they memorise is a
-difference in architecture and not in anything else.
-
-| | parameters | causal mechanism | best val ppl (seed 0, 30 epochs) |
-|---|---:|---|---:|
-| `--arch transformer` | 4.88 M | causal attention mask (tested) | 16.52 @ epoch 14 |
-| `--arch lstm` | 4.96 M | left-to-right recurrence | **15.87** @ epoch 6 |
-
-Both beat the 4-gram reference baseline at 18.00. Both arms were trained past
-their turning point, so the gap is a real one at this capacity and data scale
-— see `notes/generator_a_run2.md`, which also says what that does and does not
-license you to claim.
-
-The output layer is 21 wide, not 24: the 20 residues plus EOS. PAD, BOS and
-UNK are inputs only, so an invalid token has no logit to be sampled from
-rather than relying on masking at sampling time.
-
-```bash
-python src/model_transformer.py     # shape, causality and padding tests
-python src/model_lstm.py
-
-python src/05_train.py --arch transformer --epochs 10 --out models/transformer_seed0
-python src/generate.py --checkpoint models/transformer_seed0/best.pt \
-    --n 1000 --temperature 1.0 --seed 0
+```
+docs/            the report: five chapters, figures and raw run logs
+src/             all code, numbered in pipeline order
+data/processed/  the frozen corpus, splits, vocabularies, samples and results
+  splits/        train/val/test FASTA, the split report, cluster membership
+  samples/       every generated sample set, FASTA plus sidecar JSON
+  o2/            memorisation audit results, nothing summarised away
+  o3/            detector results, one JSON per evaluation block
+models/          trained checkpoints (mostly gitignored; see below)
 ```
 
-Run the model files directly before any training run. `test_causality` is the
-test that matters: a broken causal mask does not crash, it makes the training
-loss fall faster than it should — because the model is reading the token it is
-being asked to predict — and generation comes out as noise.
+**Sample set names are self-describing**, so a filename is enough to know what a
+set is:
 
-Samples are written to `data/processed/samples/` as FASTA plus a sidecar JSON
-carrying the temperature, the seed, the checkpoint and the termination rate.
-Headline samples are temperature 1.0 with no top-k; 0.7 and 1.3 are generated
-as separate, separately-labelled sets for the sweep and never mixed into the
-headline set. A set's filename and FASTA headers both carry its tag
-(`{arch}[_{checkpoint}]_t{temperature}_seed{seed}`), so sets stay distinct if
-they are concatenated, and sampling a second checkpoint of the same run cannot
-overwrite the headline files.
+    transformer_t0.7_seed0.fasta         A, temperature 0.7, seed 0
+    diffusion_s256_random_t1.0_seed0     B, 256 steps, random commit, t1.0
+    diffusion_last_...                   drawn from last.pt, not best.pt
+    diffusion_overfit200_...             a deliberately broken control, NOT B
+    genB_base_10k.fasta                  B's 10,000-sequence detector handoff set
+    abl_*                                a regularisation-ablation arm
 
-Eight sets ship at seed 0: temperature 1.0 from `best.pt` and from `last.pt`,
-and 0.7 and 1.3 from `best.pt`, for each arm. **Temperature 0.7 is degenerate
-and its exact-match hits are poly-Q runs rather than memorisation** — read
-`notes/generator_a_run2.md` before counting near-duplicates in any of them.
-
-`src/07_lowcomplexity.py` is the check that separates the two. It measures
-each set's training-set overlap raw and with low-complexity regions masked out
-of both sides: at temperature 0.7, 98–99% of the overlap does not survive
-masking, while `last.pt`'s overlap largely does and sits 3–4× above
-`best.pt`'s. Run it before reporting any overlap number.
-
-### Provenance Detector (Objective O3)
-
-Passive detection on locked `data/processed/splits/test.fasta` (`16k + 16k`
-Generator A suite, thresholds at `5%` FPR and temperature scaling fitted
-strictly on `val`):
-
-| Model | `filtered` (`50–499` aa) AUROC [95% CI] | ECE | TPR@Val5%FPR | `crop128` (`=128` aa) AUROC [95% CI] |
-|---|---:|---:|---:|---:|
-| `Length-Only` (sanity control) | 0.521 `[0.510, 0.533]` | 0.005 | 0.047 | **0.500** `[0.500, 0.500]` |
-| `Real-Only kNN5` (1-mer anomaly) | 0.532 `[0.521, 0.544]` | 0.211 | 0.060 | 0.532 `[0.519, 0.543]` |
-| `LogReg 1+2-mer` | 0.634 `[0.623, 0.646]` | 0.026 | 0.129 | 0.607 `[0.595, 0.619]` |
-| `1D-CNN (191K)` (scratch TextCNN) | 0.685 `[0.674, 0.696]` | 0.033 | 0.179 | 0.629 `[0.617, 0.640]` |
-| `ESM-2 (8M) Linear` | 0.938 `[0.933, 0.942]` | 0.016 | 0.678 | 0.854 `[0.846, 0.862]` |
-| **`ESM-2 (8M) MLP` (primary)** | **0.954** `[0.950, 0.958]` | **0.011** | **0.769** | **0.864** `[0.857, 0.871]` |
-
-- **Evasion curves (`data/processed/o3/test_blocks12.json`):** under `50%` conservative `BLOSUM62` mutations, `ESM-2 MLP` retains `0.951` adversarial / `0.787` symmetric AUROC (`TPR@5% = 0.711`), while `LogReg` inverts to `0.357`.
-- **Cross-generator transfer (`data/processed/o3/test_block3_crossgen.json`):** using Person 2's 10k Baseline Diffusion set (`genB_base_10k.fasta`), `ESM-2 MLP` transfers zero-shot `A → B` at `0.978` AUROC (`TPR@5% = 0.871`, `ECE = 0.033`), `B → B = 0.993`, `B → A = 0.896` (`ECE = 0.210`), and `Trans ↔ LSTM = 0.872–0.886` (`LogReg` / `1D-CNN` drop to `0.470–0.557`).
-- **Checkpoint & temperature shifts (`data/processed/o3/test_block4_shifts.json`):** `ESM-2 MLP` holds `0.922` on overfitted `last.pt` and `0.937` at `t=1.3` (`LogReg` collapses to `0.413`).
-
-Run the live passive detector demo directly from the repo with no Google Drive
-required (via the bundled `~332 KB` Git LFS probe, or in `src/o3_demo_colab.ipynb`):
-
-```bash
-git lfs pull --include="models/o3/esm2_mlp_pooled_filtered_scale16k_seed0.pt"
-python src/o3_demo.py --showcase
-```
-
-Full results, design rationale, H3 handoff manifest, figures, and citations live in
-`notes/o3_report_section.md`, `notes/o3_baselines.md`, `data/processed/o3/`, and
-`notes/figures/` (`fig1`–`fig9`).
+**Checkpoints are mostly not in git** — ~59 MB each. Retrain from the scripts, or
+use the hashes recorded in the chapters. Two exceptions are deliberate: the
+detector's bundled probe (~332 KB, via Git LFS) and every
+`models/*/train_subset_indices.json`, which records exactly which training
+sequences a reduced-data arm saw and is **not recoverable from the checkpoint** —
+the audit cannot run without it.
 
 ## Ground rules
 
 - The splits, once frozen, do not change. Every result is tied to them.
-- The test set is used for nothing except final evaluation.
-- Headline numbers are reported over at least three seeds, with uncertainty.
+- The test set is used for nothing except final evaluation. The detector's test
+  split was unlocked once, after every design choice was fixed on validation.
+- Mask low-complexity regions before counting any near-duplicate. Without it,
+  "memorisation" is mostly glutamine runs.
+- Measure against train **and** test. Protein corpora are redundant, so the
+  train-minus-test difference is the signal and the absolute level is the
+  corpus's redundancy.
+- Quote a caveat with its number. Several results here are upper bounds or floors
+  rather than point estimates, and each chapter says which.
+
+## Known gaps
+
+Carried openly rather than quietly dropped:
+
+- **Metric 1 has no validated positive control from a real model**, so its null
+  results cannot be distinguished from insufficient sensitivity
+  ([04](docs/04_memorisation_audit.md)).
+- **No homology search.** MMseqs2 has no Windows build, so exact matching is all
+  that runs locally; diverged copies are not found, which makes metric 1's null
+  weaker than its positive findings.
+- **Deduplication is specified and not run** — the most promising untested
+  defence, along with the confound trap that makes it harder than it looks
+  ([04](docs/04_memorisation_audit.md)).
+- **Single-seed figures.** Generator B ships seed 0 by decision; generator A's
+  other two seeds do not exist. No AUROC here carries a seed-to-seed interval.
+- **Generator B's sampling sweep** (steps × temperature) was specified and not
+  drawn ([03](docs/03_generator_b.md)).

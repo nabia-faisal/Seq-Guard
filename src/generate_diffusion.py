@@ -13,7 +13,7 @@ position identity between them across the first batch, against a 6.6%
 background. Two competent models of the same corpus assign similar
 probabilities, so an identical stream of uniform draws picks the same residue
 most of the time - an artifact that reads exactly like a memorisation finding.
-See notes/generator_a_run2.md.
+See docs/02_generator_a.md.
 
 B inherits that hazard and adds to it. `generate.stream_seed` folds the
 architecture, temperature and top_k into the seed; B has further knobs that
@@ -231,7 +231,7 @@ def main():
     print(f"malformed: {malformed}/{stats['n']} ({stats['malformed_frac']:.1%}) "
           f"{dict(verdicts)}")
     if stats["malformed_frac"] > 0.05:
-        print("  ^ above the 5% gate in notes/generator_b_plan.md. Report it, "
+        print("  ^ above the 5% gate in docs/03_generator_b.md. Report it, "
               "do not post-process it away.")
     print(f"\nwrote {fasta}\n      {side}")
 

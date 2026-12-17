@@ -16,7 +16,7 @@ out of both the generated sequences and the training set - and reports how
 much of the raw signal survives.
 
 The answer for generator A at seed 0 is that 98-99% of the apparent overlap
-at temperature 0.7 does not survive masking. See notes/generator_a_run2.md.
+at temperature 0.7 does not survive masking. See docs/02_generator_a.md.
 
 Why it is worth having as a script rather than a one-off measurement: the
 masking step is the difference between a near-duplicate rate that means

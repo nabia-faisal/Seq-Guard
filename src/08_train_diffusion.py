@@ -38,7 +38,7 @@ target.** A scores exactly over 21 classes with no PAD; B bounds over 22. Any
 table putting them side by side needs that sentence next to it. The A-vs-B
 comparisons that *are* fair are all sample-level: residue composition, length
 distribution, novelty, nearest-neighbour similarity, membership-inference AUC
-and detector AUC. See notes/generator_b_plan.md.
+and detector AUC. See docs/03_generator_b.md.
 
 How long to train
 -----------------
