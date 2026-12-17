@@ -1,9 +1,8 @@
-# Raw Swiss-Prot download — 280 MB uncompressed, too large for git.
-# Re-download it with the command in README.md.
+# Raw Swiss-Prot download (280 MB). Re-download with the command in README.md.
 data/raw/
 
-# The filtered corpus IS committed (21 MB) so all three of us work from a
-# byte-identical frozen dataset. Do not add it here.
+# MMseqs2 scratch; the cluster mapping is kept as splits/clusters.tsv
+data/processed/mmseqs_tmp/
 
 # Python
 .venv/
@@ -11,28 +10,23 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Model checkpoints and generated samples (regenerate from scripts)
-*.pt
+# Model checkpoints. The few that are shared go through Git LFS
+# (see .gitattributes) and are already tracked; every other checkpoint is
+# regenerable from the training scripts and stays local.
 *.ckpt
-*.pth
-# models/** rather than models/, so the exceptions below can apply: git cannot
-# re-include anything inside a directory that is itself excluded.
 models/**
 !models/*/
-# These are NOT regenerable from the scripts in the sense the line above means.
-# A reduced-data arm's subset indices say which training sequences that arm
-# actually saw, and O2's membership inference cannot be run without them - they
-# are not recoverable from the checkpoint, and re-deriving them means trusting
-# that the draw is reproducible. A few hundred KB against an unusable arm.
+# A reduced-data arm's subset indices are not recoverable from its checkpoint,
+# and membership inference cannot run without them.
 !models/*/train_subset_indices.json
+
+# Local logs and result archives moved between machines
+logs/
+SeqGuard_Results*.zip
+SeqGuard_Samples*.zip
+SeqGuard_Checkpoints*.zip
 
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
-
-# Result archives shuttled between machines - transit containers, not data.
-# Their contents belong in data/processed/samples/ and notes/run_logs/.
-SeqGuard_Results*.zip
-SeqGuard_Samples*.zip
-SeqGuard_Checkpoints*.zip
