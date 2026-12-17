@@ -202,7 +202,8 @@ Carried openly rather than quietly dropped:
 - **No homology search.** MMseqs2 has no Windows build, so exact matching is all
   that runs locally; diverged copies are not found, which makes metric 1's null
   weaker than its positive findings.
-- **Single-seed figures.** Generator B ships seed 0 by decision; generator A's
-  other two seeds do not exist. No AUROC here carries a seed-to-seed interval.
+- **Single-seed figures, by decision.** Every generator reports seed 0 only, so
+  no figure here carries a seed-to-seed interval. Effects of 0.25–0.30 are safe
+  at this scale; differences of 0.03–0.06 are suggestive rather than settled.
 - **Generator B's sampling sweep** (steps × temperature) was specified and not
   drawn ([03](docs/03_generator_b.md)).

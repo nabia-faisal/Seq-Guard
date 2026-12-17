@@ -510,8 +510,8 @@ thing waiting on a homology search.
   was not run. A null from a weak attack is weaker evidence than a null from a
   strong one, so B's result is "not detectable by this attack". The zlib
   calibration is a cheap stand-in for the reference model, not a substitute.
-- **One seed.** B by decision, A because that is what exists. No AUROC here
-  carries a seed-to-seed interval.
+- **One seed, by decision**, for every generator. No AUROC here carries a
+  seed-to-seed interval.
 - **The ablation is one run per cell at 25% data.** The 0.25–0.30 effects are safe
   against the ±0.01 scatter; the 0.03–0.06 ones are suggestive. Weight decay was
   tested at 0.01 against 0 only. The *direction* of each effect should hold at
