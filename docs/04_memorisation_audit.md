@@ -530,29 +530,6 @@ the Transformer it took leakage from 0.851 to 0.564.
 
 ### Not done
 
-- **Deduplication, specified and not run.** Removing near-duplicate training data
-  is the strongest known intervention in the literature and this corpus's
-  redundancy is exactly the kind that drives it, so it is the most promising
-  remaining defence and the one factor of the plan's four that no arm covers.
-  One sequence per cluster leaves **24,712** of train's 45,461 (54%), removing
-  20,749 near-duplicates; the redundancy is concentrated, not spread — 16,146
-  clusters are singletons, 916 hold six or more, and the largest holds **109**
-  near-identical versions of one protein. **It needs a size-matched control and
-  must not be run without one:** dedup also cuts volume by 46%, and less data
-  means *more* leakage here, so the comparison is 24,712 deduplicated against a
-  random 24,712. Two training runs, roughly 35 min each on the LSTM (a scaled
-  estimate, not a measurement).
-
-  **A trap for anyone reviving it.** Keeping one sequence per cluster touches
-  *all* 24,712 clusters, so every one of the 20,749 unseen train sequences has a
-  near-twin among the members: the arm has **zero** unconfounded non-members,
-  against the size-matched control's 9,823, and metric 2 would show dedup winning
-  whether or not it worked. A second, independent skew: dedup's members run at
-  median length 274 against its non-members' 307 (control: 291 against 287),
-  because cluster representatives are systematically shorter — so the
-  length-stratified AUROC would have to be the headline, never the pooled one. The
-  fix is to hold out ~1,060 whole clusters from both arms as a shared clean pool
-  of 2,000, costing 4% of the training data.
 - **A sample-level positive control for metric 1** — 200–2000 sequences with
   dropout left on and far fewer epochs, memorising without losing the ability to
   generate. `overfit200` failed the second half.

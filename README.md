@@ -202,9 +202,6 @@ Carried openly rather than quietly dropped:
 - **No homology search.** MMseqs2 has no Windows build, so exact matching is all
   that runs locally; diverged copies are not found, which makes metric 1's null
   weaker than its positive findings.
-- **Deduplication is specified and not run** — the most promising untested
-  defence, along with the confound trap that makes it harder than it looks
-  ([04](docs/04_memorisation_audit.md)).
 - **Single-seed figures.** Generator B ships seed 0 by decision; generator A's
   other two seeds do not exist. No AUROC here carries a seed-to-seed interval.
 - **Generator B's sampling sweep** (steps × temperature) was specified and not
