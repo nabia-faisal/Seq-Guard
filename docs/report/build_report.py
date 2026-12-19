@@ -20,8 +20,9 @@ from pathlib import Path
 import docx
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.enum.section import WD_SECTION
 from docx.oxml.ns import qn
-from docx.shared import Pt, RGBColor
+from docx.shared import Inches, Pt, RGBColor
 
 BODY_FONT = "Times New Roman"      # the template's Normal style
 MONO_FONT = "Consolas"
@@ -30,6 +31,12 @@ TABLE_PT = 9
 CODE_PT = 6.5
 
 HEADING_PT = {1: 15, 2: 12.5, 3: 11}
+
+# The template's own page setup is tuned for its cover page: a 0.54in top margin
+# so the logo sits high. Applied to running text that reads as no margin at all,
+# so the body gets its own section with conventional margins. The cover keeps
+# the template's, untouched.
+BODY_MARGIN = {"top": 1.0, "bottom": 1.0, "left": 1.0, "right": 1.0}   # inches
 
 
 # --- low-level helpers -----------------------------------------------------
@@ -276,8 +283,14 @@ def main():
     shutil.copyfile(a.template, out)
     doc = docx.Document(str(out))
 
-    # page break after the template's cover page
-    doc.paragraphs[-1].add_run().add_break(WD_BREAK.PAGE)
+    # The body starts a new section, so it can carry its own margins without
+    # disturbing the cover page's. The footer stays linked to the previous
+    # section, so the running "ANN & DL / Page N" continues unchanged.
+    body_sec = doc.add_section(WD_SECTION.NEW_PAGE)
+    body_sec.top_margin = Inches(BODY_MARGIN["top"])
+    body_sec.bottom_margin = Inches(BODY_MARGIN["bottom"])
+    body_sec.left_margin = Inches(BODY_MARGIN["left"])
+    body_sec.right_margin = Inches(BODY_MARGIN["right"])
 
     blocks = parse_blocks(body)
     render(doc, blocks)
