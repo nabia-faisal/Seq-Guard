@@ -1,0 +1,102 @@
+{
+  "script": "src/14_test_eval.py",
+  "which": "a",
+  "device": "cpu",
+  "precision": "fp32 (no autocast)",
+  "splits": [
+    "val",
+    "test"
+  ],
+  "batch_size": 16,
+  "limit": null,
+  "draws": null,
+  "ngram_reference": {
+    "test_ppl": 18.03547955768165,
+    "val_ppl": 18.003741145679605,
+    "train_ppl": 17.55258430104471
+  },
+  "results": [
+    {
+      "generator": "A",
+      "arch": "transformer",
+      "checkpoint": "best",
+      "path": "models/transformer_seed0/best.pt",
+      "epoch": 14,
+      "params": 4879125,
+      "metric": "exact token-weighted perplexity",
+      "head_width": 21,
+      "val_nll": 2.804589851989924,
+      "val_ppl": 16.52029874868122,
+      "val_tokens": 1587541,
+      "test_nll": 2.8148793158446423,
+      "test_ppl": 16.691161300072398,
+      "test_tokens": 1619109
+    },
+    {
+      "generator": "A",
+      "arch": "transformer",
+      "checkpoint": "last",
+      "path": "models/transformer_seed0/last.pt",
+      "epoch": 30,
+      "params": 4879125,
+      "metric": "exact token-weighted perplexity",
+      "head_width": 21,
+      "val_nll": 2.824281292957352,
+      "val_ppl": 16.848831259813462,
+      "val_tokens": 1587541,
+      "test_nll": 2.836892977853328,
+      "test_ppl": 17.062669003332278,
+      "test_tokens": 1619109
+    },
+    {
+      "generator": "A",
+      "arch": "lstm",
+      "checkpoint": "best",
+      "path": "models/lstm_seed0/best.pt",
+      "epoch": 6,
+      "params": 4963965,
+      "metric": "exact token-weighted perplexity",
+      "head_width": 21,
+      "val_nll": 2.764203315311355,
+      "val_ppl": 15.866394440509834,
+      "val_tokens": 1587541,
+      "test_nll": 2.781803920628782,
+      "test_ppl": 16.148124624900746,
+      "test_tokens": 1619109
+    },
+    {
+      "generator": "A",
+      "arch": "lstm",
+      "checkpoint": "last",
+      "path": "models/lstm_seed0/last.pt",
+      "epoch": 30,
+      "params": 4963965,
+      "metric": "exact token-weighted perplexity",
+      "head_width": 21,
+      "val_nll": 2.806270682735843,
+      "val_ppl": 16.548089924338075,
+      "val_tokens": 1587541,
+      "test_nll": 2.8234585081954724,
+      "test_ppl": 16.834973999750364,
+      "test_tokens": 1619109
+    }
+  ],
+  "reproduction_check": [
+    {
+      "checkpoint": "transformer/best",
+      "published_val": 16.52,
+      "recomputed_val": 16.52029874868122,
+      "delta": 0.00029874868122092835,
+      "reproduces": true
+    },
+    {
+      "checkpoint": "lstm/best",
+      "published_val": 15.87,
+      "recomputed_val": 15.866394440509834,
+      "delta": -0.0036055594901647225,
+      "reproduces": true
+    }
+  ],
+  "seconds": 1726.8233502999997,
+  "note": "A's perplexity and B's bound are different quantities over heads of different width; both may be compared to the n-gram, neither to each other."
+}
