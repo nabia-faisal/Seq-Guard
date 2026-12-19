@@ -1,0 +1,67 @@
+{
+  "script": "src/14_test_eval.py",
+  "which": "b",
+  "device": "cuda",
+  "precision": "fp32 (no autocast)",
+  "splits": [
+    "val",
+    "test"
+  ],
+  "batch_size": 16,
+  "limit": null,
+  "draws": 32,
+  "ngram_reference": {
+    "test_ppl": 18.03547955768165,
+    "val_ppl": 18.003741145679605,
+    "train_ppl": 17.55258430104471
+  },
+  "results": [
+    {
+      "generator": "B",
+      "arch": "diffusion",
+      "checkpoint": "best",
+      "path": "models/diffusion_seed0/best.pt",
+      "epoch": 29,
+      "params": 4945558,
+      "metric": "Monte-Carlo NLL upper bound, 32 draws",
+      "head_width": 22,
+      "val_nll": 2.8492792086061414,
+      "val_ppl": 17.275325445968367,
+      "val_canvas_bound": 5.252281576375661,
+      "val_draws": 32,
+      "test_nll": 2.8497248732271454,
+      "test_ppl": 17.283026163177116,
+      "test_canvas_bound": 5.144434093114587,
+      "test_draws": 32
+    },
+    {
+      "generator": "B",
+      "arch": "diffusion",
+      "checkpoint": "last",
+      "path": "models/diffusion_seed0/last.pt",
+      "epoch": 30,
+      "params": 4945558,
+      "metric": "Monte-Carlo NLL upper bound, 32 draws",
+      "head_width": 22,
+      "val_nll": 2.850372741337362,
+      "val_ppl": 17.294226912588673,
+      "val_canvas_bound": 5.25651903547157,
+      "val_draws": 32,
+      "test_nll": 2.850790304428962,
+      "test_ppl": 17.3014498513565,
+      "test_canvas_bound": 5.148548639878816,
+      "test_draws": 32
+    }
+  ],
+  "reproduction_check": [
+    {
+      "checkpoint": "diffusion/best",
+      "published_val": 17.275,
+      "recomputed_val": 17.275325445968367,
+      "delta": 0.0003254459683681432,
+      "reproduces": true
+    }
+  ],
+  "seconds": 2546.9268946000084,
+  "note": "A's perplexity and B's bound are different quantities over heads of different width; both may be compared to the n-gram, neither to each other."
+}
