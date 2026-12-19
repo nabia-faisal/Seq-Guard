@@ -348,7 +348,7 @@ Do **not** shrink `--canvas` to make a smoke run faster — the corpus filter al
 `--limit` and `--max-batches` instead. Reported bounds use
 `--eval-batches 0 --eval-draws 32`.
 
-Checkpoints are not in git (`models/` is ignored), so these are paths and hashes:
+Both checkpoints are in the repository through Git LFS. Paths and hashes:
 
 | path | SHA256 | MB |
 |---|---|---:|

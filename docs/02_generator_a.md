@@ -127,7 +127,7 @@ The fix: `generate.stream_seed` derives the sampler's seed from the architecture
 
 ### Checkpoints
 
-All four are verified but not in the repository (`models/` is git-ignored, ~57 MB each). They belong at the paths below, where `--checkpoint` expects them.
+All four are verified and in the repository through Git LFS (~59 MB each), at the paths below, where `--checkpoint` expects them.
 
 ```
 4ced467cb931cc7b2c8d796742a970d68d667dad04c2791feb80725573eaeff0  models/transformer_seed0/best.pt   epoch 14   4,879,125 params
