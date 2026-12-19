@@ -8,7 +8,7 @@
 - 56,535 sequences collapse to **30,891 clusters** — roughly 45% of the corpus is homologous to something else in it, which is why the clustered split was necessary rather than merely tidy.
 - Frozen sizes: train 45,461 / val 5,447 / test 5,627 sequences, each released with a sha256.
 - n-gram reference baseline (order 4, add-1): **test perplexity 18.04**, val 18.00, train 17.55, against 21.00 for uniform random.
-- Generator A and B are judged against **18.00**, not against 21: natural protein sequence sits near 4.19 bits/residue (perplexity ≈ 18.2), so a residue-level n-gram recovering ~18 is the expected result.
+- Generator A and B are judged against **18.00**, not against 21: natural protein sequence sits near 4.19 bits/residue (perplexity ≈ 18.2), so a residue-level n-gram recovering ~18 is the expected result. On test the reference is 18.04; the generators' test figures are in chapters 02 and 03.
 
 ## Method
 

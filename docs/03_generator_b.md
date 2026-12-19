@@ -11,6 +11,8 @@ genuinely different model families to measure.
   inside the 5% capacity gate the audit requires.
 - Best content NLL bound **17.275** at epoch 29, below the n-gram's 18.00, so B
   learned real structure. The bound is **not** comparable to A's exact perplexity.
+- On the held-out **test** split the same checkpoint's content bound is
+  **17.283**, below the n-gram's 18.04.
 - **B never overfits.** Its validation bound falls monotonically to epoch 29 and
   never turns over, while both A arms bottom out and then drift up. This
   contradicts the project's stated expectation that diffusion would memorise more.
@@ -154,6 +156,21 @@ Full-validation, 32-draw headline figures:
 budget between A and B would confound every A-vs-B comparison. Convergence
 agrees: the validation bound was effectively flat by epoch 25 and training loss
 moved 0.009 across epochs 13–30.
+
+### Held-out test
+
+Scored once, after training and checkpoint selection, by
+`../src/14_test_eval.py --which b` (32 draws, seed 0, fp32, no autocast).
+Source: `../data/processed/test_eval_b.json`.
+
+| checkpoint | val bound | test bound | test canvas bound | test vs n-gram 18.04 |
+|---|---:|---:|---:|---:|
+| `best.pt` (epoch 29) | 17.275 | **17.283** | 5.144 | −0.75 |
+| `last.pt` (epoch 30) | 17.294 | 17.301 | 5.149 | −0.73 |
+
+Test is within 0.01 of validation for both checkpoints, and the recomputed
+validation bound for `best.pt` matches the published 17.275. These are upper
+bounds, like the validation figures.
 
 ### B never overfits
 
@@ -319,6 +336,8 @@ python src/generate_diffusion.py --checkpoint models/diffusion_seed0/best.pt \
     --n 1000 --steps 256 --temperature 1.0 --seed 0
 
 python src/09_eos_decode_test.py --checkpoint models/diffusion_seed0/best.pt --n 1000
+
+python src/14_test_eval.py --which b   # held-out test bound
 ```
 
 Run the model file directly before any training run: the bidirectionality test is
@@ -348,6 +367,7 @@ config and the exact arguments.
 | [`../src/08_train_diffusion.py`](../src/08_train_diffusion.py) | trains B; `--train-frac` / `--subset-indices` run the reduced-data arms |
 | [`../src/generate_diffusion.py`](../src/generate_diffusion.py) | samples from B; imports `check` and `write_samples` from `generate.py` |
 | [`../src/09_eos_decode_test.py`](../src/09_eos_decode_test.py) | the EOS-decode test; result in `run_logs/eos_decode_test.json` |
+| [`../src/14_test_eval.py`](../src/14_test_eval.py) | held-out test evaluation; results in `data/processed/test_eval_b.json` |
 | [`../src/output_space.py`](../src/output_space.py) | `predictable_tokens_b` / `build_index_maps_b`, the 22-way path |
 | [`../src/generators.py`](../src/generators.py) | `"diffusion"` registered in `ARCHS`, so one call loads A or B |
 | `data/processed/samples/diffusion_*` | B's sample sets, FASTA plus sidecar JSON |

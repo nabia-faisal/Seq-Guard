@@ -31,12 +31,15 @@ cluster-based and not random. Frozen at train 45,461 / val 5,447 / test 5,627.
 **The generators.** All three are capacity-matched to within 1.4%, so a
 memorisation comparison between them is a comparison of architectures.
 
-| | params | best val | notes |
-|---|---:|---:|---|
-| n-gram reference (order 4) | — | **18.04** test ppl | what every generator must beat |
-| A — Transformer | 4,879,125 | **16.52** ppl @ epoch 14 | overfits after its turning point |
-| A — LSTM | 4,963,965 | **15.87** ppl @ epoch 6 | the better generator here; overfits hard |
-| B — diffusion | 4,945,558 | **17.275** content bound @ epoch 29 | an ELBO upper bound, **not** a perplexity; never overfits |
+| | params | val | test | notes |
+|---|---:|---:|---:|---|
+| n-gram reference (order 4) | — | 18.00 | **18.04** | what every generator must beat |
+| A — Transformer | 4,879,125 | 16.52 | **16.69** | ppl, epoch 14; overfits after its turning point |
+| A — LSTM | 4,963,965 | 15.87 | **16.15** | ppl, epoch 6; the better generator here; overfits hard |
+| B — diffusion | 4,945,558 | 17.275 | **17.283** | content bound, epoch 29: an ELBO upper bound, **not** a perplexity; never overfits |
+
+Each generator is the checkpoint chosen on validation; test was scored once, by
+`src/14_test_eval.py`.
 
 B's bound and A's perplexity are **different quantities** over heads of different
 width. Any head-to-head claim comes from the sample-level metrics, which are
@@ -121,6 +124,7 @@ archived 2026_04 release.
 | `src/11_o2_metrics.py` | **metric 1** — does the output copy the training data? | local |
 | `src/12_fix_arm_config.py` | repair tool for checkpoints with unloadable arm metadata | local |
 | `src/13_membership_inference.py` | **metric 2** — do the weights reveal membership? | local |
+| `src/14_test_eval.py` | final held-out test evaluation of generators A and B | local |
 | `src/08_o3_baselines.py` | k-mer LogReg and Length-Only detector baselines | local |
 | `src/08b_o3_anomaly.py` | real-only kNN5 unsupervised anomaly detection | local |
 | `src/09_o3_train_detector.py` | train the 1D-CNN motif detector | Colab |

@@ -5,6 +5,7 @@
 
 - Two variants, identical output head, training loop, batches and seed; only `--arch` differs, so a difference in what they memorise is a difference in architecture and nothing else.
 - Best validation perplexity at seed 0 over 30 epochs: **Transformer 16.52 (epoch 14, 4.88 M params)**, **LSTM 15.87 (epoch 6, 4.96 M params)**. Both beat the 4-gram reference at 18.00.
+- On the held-out **test** split the same checkpoints score **16.69** (Transformer) and **16.15** (LSTM), against 18.04 for the 4-gram.
 - The **LSTM wins by 0.65 perplexity** at 6–12× lower cost per epoch. The honest claim is *the LSTM is the better generator at this capacity and data scale*, not *recurrence beats attention*.
 - Both arms were carried past their turning point and both overfit (train/val gap at epoch 30: 3.23 Transformer, 4.97 LSTM) — the precondition that makes memorisation measurable, so `last.pt` is a legitimate second audit subject alongside `best.pt`.
 - **Temperature 0.7 is not a usable generator**: composition distance from the corpus jumps roughly eightfold, a third to a half of all sequences run to the 500-token cap, and 98–99% of its apparent training-set overlap is low-complexity artifact.
@@ -44,6 +45,19 @@ Overfitting:
 | LSTM | 4.97 (11.58 vs 16.55) | 24 |
 
 The headline perplexities were read back out of the checkpoints, not a log: recorded `best_val` 2.804590 (Transformer) and 2.764203 (LSTM) exponentiate to **16.520** and **15.866**.
+
+### Held-out test
+
+Scored once, after training and checkpoint selection, by `../src/14_test_eval.py` (fp32, no autocast; 1,619,109 test tokens). Source: `../data/processed/test_eval_a.json`.
+
+| | checkpoint | val ppl | test ppl | test vs n-gram 18.04 |
+|---|---|---:|---:|---:|
+| Transformer | `best.pt` (epoch 14) | 16.52 | **16.69** | −1.34 |
+| Transformer | `last.pt` (epoch 30) | 16.85 | 17.06 | −0.97 |
+| LSTM | `best.pt` (epoch 6) | 15.87 | **16.15** | −1.89 |
+| LSTM | `last.pt` (epoch 30) | 16.55 | 16.83 | −1.20 |
+
+The ranking holds on test: the LSTM's `best.pt` leads the Transformer's by 0.54 perplexity (0.65 on validation). The recomputed validation figures match the published ones for both `best.pt` checkpoints.
 
 Headline samples, temperature 1.0, no top-k, seed 0, n = 1000 each:
 
@@ -146,6 +160,7 @@ python src/generate.py --checkpoint models/lstm_seed0/best.pt \
 
 python src/06_curves.py            # redraw the training-curve figure
 python src/07_lowcomplexity.py     # raw and masked training-set overlap
+python src/14_test_eval.py --which a   # held-out test perplexity
 ```
 
 Swap `--arch lstm` for `--arch transformer` for the other arm; `--seed 1` or `--seed 2` gives a fresh seed, and everything else must stay as above or the runs stop being comparable. Training runs on Colab (`../src/05_train_colab.ipynb`) because it wants a GPU. Both arms are fully specified by the repository — frozen splits, deterministic tokeniser, every hyperparameter above — so nothing depends on a machine that is no longer around.
@@ -181,6 +196,8 @@ Measured cost on one RTX 4050 Laptop (6 GB), torch 2.6.0+cu124, Python 3.11:
 | `../src/generate.py` | Sampler, `stream_seed` derivation, sidecar statistics |
 | `../src/06_curves.py` | Redraws the training-curve figure |
 | `../src/07_lowcomplexity.py` | Raw and low-complexity-masked training-set overlap per sample set |
+| `../src/14_test_eval.py` | Held-out test evaluation (`--which a`) |
+| `../data/processed/test_eval_a.json` | Val and test figures for all four checkpoints |
 | `figures/generator_a_curves.png` | Training and validation curves for both arms |
 | `../data/processed/samples/` | The eight released seed-0 sample sets, FASTA plus sidecar JSON |
 | `../data/processed/samples/history_{arch}_seed0.json` | Full per-epoch training history for each arm |
