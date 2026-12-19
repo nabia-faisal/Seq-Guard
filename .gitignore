@@ -30,3 +30,9 @@ SeqGuard_Checkpoints*.zip
 .DS_Store
 Thumbs.db
 .vscode/
+
+# The written report and its build artefacts are a submission deliverable, not
+# part of the codebase: the repository holds code, data, results and models
+# only. The sources stay on disk at docs/report/ and are excluded here.
+docs/report/
+docs/SeqGuard_Dataset_and_Baselines.docx

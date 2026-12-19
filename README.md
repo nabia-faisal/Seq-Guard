@@ -28,7 +28,7 @@ Only benign, public data is used — a 10-organism allowlist from Swiss-Prot. Se
 of the corpus is homologous to something else in it, which is why splits are
 cluster-based and not random. Frozen at train 45,461 / val 5,447 / test 5,627.
 
-**The generators.** All three are capacity-matched to within 1.4%, so a
+**The generators.** All three are capacity-matched to within 1.7%, so a
 memorisation comparison between them is a comparison of architectures.
 
 | | params | val | test | notes |
@@ -125,6 +125,7 @@ archived 2026_04 release.
 | `src/12_fix_arm_config.py` | repair tool for checkpoints with unloadable arm metadata | local |
 | `src/13_membership_inference.py` | **metric 2** — do the weights reveal membership? | local |
 | `src/14_test_eval.py` | final held-out test evaluation of generators A and B | local |
+| `src/15_verify.py` | prints every headline number back out of the released artefacts | local |
 | `src/08_o3_baselines.py` | k-mer LogReg and Length-Only detector baselines | local |
 | `src/08b_o3_anomaly.py` | real-only kNN5 unsupervised anomaly detection | local |
 | `src/09_o3_train_detector.py` | train the 1D-CNN motif detector | Colab |
