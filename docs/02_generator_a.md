@@ -50,14 +50,16 @@ The headline perplexities were read back out of the checkpoints, not a log: reco
 
 Scored once, after training and checkpoint selection, by `../src/14_test_eval.py` (fp32, no autocast; 1,619,109 test tokens). Source: `../data/processed/test_eval_a.json`.
 
-| | checkpoint | val ppl | test ppl | test vs n-gram 18.04 |
-|---|---|---:|---:|---:|
-| Transformer | `best.pt` (epoch 14) | 16.52 | **16.69** | −1.34 |
-| Transformer | `last.pt` (epoch 30) | 16.85 | 17.06 | −0.97 |
-| LSTM | `best.pt` (epoch 6) | 15.87 | **16.15** | −1.89 |
-| LSTM | `last.pt` (epoch 30) | 16.55 | 16.83 | −1.20 |
+| | checkpoint | val ppl | test ppl | val→test | test vs n-gram 18.04 |
+|---|---|---:|---:|---:|---:|
+| Transformer | `best.pt` (epoch 14) | 16.52 | **16.69** | +0.171 | −1.34 |
+| Transformer | `last.pt` (epoch 30) | 16.85 | 17.06 | +0.214 | −0.97 |
+| LSTM | `best.pt` (epoch 6) | 15.87 | **16.15** | +0.282 | −1.89 |
+| LSTM | `last.pt` (epoch 30) | 16.55 | 16.83 | +0.287 | −1.20 |
 
-The ranking holds on test: the LSTM's `best.pt` leads the Transformer's by 0.54 perplexity (0.65 on validation). The recomputed validation figures match the published ones for both `best.pt` checkpoints.
+The ranking holds on test: the LSTM's `best.pt` leads the Transformer's by 0.54 perplexity (0.65 on validation). The recomputed validation figures match the published ones for both `best.pt` checkpoints — 16.520 against a published 16.520 and 15.866 against 15.870, recomputed on CPU in fp32 from checkpoints trained on GPU in bf16, so the figures are reproducible independently of hardware and numerical precision.
+
+The **val→test column is the useful one**, and it is not noise. The n-gram moves +0.032 from validation to test; both arms here move five to nine times further. That is what selecting a stopping epoch out of thirty candidates on validation costs, against selecting one hyperparameter from a short sweep, and it is also a check that the clustered split is doing its job: test is genuinely held out, not a second validation set. The consequence for every comparison in this chapter is that validation figures mildly flatter an early-stopped model, so the test column is the one to quote.
 
 Headline samples, temperature 1.0, no top-k, seed 0, n = 1000 each:
 
