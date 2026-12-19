@@ -83,9 +83,10 @@ lifted the from-scratch CNN by +0.089 AUROC and it still trails by +0.267.
 a GitHub **ZIP download does not resolve LFS**, so always clone.
 
 A fresh clone was taken and checked on 19 December 2026: the five checkpoints
-arrive at full size, and `python src/15_verify.py all` reproduces every
+arrived at full size, and `python src/15_verify.py all` reproduces every
 headline number in the report from it, including the three published
-validation figures to within 0.004 perplexity.
+validation figures to within 0.004 perplexity. Generator B's three checkpoints
+were added after that check and have not been through a fresh clone.
 
 | | in the clone | notes |
 |---|---|---|
@@ -93,25 +94,10 @@ validation figures to within 0.004 perplexity.
 | generator A checkpoints, both arms, `best` and `last` | yes | ~59 MB each, via LFS |
 | O3 detector weights | yes | `models/o3/` |
 | all sample sets, O2 and O3 result JSONs | yes | the audit runs from these without retraining |
-| **generator B checkpoints** | **no** | see below |
-| ablation-arm checkpoints | no | regenerable: each arm's `train_subset_indices.json` is committed |
+| generator B checkpoints, `best` and `last` | yes | ~59 MB each, via LFS, with `history.json` |
+| `diffusion_overfit200` `last.pt`, the audit's positive control | yes | ~59 MB, via LFS |
+| ablation-arm checkpoints, other than the control above | no | regenerable: each arm's `train_subset_indices.json` is committed |
 | raw Swiss-Prot download | no | 280 MB, and not needed — `data/processed/corpus.fasta` is committed. `data/raw/reldate.txt` pins the release |
-
-**The one real gap.** `models/diffusion_seed0/{best,last}.pt` and
-`models/diffusion_overfit200/last.pt` are not in the repository. Their sha256
-digests are recorded in `docs/03_generator_b.md`, every number computed from
-them is committed, and `.gitignore` already admits them — but the weights
-themselves live on the machine that trained them. Without them, generator B's
-audit can be read but not re-run. Whoever holds them should push them:
-
-```bash
-git add models/diffusion_seed0/best.pt models/diffusion_seed0/last.pt \
-        models/diffusion_seed0/history.json models/diffusion_overfit200/last.pt
-git commit -m "Commit generator B's checkpoints"
-git push origin main
-```
-
-That is about 180 MB of LFS, on top of the 236 MB already stored.
 
 ## Setup
 
