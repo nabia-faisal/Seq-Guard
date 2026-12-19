@@ -278,14 +278,17 @@ def block_samples():
     head("RELEASED SAMPLE SETS - what the audit was actually run on",
          "data/processed/samples/*.json")
     sdir = ROOT / "data/processed/samples"
-    files = sorted(sdir.glob("*.json"))
+    files = []
+    for f in sorted(sdir.glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if d.get("n_requested"):          # skip training histories and handoffs
+            files.append((f, d))
     if not files:
         print("  [missing] data/processed/samples/")
         return
     print(f"  {'sample set':<44}{'n':>6}{'temp':>7}{'top_k':>7}")
     print("  " + "-" * (W - 4))
-    for p in files:
-        d = json.loads(p.read_text(encoding="utf-8"))
+    for p, d in files:
         tk = d.get("top_k")
         print(f"  {p.stem[:44]:<44}{d.get('n_requested', 0):>6}"
               f"{d.get('temperature', 0):>7.1f}{(tk if tk else 'none'):>7}")

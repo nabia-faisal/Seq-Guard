@@ -1,5 +1,8 @@
 # Raw Swiss-Prot download (280 MB). Re-download with the command in README.md.
+# The release stamp is tiny and is the provenance of the whole corpus, so it is
+# kept: "Swiss-Prot" without a release number is not a reproducible source.
 data/raw/
+!data/raw/reldate.txt
 
 # MMseqs2 scratch; the cluster mapping is kept as splits/clusters.tsv
 data/processed/mmseqs_tmp/
@@ -19,6 +22,15 @@ models/**
 # A reduced-data arm's subset indices are not recoverable from its checkpoint,
 # and membership inference cannot run without them.
 !models/*/train_subset_indices.json
+# Generator B's headline checkpoints and the memorisation positive control are
+# results in their own right, not regenerable without a GPU day, so they belong
+# in the repository like A's. They are not committed yet - see README.md.
+!models/diffusion_seed0/*.pt
+!models/diffusion_seed0/history.json
+!models/diffusion_overfit200/*.pt
+!models/diffusion_overfit200/history.json
+# The O3 detector weights the report's headline result is computed from.
+!models/o3/*.pt
 
 # Local logs and result archives moved between machines
 logs/

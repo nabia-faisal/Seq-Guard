@@ -76,6 +76,43 @@ histones, Ras GTPases, homeobox proteins — not memorisation of a training entr
 Evolutionary pretraining, not data volume, is what works: 16× more training data
 lifted the from-scratch CNN by +0.089 AUROC and it still trails by +0.267.
 
+## What a clone gives you
+
+`git clone` is the whole project. There is no second archive to find, and the
+`.pt` files come down as real weights through Git LFS, not as pointer stubs —
+a GitHub **ZIP download does not resolve LFS**, so always clone.
+
+A fresh clone was taken and checked on 19 December 2026: the five checkpoints
+arrive at full size, and `python src/15_verify.py all` reproduces every
+headline number in the report from it, including the three published
+validation figures to within 0.004 perplexity.
+
+| | in the clone | notes |
+|---|---|---|
+| frozen splits, clusters, corpus | yes | `clusters.tsv` included; splits carry their sha256 |
+| generator A checkpoints, both arms, `best` and `last` | yes | ~59 MB each, via LFS |
+| O3 detector weights | yes | `models/o3/` |
+| all sample sets, O2 and O3 result JSONs | yes | the audit runs from these without retraining |
+| **generator B checkpoints** | **no** | see below |
+| ablation-arm checkpoints | no | regenerable: each arm's `train_subset_indices.json` is committed |
+| raw Swiss-Prot download | no | 280 MB, and not needed — `data/processed/corpus.fasta` is committed. `data/raw/reldate.txt` pins the release |
+
+**The one real gap.** `models/diffusion_seed0/{best,last}.pt` and
+`models/diffusion_overfit200/last.pt` are not in the repository. Their sha256
+digests are recorded in `docs/03_generator_b.md`, every number computed from
+them is committed, and `.gitignore` already admits them — but the weights
+themselves live on the machine that trained them. Without them, generator B's
+audit can be read but not re-run. Whoever holds them should push them:
+
+```bash
+git add models/diffusion_seed0/best.pt models/diffusion_seed0/last.pt \
+        models/diffusion_seed0/history.json models/diffusion_overfit200/last.pt
+git commit -m "Commit generator B's checkpoints"
+git push origin main
+```
+
+That is about 180 MB of LFS, on top of the 236 MB already stored.
+
 ## Setup
 
 Python 3.10 or 3.12 (not 3.14 — PyTorch wheels lag new releases).
@@ -162,6 +199,7 @@ src/             all code, numbered in pipeline order
 data/processed/  the frozen corpus, splits, vocabularies, samples and results
   splits/        train/val/test FASTA, the split report, cluster membership
   samples/       every generated sample set, FASTA plus sidecar JSON
+  samples_run1/  the superseded first run, kept only as evidence - read its README
   o2/            memorisation audit results, nothing summarised away
   o3/            detector results, one JSON per evaluation block
 models/          trained checkpoints (mostly gitignored; see below)
@@ -177,12 +215,15 @@ set is:
     genB_base_10k.fasta                  B's 10,000-sequence detector handoff set
     abl_*                                a regularisation-ablation arm
 
-**Checkpoints are mostly not in git** — ~59 MB each. Retrain from the scripts, or
-use the hashes recorded in the chapters. Two exceptions are deliberate: the
-detector's bundled probe (~332 KB, via Git LFS) and every
+**Most checkpoints are not in git** — ~59 MB each. Retrain from the scripts, or
+use the hashes recorded in the chapters. What *is* committed is committed on
+purpose: generator A's four checkpoints, so the headline perplexities can be
+recomputed without a GPU; the detector's bundled probe (~332 KB); and every
 `models/*/train_subset_indices.json`, which records exactly which training
 sequences a reduced-data arm saw and is **not recoverable from the checkpoint** —
-the audit cannot run without it.
+the audit cannot run without it. All of these come down through Git LFS, so
+clone the repository rather than downloading a ZIP. See *What a clone gives
+you* above for what is missing and who has it.
 
 ## Ground rules
 
